@@ -20,6 +20,14 @@ namespace ProjectFreedom.Map
         private Vector3 _customWaypoint;
         private bool _hasWaypoint;
 
+        public void Configure(RectTransform container, RectTransform arrow, RectTransform waypoint, Text districtLabel)
+        {
+            minimapContainer = container;
+            playerArrow = arrow;
+            waypointMarker = waypoint;
+            districtText = districtLabel;
+        }
+
         private void Update()
         {
             if (_trackedTransform == null)

@@ -49,6 +49,11 @@ namespace ProjectFreedom.Combat
                 targetRenderer.material.color = new Color(0.25f, 0.95f, 0.45f);
             }
             OnTargetHit?.Invoke(this);
+            if (ProjectFreedom.Missions.MissionManager.Instance?.ActiveMission != null
+                && ProjectFreedom.Missions.MissionManager.Instance.ActiveMission.Definition.id == "mis_09_target_practice")
+            {
+                ProjectFreedom.Missions.MissionManager.Instance.AdvanceActiveObjective(1);
+            }
         }
 
         public void ConfigureMoving(bool move, float amplitude = 4f, float speed = 1.6f)

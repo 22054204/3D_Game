@@ -5,7 +5,8 @@
     "ProjectFreedom.Domain",
     "Unity.InputSystem",
     "Unity.RenderPipelines.Universal.Runtime",
-    "Unity.AI.Navigation"
+    "Unity.AI.Navigation",
+    "UnityEngine.UI"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],

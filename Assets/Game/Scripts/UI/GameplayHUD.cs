@@ -1,0 +1,463 @@
+using ProjectFreedom.Combat;
+using ProjectFreedom.Core;
+using ProjectFreedom.Domain;
+using ProjectFreedom.Input;
+using ProjectFreedom.Map;
+using ProjectFreedom.Missions;
+using ProjectFreedom.Player;
+using ProjectFreedom.Racing;
+using ProjectFreedom.Vehicles;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+namespace ProjectFreedom.UI
+{
+    public class GameplayHUD : MonoBehaviour
+    {
+        private Text _topLeftStatus;
+        private Text _objectiveText;
+        private Text _contextCenterText;
+        private Text _bottomRightStats;
+        private Text _countdownBanner;
+        private GameObject _crosshair;
+        private GameObject _pausePanel;
+        private GameObject _resultsPanel;
+        private Text _resultsBody;
+        private GameObject _fullMapPanel;
+        private GameObject _touchRoot;
+        private GameObject _touchFootGroup;
+        private GameObject _touchVehicleGroup;
+        private MinimapController _minimap;
+
+        private CombatActor _playerCombat;
+        private VehicleInteraction _vehInteraction;
+        private RaceManager _raceManager;
+        private CombatArenaManager _combatManager;
+
+        // Touch driving flags
+        private bool _tGas, _tBrake, _tLeft, _tRight, _tHandbrake, _tBoost;
+
+        private void Start()
+        {
+            _playerCombat = FindFirstObjectByType<CombatActor>();
+            if (_playerCombat != null && !_playerCombat.IsPlayer)
+            {
+                var actors = FindObjectsByType<CombatActor>(FindObjectsSortMode.None);
+                foreach (var a in actors)
+                {
+                    if (a.IsPlayer) { _playerCombat = a; break; }
+                }
+            }
+            _vehInteraction = FindFirstObjectByType<VehicleInteraction>();
+            _raceManager = FindFirstObjectByType<RaceManager>();
+            _combatManager = FindFirstObjectByType<CombatArenaManager>();
+
+            BuildHud();
+            if (GameManager.Instance != null)
+            {
+                GameManager.Instance.OnGameStateChanged += HandleStateChanged;
+            }
+        }
+
+        private void OnDestroy()
+        {
+            if (GameManager.Instance != null)
+            {
+                GameManager.Instance.OnGameStateChanged -= HandleStateChanged;
+            }
+        }
+
+        private void BuildHud()
+        {
+            var canvas = UIBuilderHelper.CreateOverlayCanvas("GameplayHUDCanvas", 20);
+            var safeRoot = UIBuilderHelper.CreateFullStretchPanel(canvas.transform, "SafeRoot", Color.clear);
+            safeRoot.gameObject.AddComponent<SafeAreaFitter>();
+
+            // Top-left Player & Mission status
+            var tl = UIBuilderHelper.CreatePanel(safeRoot, "TopLeft", new Color(0.06f, 0.09f, 0.14f, 0.72f),
+                new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(14f, -124f), new Vector2(360f, -14f));
+            _topLeftStatus = UIBuilderHelper.CreateText(tl, "Stats", "HP: 100 | Shield: 50", 16, TextAnchor.UpperLeft,
+                Color.white, Vector2.zero, Vector2.one, new Vector2(10f, 52f), new Vector2(-10f, -8f));
+            _objectiveText = UIBuilderHelper.CreateText(tl, "Obj", "Free Roam — Explore Horizon Valley", 14, TextAnchor.UpperLeft,
+                new Color(0.95f, 0.85f, 0.35f), Vector2.zero, Vector2.one, new Vector2(10f, 8f), new Vector2(-10f, -54f));
+
+            // Top-right Minimap + Pause/Map Buttons
+            var mapPanel = UIBuilderHelper.CreatePanel(safeRoot, "MinimapBox", new Color(0.08f, 0.14f, 0.18f, 0.82f),
+                new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-180f, -180f), new Vector2(-14f, -14f));
+            var arrow = UIBuilderHelper.CreatePanel(mapPanel, "PlayerArrow", Color.cyan,
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-6f, -6f), new Vector2(6f, 6f));
+            var wp = UIBuilderHelper.CreatePanel(mapPanel, "Waypoint", Color.yellow,
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-5f, -5f), new Vector2(5f, 5f));
+            wp.gameObject.SetActive(false);
+            var distTxt = UIBuilderHelper.CreateText(mapPanel, "District", "Recreational Hub", 12, TextAnchor.LowerCenter,
+                Color.white, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(4f, 4f), new Vector2(-4f, 24f));
+
+            _minimap = mapPanel.gameObject.AddComponent<MinimapController>();
+            _minimap.Configure(mapPanel, arrow, wp, distTxt);
+            UIBuilderHelper.CreateButton(safeRoot, "BtnPause", "Pause", new Color(0.22f, 0.28f, 0.38f, 0.85f), TogglePause, 32f, 13)
+                .GetComponent<RectTransform>().SetAnchorAndOffset(new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-265f, -48f), new Vector2(-188f, -14f));
+            UIBuilderHelper.CreateButton(safeRoot, "BtnMap", "Map", new Color(0.22f, 0.34f, 0.44f, 0.85f), ToggleFullMap, 32f, 13)
+                .GetComponent<RectTransform>().SetAnchorAndOffset(new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-265f, -86f), new Vector2(-188f, -52f));
+
+            // Center Crosshair & Prompt & Countdown
+            _crosshair = UIBuilderHelper.CreatePanel(safeRoot, "Crosshair", new Color(0.3f, 0.95f, 1f, 0.85f),
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-3f, -3f), new Vector2(3f, 3f)).gameObject;
+
+            _contextCenterText = UIBuilderHelper.CreateText(safeRoot, "CenterPrompt", "", 18, TextAnchor.MiddleCenter,
+                Color.yellow, new Vector2(0.5f, 0.28f), new Vector2(0.5f, 0.28f), new Vector2(-240f, -24f), new Vector2(240f, 24f));
+
+            _countdownBanner = UIBuilderHelper.CreateText(safeRoot, "Countdown", "", 48, TextAnchor.MiddleCenter,
+                new Color(1f, 0.85f, 0.2f), new Vector2(0.5f, 0.65f), new Vector2(0.5f, 0.65f), new Vector2(-200f, -45f), new Vector2(200f, 45f));
+
+            // Bottom-right Weapon / Speedometer stats
+            var br = UIBuilderHelper.CreatePanel(safeRoot, "BottomRight", new Color(0.06f, 0.09f, 0.14f, 0.72f),
+                new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-280f, 14f), new Vector2(-14f, 96f));
+            _bottomRightStats = UIBuilderHelper.CreateText(br, "Info", "", 16, TextAnchor.MiddleRight,
+                Color.white, Vector2.zero, Vector2.one, new Vector2(10f, 6f), new Vector2(-10f, -6f));
+
+            BuildTouchControls(safeRoot);
+            BuildFullMapPanel(safeRoot);
+            BuildPausePanel(safeRoot);
+            BuildResultsPanel(safeRoot);
+        }
+
+        private void BuildTouchControls(Transform root)
+        {
+            var touchGo = new GameObject("MobileTouchRoot");
+            touchGo.transform.SetParent(root, false);
+            var rt = touchGo.AddComponent<RectTransform>();
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+            _touchRoot = touchGo;
+
+            // Right drag-look zone (behind buttons)
+            var lookPad = UIBuilderHelper.CreatePanel(rt, "LookPad", new Color(1f, 1f, 1f, 0.01f),
+                new Vector2(0.35f, 0.15f), new Vector2(1f, 0.85f), Vector2.zero, Vector2.zero);
+            lookPad.gameObject.AddComponent<TouchLookPad>();
+
+            // On-Foot Touch Group
+            var footGo = new GameObject("FootTouch");
+            footGo.transform.SetParent(rt, false);
+            var fRt = footGo.AddComponent<RectTransform>();
+            fRt.anchorMin = Vector2.zero; fRt.anchorMax = Vector2.one; fRt.offsetMin = Vector2.zero; fRt.offsetMax = Vector2.zero;
+            _touchFootGroup = footGo;
+
+            var joyBg = UIBuilderHelper.CreatePanel(fRt, "JoystickBG", new Color(1f, 1f, 1f, 0.18f),
+                new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(30f, 30f), new Vector2(160f, 160f));
+            var joyHandle = UIBuilderHelper.CreatePanel(joyBg, "Handle", new Color(0.2f, 0.85f, 1f, 0.65f),
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-24f, -24f), new Vector2(24f, 24f));
+            var vj = joyBg.gameObject.AddComponent<VirtualJoystick>();
+            vj.Configure(joyHandle, 52f);
+            vj.OnValueChanged += v => InputManager.Instance?.SetTouchMove(v);
+
+            CreateHoldTouchButton(fRt, "FIRE", new Vector2(1f, 0f), new Vector2(-140f, 110f), new Vector2(-40f, 180f),
+                new Color(0.85f, 0.25f, 0.25f, 0.72f), pressed => InputManager.Instance?.SetTouchFire(pressed));
+            CreateHoldTouchButton(fRt, "AIM", new Vector2(1f, 0f), new Vector2(-245f, 110f), new Vector2(-155f, 170f),
+                new Color(0.25f, 0.55f, 0.85f, 0.72f), pressed => InputManager.Instance?.SetTouchAim(pressed));
+            CreateHoldTouchButton(fRt, "JUMP", new Vector2(1f, 0f), new Vector2(-140f, 28f), new Vector2(-40f, 96f),
+                new Color(0.25f, 0.75f, 0.45f, 0.72f), pressed => { if (pressed) InputManager.Instance?.TriggerTouchJump(); });
+            CreateHoldTouchButton(fRt, "RELOAD", new Vector2(1f, 0f), new Vector2(-245f, 28f), new Vector2(-155f, 96f),
+                new Color(0.45f, 0.45f, 0.55f, 0.72f), pressed => { if (pressed) InputManager.Instance?.TriggerTouchReload(); });
+            CreateHoldTouchButton(fRt, "USE", new Vector2(1f, 0f), new Vector2(-140f, 195f), new Vector2(-40f, 248f),
+                new Color(0.85f, 0.65f, 0.20f, 0.78f), pressed => { if (pressed) InputManager.Instance?.TriggerTouchInteract(); });
+
+            // Vehicle Touch Group
+            var vehGo = new GameObject("VehicleTouch");
+            vehGo.transform.SetParent(rt, false);
+            var vRt = vehGo.AddComponent<RectTransform>();
+            vRt.anchorMin = Vector2.zero; vRt.anchorMax = Vector2.one; vRt.offsetMin = Vector2.zero; vRt.offsetMax = Vector2.zero;
+            _touchVehicleGroup = vehGo;
+
+            CreateHoldTouchButton(vRt, "LEFT", new Vector2(0f, 0f), new Vector2(24f, 28f), new Vector2(114f, 108f),
+                new Color(0.2f, 0.5f, 0.8f, 0.72f), p => _tLeft = p);
+            CreateHoldTouchButton(vRt, "RIGHT", new Vector2(0f, 0f), new Vector2(128f, 28f), new Vector2(218f, 108f),
+                new Color(0.2f, 0.5f, 0.8f, 0.72f), p => _tRight = p);
+            CreateHoldTouchButton(vRt, "GAS", new Vector2(1f, 0f), new Vector2(-120f, 28f), new Vector2(-24f, 128f),
+                new Color(0.18f, 0.72f, 0.35f, 0.75f), p => _tGas = p);
+            CreateHoldTouchButton(vRt, "BRAKE", new Vector2(1f, 0f), new Vector2(-228f, 28f), new Vector2(-132f, 108f),
+                new Color(0.82f, 0.24f, 0.24f, 0.75f), p => _tBrake = p);
+            CreateHoldTouchButton(vRt, "BOOST", new Vector2(1f, 0f), new Vector2(-120f, 140f), new Vector2(-24f, 200f),
+                new Color(0.92f, 0.68f, 0.15f, 0.78f), p => _tBoost = p);
+            CreateHoldTouchButton(vRt, "DRIFT", new Vector2(1f, 0f), new Vector2(-228f, 120f), new Vector2(-132f, 180f),
+                new Color(0.42f, 0.42f, 0.55f, 0.72f), p => _tHandbrake = p);
+            CreateHoldTouchButton(vRt, "EXIT", new Vector2(1f, 0f), new Vector2(-120f, 210f), new Vector2(-24f, 260f),
+                new Color(0.75f, 0.45f, 0.18f, 0.78f), p => { if (p) InputManager.Instance?.TriggerTouchInteract(); });
+
+            _touchRoot.SetActive(Application.isMobilePlatform);
+        }
+
+        private static void CreateHoldTouchButton(Transform parent, string label, Vector2 anchor, Vector2 offsetMin, Vector2 offsetMax, Color col, System.Action<bool> onState)
+        {
+            var panel = UIBuilderHelper.CreatePanel(parent, "Touch_" + label, col, anchor, anchor, offsetMin, offsetMax);
+            UIBuilderHelper.CreateText(panel, "Txt", label, 15, TextAnchor.MiddleCenter, Color.white,
+                Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+
+            var trigger = panel.gameObject.AddComponent<EventTrigger>();
+            var down = new EventTrigger.Entry { eventID = EventTriggerType.PointerDown };
+            down.callback.AddListener(_ => onState?.Invoke(true));
+            var up = new EventTrigger.Entry { eventID = EventTriggerType.PointerUp };
+            up.callback.AddListener(_ => onState?.Invoke(false));
+            var exit = new EventTrigger.Entry { eventID = EventTriggerType.PointerExit };
+            exit.callback.AddListener(_ => onState?.Invoke(false));
+            trigger.triggers.Add(down);
+            trigger.triggers.Add(up);
+            trigger.triggers.Add(exit);
+        }
+
+        private void BuildFullMapPanel(Transform root)
+        {
+            var p = UIBuilderHelper.CreateFullStretchPanel(root, "FullMapPanel", new Color(0.04f, 0.07f, 0.12f, 0.94f));
+            var box = UIBuilderHelper.CreatePanel(p, "Inner", new Color(0.09f, 0.14f, 0.20f, 1f),
+                new Vector2(0.1f, 0.1f), new Vector2(0.9f, 0.9f), Vector2.zero, Vector2.zero);
+            UIBuilderHelper.AddVerticalLayout(box, 10f, 18);
+
+            UIBuilderHelper.CreateText(box, "Title", "HORIZON VALLEY — WORLD MAP & FAST TRAVEL", 22, TextAnchor.MiddleCenter,
+                new Color(0.3f, 0.85f, 1f), Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero)
+                .gameObject.AddComponent<LayoutElement>().preferredHeight = 36f;
+
+            UIBuilderHelper.CreateText(box, "Districts",
+                "NW: Urban District (City Circuit, Plaza)   |   NE: Industrial District (Combat Arena, Dockyard)\n" +
+                "SW: Countryside (Rural Roads, Bridges)   |   SE: Rocky Desert (Stunt Ramps, Off-Road Rally)\n" +
+                "CENTER: Recreational Hub (Safe Spawn, Garage, Shooting Range, Proving Grounds)",
+                15, TextAnchor.MiddleCenter, Color.white, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero)
+                .gameObject.AddComponent<LayoutElement>().preferredHeight = 76f;
+
+            UIBuilderHelper.CreateButton(box, "WpUrban", "Set Waypoint: Urban District (-120, 110)", new Color(0.2f, 0.42f, 0.65f), () => { _minimap?.SetWaypoint(new Vector3(-120f, 0f, 110f)); ToggleFullMap(); });
+            UIBuilderHelper.CreateButton(box, "WpInd", "Set Waypoint: Industrial Arena (120, 110)", new Color(0.55f, 0.28f, 0.24f), () => { _minimap?.SetWaypoint(new Vector3(120f, 0f, 110f)); ToggleFullMap(); });
+            UIBuilderHelper.CreateButton(box, "WpDesert", "Set Waypoint: Rocky Desert Rally (120, -110)", new Color(0.58f, 0.42f, 0.16f), () => { _minimap?.SetWaypoint(new Vector3(120f, 0f, -110f)); ToggleFullMap(); });
+            UIBuilderHelper.CreateButton(box, "WpHub", "Set Waypoint: Recreational Hub (0, 0)", new Color(0.18f, 0.52f, 0.36f), () => { _minimap?.SetWaypoint(Vector3.zero); ToggleFullMap(); });
+            UIBuilderHelper.CreateButton(box, "CloseMap", "Close Map (M)", new Color(0.28f, 0.32f, 0.38f), ToggleFullMap);
+
+            p.gameObject.SetActive(false);
+            _fullMapPanel = p.gameObject;
+        }
+
+        private void BuildPausePanel(Transform root)
+        {
+            var p = UIBuilderHelper.CreateFullStretchPanel(root, "PausePanel", new Color(0f, 0f, 0f, 0.72f));
+            var box = UIBuilderHelper.CreatePanel(p, "Box", new Color(0.10f, 0.14f, 0.20f, 0.98f),
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-200f, -210f), new Vector2(200f, 210f));
+            UIBuilderHelper.AddVerticalLayout(box, 10f, 18);
+
+            UIBuilderHelper.CreateText(box, "Title", "PAUSED", 26, TextAnchor.MiddleCenter, Color.white, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero)
+                .gameObject.AddComponent<LayoutElement>().preferredHeight = 40f;
+
+            UIBuilderHelper.CreateButton(box, "Resume", "Resume", new Color(0.16f, 0.58f, 0.36f), TogglePause);
+            UIBuilderHelper.CreateButton(box, "Restart", "Restart Activity", new Color(0.22f, 0.42f, 0.68f), OnRestartClicked);
+            UIBuilderHelper.CreateButton(box, "FreeRoam", "Return to Free Roam", new Color(0.22f, 0.42f, 0.68f), () =>
+            {
+                GameManager.Instance?.ResumeGame();
+                GameManager.Instance?.EnterFreeRoam();
+            });
+            UIBuilderHelper.CreateButton(box, "CyclePreset", "Cycle Quality (Low / Med / High)", new Color(0.32f, 0.36f, 0.48f), () =>
+            {
+                var s = GameManager.Instance?.CurrentSave?.settings;
+                if (s != null)
+                {
+                    var next = (QualityPresetLevel)(((int)s.qualityPreset + 1) % 3);
+                    s.ApplyPresetDefaults(next);
+                    GameManager.Instance.GraphicsAndAudio.ApplySettings(s);
+                    GameManager.Instance.SaveNow();
+                }
+            });
+            UIBuilderHelper.CreateButton(box, "SaveExit", "Save & Return to Main Menu", new Color(0.52f, 0.24f, 0.24f), () =>
+            {
+                GameManager.Instance?.SaveNow();
+                GameManager.Instance?.ResumeGame();
+                GameManager.Instance?.EnterMainMenu();
+            });
+
+            p.gameObject.SetActive(false);
+            _pausePanel = p.gameObject;
+        }
+
+        private void BuildResultsPanel(Transform root)
+        {
+            var p = UIBuilderHelper.CreateFullStretchPanel(root, "ResultsPanel", new Color(0f, 0f, 0f, 0.78f));
+            var box = UIBuilderHelper.CreatePanel(p, "Box", new Color(0.10f, 0.14f, 0.22f, 0.98f),
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-230f, -180f), new Vector2(230f, 180f));
+            UIBuilderHelper.AddVerticalLayout(box, 12f, 20);
+
+            UIBuilderHelper.CreateText(box, "Title", "ACTIVITY COMPLETE", 24, TextAnchor.MiddleCenter,
+                new Color(0.95f, 0.84f, 0.28f), Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero)
+                .gameObject.AddComponent<LayoutElement>().preferredHeight = 36f;
+
+            _resultsBody = UIBuilderHelper.CreateText(box, "Body", "", 17, TextAnchor.MiddleCenter,
+                Color.white, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            _resultsBody.gameObject.AddComponent<LayoutElement>().preferredHeight = 110f;
+
+            UIBuilderHelper.CreateButton(box, "Retry", "Retry", new Color(0.18f, 0.56f, 0.34f), OnRestartClicked);
+            UIBuilderHelper.CreateButton(box, "FreeRoam", "Return to Free Roam", new Color(0.22f, 0.42f, 0.68f), () => GameManager.Instance?.EnterFreeRoam());
+            UIBuilderHelper.CreateButton(box, "MainMenu", "Main Menu", new Color(0.28f, 0.32f, 0.40f), () => GameManager.Instance?.EnterMainMenu());
+
+            p.gameObject.SetActive(false);
+            _resultsPanel = p.gameObject;
+        }
+
+        private void Update()
+        {
+            var input = InputManager.Instance;
+            if (input != null)
+            {
+                if (input.PausePressed) TogglePause();
+                if (input.MapTogglePressed && GameManager.Instance?.State == GameState.Playing) ToggleFullMap();
+
+                if (_touchRoot != null && _touchRoot.activeSelf)
+                {
+                    bool inVehicle = input.CurrentMap == InputActionMapMode.Vehicle;
+                    if (_touchFootGroup != null) _touchFootGroup.SetActive(!inVehicle);
+                    if (_touchVehicleGroup != null) _touchVehicleGroup.SetActive(inVehicle);
+                    if (inVehicle)
+                    {
+                        float steer = (_tRight ? 1f : 0f) - (_tLeft ? 1f : 0f);
+                        input.SetTouchVehicleControls(_tGas ? 1f : 0f, _tBrake ? 1f : 0f, steer, _tHandbrake, _tBoost);
+                    }
+                }
+            }
+
+            RefreshHudText();
+        }
+
+        private void RefreshHudText()
+        {
+            var save = GameManager.Instance?.CurrentSave;
+            string hpLine = _playerCombat != null
+                ? $"HP: {Mathf.CeilToInt(_playerCombat.Health.CurrentHealth)}  |  Shield: {Mathf.CeilToInt(_playerCombat.Health.CurrentShield)}"
+                : "Vehicle Mode";
+            string progLine = save != null ? $"Lvl {save.progression.level} | {save.progression.credits} CR" : "";
+            _topLeftStatus.text = $"{hpLine}\n{progLine}";
+
+            if (_raceManager != null)
+            {
+                var pr = _raceManager.Tracker?.GetRacer("player");
+                int pos = _raceManager.Tracker != null ? _raceManager.Tracker.GetRacerPosition("player") : 1;
+                int lap = pr != null ? pr.CurrentLap : 1;
+                _objectiveText.text = $"Race Pos: {pos}  |  Lap {lap}/{_raceManager.ActiveTrack?.totalLaps ?? 1}  |  Time: {_raceManager.RaceElapsedSeconds:F1}s";
+                _countdownBanner.text = _raceManager.WrongDirectionAlert ? "WRONG WAY!" : _raceManager.CountdownText;
+            }
+            else if (_combatManager != null)
+            {
+                _objectiveText.text = $"{_combatManager.ActiveMode} | Score: {_combatManager.Score}/{_combatManager.TargetGoal} | Wave {_combatManager.CurrentWave} | Time: {_combatManager.TimeRemaining:F0}s";
+                _countdownBanner.text = "";
+            }
+            else if (MissionManager.Instance?.ActiveMission != null && MissionManager.Instance.ActiveMission.Status == MissionStatus.Active)
+            {
+                var m = MissionManager.Instance.ActiveMission;
+                string timer = m.Definition.timeLimitSeconds > 0f ? $" | {Mathf.Max(0f, m.Definition.timeLimitSeconds - m.ElapsedSeconds):F0}s" : "";
+                _objectiveText.text = $"{m.Definition.title}: {m.CurrentCount}/{m.Definition.targetCount}{timer}";
+                _countdownBanner.text = "";
+            }
+            else
+            {
+                _objectiveText.text = "Free Roam — Drive, Explore, or Visit Beacons";
+                _countdownBanner.text = "";
+            }
+
+            if (_vehInteraction != null && _vehInteraction.IsInVehicle && _vehInteraction.CurrentVehicle != null)
+            {
+                var v = _vehInteraction.CurrentVehicle;
+                _crosshair.SetActive(false);
+                _bottomRightStats.text = $"{v.CurrentSpeedKmh:F0} KM/H\nBoost: {Mathf.RoundToInt(v.BoostEnergy * 100)}%\n[E] Exit | [V] Cam | [R] Reset";
+                _contextCenterText.text = "";
+            }
+            else if (_raceManager != null)
+            {
+                _crosshair.SetActive(false);
+                var playerVeh = FindFirstObjectByType<VehicleController>();
+                float kmh = playerVeh != null ? playerVeh.CurrentSpeedKmh : 0f;
+                _bottomRightStats.text = $"{kmh:F0} KM/H\n[V] Cam | [R] Reset";
+                _contextCenterText.text = "";
+            }
+            else
+            {
+                _crosshair.SetActive(true);
+                if (_playerCombat != null && _playerCombat.ActiveWeapon != null)
+                {
+                    var w = _playerCombat.ActiveWeapon;
+                    string ammo = w.IsReloading ? $"RELOADING ({w.ReloadRemaining:F1}s)" : $"{w.AmmoInClip} / {w.Stats.magazineSize}";
+                    _bottomRightStats.text = $"{w.Stats.displayName}\nAmmo: {ammo}\n[1/2/3] Switch | [R] Reload";
+                }
+                _contextCenterText.text = (_vehInteraction != null && _vehInteraction.NearbyVehicle != null)
+                    ? $"Press [E] to drive {_vehInteraction.NearbyVehicle.Spec.displayName}"
+                    : "";
+            }
+        }
+
+        private void HandleStateChanged(GameState newState)
+        {
+            if (_pausePanel != null) _pausePanel.SetActive(newState == GameState.Paused);
+            if (_resultsPanel != null)
+            {
+                bool showRes = newState == GameState.Results;
+                _resultsPanel.SetActive(showRes);
+                if (showRes) PopulateResults();
+            }
+            InputManager.Instance?.UpdateCursorLock();
+        }
+
+        private void PopulateResults()
+        {
+            if (_resultsBody == null) return;
+            if (_raceManager != null)
+            {
+                _resultsBody.text =
+                    $"Finished Position: #{_raceManager.LastPlayerPosition}\n" +
+                    $"Total Time: {_raceManager.RaceElapsedSeconds:F2}s\n" +
+                    $"Time Trial Medal: {_raceManager.LastMedal}\n" +
+                    $"Progress Saved Automatically!";
+            }
+            else if (_combatManager != null)
+            {
+                _resultsBody.text =
+                    $"{(_combatManager.PlayerWon ? "VICTORY!" : "DEFEATED")}\n" +
+                    $"Mode: {_combatManager.ActiveMode}\n" +
+                    $"Score: {_combatManager.Score} | Wave: {_combatManager.CurrentWave}";
+            }
+        }
+
+        private void TogglePause()
+        {
+            var gm = GameManager.Instance;
+            if (gm == null) return;
+            if (gm.State == GameState.Paused) gm.ResumeGame();
+            else if (gm.State == GameState.Playing) gm.PauseGame();
+        }
+
+        private void ToggleFullMap()
+        {
+            if (_fullMapPanel == null) return;
+            bool next = !_fullMapPanel.activeSelf;
+            _fullMapPanel.SetActive(next);
+            if (next) Time.timeScale = 0f;
+            else Time.timeScale = GameManager.Instance?.State == GameState.Paused ? 0f : 1f;
+            Cursor.lockState = next ? CursorLockMode.None : CursorLockMode.Locked;
+            Cursor.visible = next;
+        }
+
+        private void OnRestartClicked()
+        {
+            if (_raceManager != null) _raceManager.RestartRace();
+            else if (_combatManager != null) _combatManager.RestartCombat();
+            else
+            {
+                MissionManager.Instance?.RetryActiveMission();
+                GameManager.Instance?.ResumeGame();
+            }
+        }
+    }
+
+    internal static class RectTransformExtensions
+    {
+        public static void SetAnchorAndOffset(this RectTransform rt, Vector2 anchorMin, Vector2 anchorMax, Vector2 offsetMin, Vector2 offsetMax)
+        {
+            if (rt == null) return;
+            rt.anchorMin = anchorMin;
+            rt.anchorMax = anchorMax;
+            rt.offsetMin = offsetMin;
+            rt.offsetMax = offsetMax;
+        }
+    }
+}

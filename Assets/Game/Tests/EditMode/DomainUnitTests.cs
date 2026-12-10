@@ -161,5 +161,25 @@ namespace ProjectFreedom.Tests.EditMode
             Assert.AreEqual(30, settings.targetFps);
             Assert.AreEqual(0f, settings.cameraShakeStrength, 0.001f);
         }
+
+        [Test]
+        public void Catalog_ContainsRequiredVehiclesWeaponsAndMissions()
+        {
+            var vehicles = GameCatalog.GetVehicles();
+            Assert.GreaterOrEqual(vehicles.Count, 3);
+
+            var missions = MissionCatalog.CreateDefaultMissions();
+            Assert.GreaterOrEqual(missions.Count, 14);
+
+            var ids = new System.Collections.Generic.HashSet<string>();
+            for (int i = 0; i < missions.Count; i++)
+            {
+                Assert.IsTrue(ids.Add(missions[i].id));
+                Assert.GreaterOrEqual(missions[i].targetCount, 1);
+            }
+
+            Assert.GreaterOrEqual(GameCatalog.GetColors().Count, 6);
+            Assert.GreaterOrEqual(GameCatalog.GetOutfits().Count, 3);
+        }
     }
 }

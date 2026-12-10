@@ -1,0 +1,360 @@
+using ProjectFreedom.Core;
+using ProjectFreedom.Domain;
+using ProjectFreedom.Input;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace ProjectFreedom.UI
+{
+    public class MainMenuUI : MonoBehaviour
+    {
+        private RectTransform _activeSubPanel;
+        private Text _profileBannerText;
+        private GameObject _confirmOverwriteDialog;
+
+        private RaceModeType _raceMode = RaceModeType.Circuit;
+        private int _raceTrack = 0;
+        private DifficultyLevel _raceDiff = DifficultyLevel.Medium;
+
+        private CombatModeType _combatMode = CombatModeType.TargetChallenge;
+        private DifficultyLevel _combatDiff = DifficultyLevel.Medium;
+
+        private void Start()
+        {
+            if (InputManager.Instance != null)
+            {
+                InputManager.Instance.SetActionMap(InputActionMapMode.UI);
+            }
+            BuildUI();
+        }
+
+        private void BuildUI()
+        {
+            var canvas = UIBuilderHelper.CreateOverlayCanvas("MainMenuCanvas", 10);
+            var root = UIBuilderHelper.CreateFullStretchPanel(canvas.transform, "Root", new Color(0.06f, 0.09f, 0.14f, 0.94f));
+            root.gameObject.AddComponent<SafeAreaFitter>();
+
+            // Left navigation column
+            var nav = UIBuilderHelper.CreatePanel(root, "NavColumn", new Color(0.08f, 0.12f, 0.18f, 0.95f),
+                new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(20f, 20f), new Vector2(320f, -20f));
+            UIBuilderHelper.AddVerticalLayout(nav, 8f, 14);
+
+            UIBuilderHelper.CreateText(nav, "Logo", "PROJECT FREEDOM", 26, TextAnchor.MiddleCenter,
+                new Color(0.25f, 0.78f, 1f), Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero)
+                .gameObject.AddComponent<LayoutElement>().preferredHeight = 42f;
+
+            _profileBannerText = UIBuilderHelper.CreateText(nav, "ProfileInfo", "", 14, TextAnchor.MiddleCenter,
+                new Color(0.82f, 0.90f, 0.96f), Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            _profileBannerText.gameObject.AddComponent<LayoutElement>().preferredHeight = 28f;
+            RefreshProfileBanner();
+
+            var gm = GameManager.Instance;
+            if (gm != null && gm.HasSavedProgress())
+            {
+                UIBuilderHelper.CreateButton(nav, "BtnContinue", "Continue Game", new Color(0.14f, 0.56f, 0.34f),
+                    () => gm.ContinueGame(), 38f, 16);
+            }
+
+            UIBuilderHelper.CreateButton(nav, "BtnNewGame", "New Game", new Color(0.18f, 0.42f, 0.72f),
+                OnNewGameClicked, 38f, 16);
+            UIBuilderHelper.CreateButton(nav, "BtnFreeRoam", "Free Roam", new Color(0.18f, 0.42f, 0.72f),
+                () => gm?.EnterFreeRoam(), 38f, 16);
+            UIBuilderHelper.CreateButton(nav, "BtnRacing", "Racing Modes", new Color(0.20f, 0.36f, 0.62f),
+                () => ShowRacingPanel(root), 38f, 16);
+            UIBuilderHelper.CreateButton(nav, "BtnCombat", "Combat Modes", new Color(0.58f, 0.24f, 0.22f),
+                () => ShowCombatPanel(root), 38f, 16);
+            UIBuilderHelper.CreateButton(nav, "BtnChallenges", "Challenges (14)", new Color(0.32f, 0.38f, 0.62f),
+                () => ShowChallengesPanel(root), 38f, 16);
+            UIBuilderHelper.CreateButton(nav, "BtnGarage", "Garage & Customize", new Color(0.52f, 0.38f, 0.16f),
+                () => gm?.EnterGarage(), 38f, 16);
+            UIBuilderHelper.CreateButton(nav, "BtnSettings", "Settings", new Color(0.24f, 0.28f, 0.35f),
+                () => ShowSettingsPanel(root), 36f, 15);
+            UIBuilderHelper.CreateButton(nav, "BtnStats", "Achievements & Stats", new Color(0.24f, 0.28f, 0.35f),
+                () => ShowStatsPanel(root), 36f, 15);
+            UIBuilderHelper.CreateButton(nav, "BtnHelp", "How to Play & Credits", new Color(0.24f, 0.28f, 0.35f),
+                () => ShowHelpPanel(root), 36f, 15);
+
+            if (!Application.isMobilePlatform)
+            {
+                UIBuilderHelper.CreateButton(nav, "BtnExit", "Exit", new Color(0.38f, 0.16f, 0.16f),
+                    Application.Quit, 34f, 15);
+            }
+
+            // Right content area default
+            ShowWelcomePanel(root);
+            BuildOverwriteDialog(root);
+        }
+
+        private void RefreshProfileBanner()
+        {
+            var prog = GameManager.Instance?.CurrentSave?.progression;
+            if (prog != null && _profileBannerText != null)
+            {
+                _profileBannerText.text = $"Lvl {prog.level} | {prog.credits} CR | Missions: {prog.completedMissions.Count}/14";
+            }
+        }
+
+        private RectTransform CreateRightPanel(Transform root, string title)
+        {
+            if (_activeSubPanel != null) Destroy(_activeSubPanel.gameObject);
+            _activeSubPanel = UIBuilderHelper.CreatePanel(root, "RightPanel", new Color(0.10f, 0.14f, 0.21f, 0.95f),
+                new Vector2(0f, 0f), new Vector2(1f, 1f), new Vector2(340f, 20f), new Vector2(-20f, -20f));
+            UIBuilderHelper.AddVerticalLayout(_activeSubPanel, 10f, 20);
+
+            var hdr = UIBuilderHelper.CreateText(_activeSubPanel, "Title", title, 24, TextAnchor.MiddleLeft,
+                new Color(0.95f, 0.85f, 0.35f), Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            hdr.gameObject.AddComponent<LayoutElement>().preferredHeight = 38f;
+            return _activeSubPanel;
+        }
+
+        private void ShowWelcomePanel(Transform root)
+        {
+            var p = CreateRightPanel(root, "Horizon Sandbox — Offline Edition");
+            var body = UIBuilderHelper.CreateText(p, "Summary",
+                "Welcome to Project Freedom.\n\n" +
+                "- 500x500m Stylized Open World (Urban, Industrial, Countryside, Rocky Desert, Recreational Hub)\n" +
+                "- 3 Vehicles (Horizon GT-4, Vortex Apex, Dune Striker X) with Arcade Physics & Upgrades\n" +
+                "- 4 Race Modes across 3 Tracks against AI Rivals\n" +
+                "- 4 Stylized Blaster Combat Modes against FSM Bots\n" +
+                "- 14 Data-Driven Challenges & Local Atomic Save/Load\n" +
+                "- 100% Offline Single-Player (Desktop + Mobile Touch)",
+                17, TextAnchor.UpperLeft, Color.white, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            body.gameObject.AddComponent<LayoutElement>().preferredHeight = 320f;
+        }
+
+        private void ShowRacingPanel(Transform root)
+        {
+            var p = CreateRightPanel(root, "Racing Setup");
+            var info = UIBuilderHelper.CreateText(p, "Sel", "", 18, TextAnchor.MiddleLeft, Color.cyan, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            info.gameObject.AddComponent<LayoutElement>().preferredHeight = 40f;
+
+            void UpdateLabel() => info.text = $"Mode: {_raceMode}   |   Track: #{_raceTrack + 1}   |   AI: {_raceDiff}";
+            UpdateLabel();
+
+            UIBuilderHelper.CreateButton(p, "CycleMode", "Cycle Mode (Circuit / Sprint / TimeTrial / OffRoad)", new Color(0.22f, 0.38f, 0.62f), () =>
+            {
+                _raceMode = (RaceModeType)(((int)_raceMode + 1) % 4);
+                UpdateLabel();
+            });
+            UIBuilderHelper.CreateButton(p, "CycleTrack", "Cycle Track (City Circuit / Highway Sprint / Redrock OffRoad)", new Color(0.22f, 0.38f, 0.62f), () =>
+            {
+                _raceTrack = (_raceTrack + 1) % 3;
+                UpdateLabel();
+            });
+            UIBuilderHelper.CreateButton(p, "CycleDiff", "Cycle AI Difficulty (Easy / Medium / Hard)", new Color(0.22f, 0.38f, 0.62f), () =>
+            {
+                _raceDiff = (DifficultyLevel)(((int)_raceDiff + 1) % 3);
+                UpdateLabel();
+            });
+            UIBuilderHelper.CreateButton(p, "StartRace", "START RACE", new Color(0.14f, 0.62f, 0.34f), () =>
+            {
+                GameManager.Instance?.EnterRacing(_raceMode, _raceTrack, _raceDiff);
+            }, 52f, 20);
+        }
+
+        private void ShowCombatPanel(Transform root)
+        {
+            var p = CreateRightPanel(root, "Combat Arena Setup");
+            var info = UIBuilderHelper.CreateText(p, "Sel", "", 18, TextAnchor.MiddleLeft, new Color(1f, 0.6f, 0.4f), Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            info.gameObject.AddComponent<LayoutElement>().preferredHeight = 40f;
+
+            void UpdateLabel() => info.text = $"Mode: {_combatMode}   |   Bot Difficulty: {_combatDiff}";
+            UpdateLabel();
+
+            UIBuilderHelper.CreateButton(p, "CycleMode", "Cycle Mode (Target / FreeForAll / Survival / Arena)", new Color(0.55f, 0.26f, 0.24f), () =>
+            {
+                _combatMode = (CombatModeType)(((int)_combatMode + 1) % 4);
+                UpdateLabel();
+            });
+            UIBuilderHelper.CreateButton(p, "CycleDiff", "Cycle Bot Difficulty (Easy / Medium / Hard)", new Color(0.55f, 0.26f, 0.24f), () =>
+            {
+                _combatDiff = (DifficultyLevel)(((int)_combatDiff + 1) % 3);
+                UpdateLabel();
+            });
+            UIBuilderHelper.CreateButton(p, "StartCombat", "DEPLOY TO ARENA", new Color(0.14f, 0.62f, 0.34f), () =>
+            {
+                GameManager.Instance?.EnterCombat(_combatMode, _combatDiff);
+            }, 52f, 20);
+        }
+
+        private void ShowChallengesPanel(Transform root)
+        {
+            var p = CreateRightPanel(root, "Challenges & Missions");
+            var missions = MissionCatalog.CreateDefaultMissions();
+            var completed = GameManager.Instance?.CurrentSave?.progression?.completedMissions;
+
+            // Scrollable list container
+            var scrollGo = new GameObject("Scroll");
+            scrollGo.transform.SetParent(p, false);
+            scrollGo.AddComponent<LayoutElement>().preferredHeight = 520f;
+            var sr = scrollGo.AddComponent<ScrollRect>();
+            sr.horizontal = false;
+
+            var viewport = UIBuilderHelper.CreateFullStretchPanel(scrollGo.transform, "Viewport", new Color(0f, 0f, 0f, 0.2f));
+            viewport.gameObject.AddComponent<Mask>().showMaskGraphic = true;
+
+            var content = UIBuilderHelper.CreatePanel(viewport, "Content", Color.clear,
+                new Vector2(0f, 1f), new Vector2(1f, 1f), Vector2.zero, Vector2.zero);
+            content.pivot = new Vector2(0.5f, 1f);
+            UIBuilderHelper.AddVerticalLayout(content, 6f, 6);
+            content.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            sr.viewport = viewport;
+            sr.content = content;
+
+            foreach (var m in missions)
+            {
+                bool done = completed != null && completed.Contains(m.id);
+                string tag = done ? "[DONE] " : "";
+                Color btnCol = done ? new Color(0.18f, 0.45f, 0.30f) : new Color(0.22f, 0.30f, 0.46f);
+                string missionId = m.id;
+                UIBuilderHelper.CreateButton(content, m.id,
+                    $"{tag}{m.title} ({m.districtName}) — {m.rewardCredits} CR / {m.rewardXp} XP",
+                    btnCol,
+                    () => GameManager.Instance?.EnterFreeRoam(missionId), 40f, 14);
+            }
+        }
+
+        private void ShowSettingsPanel(Transform root)
+        {
+            var p = CreateRightPanel(root, "Graphics, Audio & Controls Settings");
+            var s = GameManager.Instance?.CurrentSave?.settings;
+            if (s == null) return;
+
+            var status = UIBuilderHelper.CreateText(p, "Status", "", 16, TextAnchor.MiddleLeft, Color.cyan, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            status.gameObject.AddComponent<LayoutElement>().preferredHeight = 64f;
+
+            void RefreshText()
+            {
+                status.text = $"Preset: {s.qualityPreset} | Scale: {s.renderScale:F2} | FPS Cap: {s.targetFps} | Shadows: {s.shadowsEnabled} | AA: {s.antiAliasing}\n" +
+                              $"Audio: {(s.muted ? "MUTED" : $"{Mathf.RoundToInt(s.masterVolume * 100)}%")} | Sens: {s.cameraSensitivity:F1} | Reduced Motion: {s.reducedMotion}\n" +
+                              $"Mobile: AimAssist={s.aimAssistEnabled}, Gyro={s.gyroAimEnabled}, TiltSteer={s.tiltSteerEnabled}";
+            }
+            RefreshText();
+
+            UIBuilderHelper.CreateButton(p, "PresetLow", "Preset: LOW (Recommended for Intel Iris Xe / Budget Mobile)", new Color(0.24f, 0.42f, 0.56f), () =>
+            {
+                s.ApplyPresetDefaults(QualityPresetLevel.Low);
+                GameManager.Instance.GraphicsAndAudio.ApplySettings(s, true);
+                GameManager.Instance.SaveNow();
+                RefreshText();
+            });
+            UIBuilderHelper.CreateButton(p, "PresetMed", "Preset: MEDIUM", new Color(0.24f, 0.42f, 0.56f), () =>
+            {
+                s.ApplyPresetDefaults(QualityPresetLevel.Medium);
+                GameManager.Instance.GraphicsAndAudio.ApplySettings(s, true);
+                GameManager.Instance.SaveNow();
+                RefreshText();
+            });
+            UIBuilderHelper.CreateButton(p, "PresetHigh", "Preset: HIGH", new Color(0.24f, 0.42f, 0.56f), () =>
+            {
+                s.ApplyPresetDefaults(QualityPresetLevel.High);
+                GameManager.Instance.GraphicsAndAudio.ApplySettings(s, true);
+                GameManager.Instance.SaveNow();
+                RefreshText();
+            });
+            UIBuilderHelper.CreateButton(p, "ToggleFps", "Toggle Target FPS (30 / 60)", new Color(0.25f, 0.32f, 0.44f), () =>
+            {
+                s.targetFps = s.targetFps == 30 ? 60 : 30;
+                GameManager.Instance.GraphicsAndAudio.ApplySettings(s);
+                GameManager.Instance.SaveNow();
+                RefreshText();
+            });
+            UIBuilderHelper.CreateButton(p, "ToggleMute", "Toggle Audio Mute", new Color(0.25f, 0.32f, 0.44f), () =>
+            {
+                s.muted = !s.muted;
+                GameManager.Instance.GraphicsAndAudio.ApplySettings(s);
+                GameManager.Instance.SaveNow();
+                RefreshText();
+            });
+            UIBuilderHelper.CreateButton(p, "ToggleReducedMotion", "Toggle Reduced Motion & Screen Shake", new Color(0.25f, 0.32f, 0.44f), () =>
+            {
+                s.reducedMotion = !s.reducedMotion;
+                s.cameraShakeStrength = s.reducedMotion ? 0f : 0.6f;
+                GameManager.Instance.SaveNow();
+                RefreshText();
+            });
+            UIBuilderHelper.CreateButton(p, "ToggleSensors", "Toggle Tilt Steer / Gyro Aim (Sensors w/ Touch Fallback)", new Color(0.25f, 0.32f, 0.44f), () =>
+            {
+                s.tiltSteerEnabled = !s.tiltSteerEnabled;
+                s.gyroAimEnabled = s.tiltSteerEnabled;
+                InputManager.Instance?.CalibrateTiltNeutral();
+                GameManager.Instance.SaveNow();
+                RefreshText();
+            });
+        }
+
+        private void ShowStatsPanel(Transform root)
+        {
+            var p = CreateRightPanel(root, "Achievements & Career Statistics");
+            var prog = GameManager.Instance?.CurrentSave?.progression;
+            if (prog == null) return;
+
+            string achList = prog.achievements.Count > 0 ? string.Join(", ", prog.achievements) : "None unlocked yet";
+            var txt = UIBuilderHelper.CreateText(p, "StatsBody",
+                $"Player Level: {prog.level} (XP: {prog.xp}/{ProgressionCalculator.GetRequiredXpForNextLevel(prog.level)})\n" +
+                $"Credits: {prog.credits} CR\n" +
+                $"Missions Completed: {prog.completedMissions.Count} / 14\n" +
+                $"Races Completed / Won: {prog.totalRacesCompleted} / {prog.totalRacesWon}\n" +
+                $"Combat Bots Defeated: {prog.totalBotsDefeated}\n" +
+                $"Training Targets Hit: {prog.totalTargetsHit}\n" +
+                $"Highest Survival Wave: {prog.highestSurvivalWave}\n" +
+                $"Data Shards Collected: {prog.collectiblesFound}\n\n" +
+                $"Unlocked Achievements ({prog.achievements.Count}):\n{achList}",
+                16, TextAnchor.UpperLeft, Color.white, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            txt.gameObject.AddComponent<LayoutElement>().preferredHeight = 380f;
+        }
+
+        private void ShowHelpPanel(Transform root)
+        {
+            var p = CreateRightPanel(root, "Controls, How to Play & Credits");
+            var txt = UIBuilderHelper.CreateText(p, "HelpBody",
+                "DESKTOP CONTROLS:\n" +
+                "  On Foot: WASD Move | Mouse Look | Shift Sprint | Space Jump | Ctrl/C Crouch\n" +
+                "           LMB Shoot | RMB Aim | R Reload | 1/2/3 Blasters | E Enter Vehicle | M Map | Esc Pause\n" +
+                "  Vehicle: W Throttle | S Brake/Reverse | A/D Steer | Space Handbrake | Shift Boost\n" +
+                "           V Cycle Camera (Chase/Hood/First-Person) | R Reset Upright | E Exit\n\n" +
+                "MOBILE CONTROLS:\n" +
+                "  Left Virtual Joystick, Right Drag-Look Pad, Dedicated Fire/Aim/Reload/Jump/Interact buttons.\n" +
+                "  Optional Gyro Aim & Tilt Steering with touch fallback in Settings.\n\n" +
+                "CREDITS:\n" +
+                "  Project Freedom — Original Offline 3D Action & Racing Sandbox (Unity 6 LTS / URP).\n" +
+                "  All geometry, textures, and procedural audio synthesized locally with zero online dependencies.",
+                15, TextAnchor.UpperLeft, Color.white, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            txt.gameObject.AddComponent<LayoutElement>().preferredHeight = 420f;
+        }
+
+        private void BuildOverwriteDialog(Transform root)
+        {
+            var dlg = UIBuilderHelper.CreateFullStretchPanel(root, "ConfirmOverwrite", new Color(0f, 0f, 0f, 0.78f));
+            var box = UIBuilderHelper.CreatePanel(dlg, "Box", new Color(0.12f, 0.16f, 0.24f, 1f),
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-220f, -110f), new Vector2(220f, 110f));
+            UIBuilderHelper.AddVerticalLayout(box, 12f, 18);
+
+            UIBuilderHelper.CreateText(box, "Msg", "Start New Game?\nExisting saved progress will be overwritten.", 18,
+                TextAnchor.MiddleCenter, Color.white, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero)
+                .gameObject.AddComponent<LayoutElement>().preferredHeight = 70f;
+
+            UIBuilderHelper.CreateButton(box, "ConfirmYes", "Overwrite & Start New Game", new Color(0.75f, 0.22f, 0.22f), () =>
+            {
+                dlg.gameObject.SetActive(false);
+                GameManager.Instance?.StartNewGame();
+            });
+            UIBuilderHelper.CreateButton(box, "ConfirmNo", "Cancel", new Color(0.28f, 0.34f, 0.42f), () => dlg.gameObject.SetActive(false));
+            dlg.gameObject.SetActive(false);
+            _confirmOverwriteDialog = dlg.gameObject;
+        }
+
+        private void OnNewGameClicked()
+        {
+            if (GameManager.Instance != null && GameManager.Instance.HasSavedProgress() && _confirmOverwriteDialog != null)
+            {
+                _confirmOverwriteDialog.SetActive(true);
+            }
+            else
+            {
+                GameManager.Instance?.StartNewGame();
+            }
+        }
+    }
+}
