@@ -1,0 +1,341 @@
+using ProjectFreedom.Core;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace ProjectFreedom.Input
+{
+    public enum InputActionMapMode
+    {
+        UI,
+        OnFoot,
+        Vehicle
+    }
+
+    public class InputManager : MonoBehaviour
+    {
+        public static InputManager Instance { get; private set; }
+
+        public InputActionMapMode CurrentMap { get; private set; } = InputActionMapMode.UI;
+
+        // Unified per-frame outputs
+        public Vector2 MoveInput { get; private set; }
+        public Vector2 LookDelta { get; private set; }
+        public bool JumpPressed { get; private set; }
+        public bool SprintHeld { get; private set; }
+        public bool CrouchHeld { get; private set; }
+        public bool FireHeld { get; private set; }
+        public bool FirePressed { get; private set; }
+        public bool AimHeld { get; private set; }
+        public bool ReloadPressed { get; private set; }
+        public bool InteractPressed { get; private set; }
+        public int WeaponSlotPressed { get; private set; }
+        public bool MapTogglePressed { get; private set; }
+        public bool PausePressed { get; private set; }
+
+        // Vehicle outputs
+        public float VehicleThrottle { get; private set; }
+        public float VehicleBrakeReverse { get; private set; }
+        public float VehicleSteer { get; private set; }
+        public bool VehicleHandbrake { get; private set; }
+        public bool VehicleBoost { get; private set; }
+        public bool CameraSwitchPressed { get; private set; }
+        public bool VehicleResetPressed { get; private set; }
+
+        // Mobile touch virtual states
+        private Vector2 _touchMove;
+        private Vector2 _touchLookAccum;
+        private bool _touchJump;
+        private bool _touchSprint;
+        private bool _touchFire;
+        private bool _touchFireDown;
+        private bool _touchAim;
+        private bool _touchReload;
+        private bool _touchInteract;
+        private bool _touchHandbrake;
+        private bool _touchBoost;
+        private float _touchSteer;
+        private float _touchThrottle;
+        private float _touchBrake;
+        private Vector3 _calibratedAccel = new Vector3(0f, -0.5f, -0.86f);
+
+        private void Awake()
+        {
+            if (Instance != null && Instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+            Instance = this;
+        }
+
+        private void OnDestroy()
+        {
+            if (Instance == this) Instance = null;
+        }
+
+        public void SetActionMap(InputActionMapMode mode)
+        {
+            if (CurrentMap == mode) return;
+            CurrentMap = mode;
+            ClearTransientInputs();
+            UpdateCursorLock();
+        }
+
+        public void UpdateCursorLock()
+        {
+            bool lockCursor = !Application.isMobilePlatform
+                && GameManager.Instance != null
+                && GameManager.Instance.State == ProjectFreedom.Domain.GameState.Playing
+                && CurrentMap != InputActionMapMode.UI;
+
+            Cursor.lockState = lockCursor ? CursorLockMode.Locked : CursorLockMode.None;
+            Cursor.visible = !lockCursor;
+        }
+
+        public void ClearTransientInputs()
+        {
+            MoveInput = Vector2.zero;
+            LookDelta = Vector2.zero;
+            JumpPressed = false;
+            SprintHeld = false;
+            CrouchHeld = false;
+            FireHeld = false;
+            FirePressed = false;
+            AimHeld = false;
+            ReloadPressed = false;
+            InteractPressed = false;
+            WeaponSlotPressed = -1;
+            MapTogglePressed = false;
+            PausePressed = false;
+            VehicleThrottle = 0f;
+            VehicleBrakeReverse = 0f;
+            VehicleSteer = 0f;
+            VehicleHandbrake = false;
+            VehicleBoost = false;
+            CameraSwitchPressed = false;
+            VehicleResetPressed = false;
+            _touchLookAccum = Vector2.zero;
+            _touchJump = false;
+            _touchFireDown = false;
+            _touchReload = false;
+            _touchInteract = false;
+        }
+
+        private void Update()
+        {
+            var kb = Keyboard.current;
+            var mouse = Mouse.current;
+            var pad = Gamepad.current;
+            var settings = GameManager.Instance != null ? GameManager.Instance.CurrentSave?.settings : null;
+
+            PausePressed = (kb != null && kb.escapeKey.wasPressedThisFrame)
+                || (pad != null && pad.startButton.wasPressedThisFrame);
+            MapTogglePressed = kb != null && kb.mKey.wasPressedThisFrame;
+
+            if (GameManager.Instance != null && GameManager.Instance.State != ProjectFreedom.Domain.GameState.Playing)
+            {
+                UpdateCursorLock();
+                _touchLookAccum = Vector2.zero;
+                return;
+            }
+
+            float sens = settings != null ? settings.cameraSensitivity : 1.0f;
+            float ySign = (settings != null && settings.invertY) ? -1f : 1f;
+
+            // Look delta (Mouse + Gamepad + Touch + Optional Gyro)
+            Vector2 look = Vector2.zero;
+            if (mouse != null && Cursor.lockState == CursorLockMode.Locked)
+            {
+                Vector2 md = mouse.delta.ReadValue();
+                look += new Vector2(md.x * 0.12f * sens, md.y * 0.12f * sens * ySign);
+            }
+            if (pad != null)
+            {
+                Vector2 rs = pad.rightStick.ReadValue();
+                if (rs.sqrMagnitude > 0.02f)
+                {
+                    look += new Vector2(rs.x * 130f * Time.unscaledDeltaTime * sens, rs.y * 100f * Time.unscaledDeltaTime * sens * ySign);
+                }
+            }
+            if (_touchLookAccum.sqrMagnitude > 0f)
+            {
+                look += new Vector2(_touchLookAccum.x * 0.25f * sens, _touchLookAccum.y * 0.25f * sens * ySign);
+                _touchLookAccum = Vector2.zero;
+            }
+
+            if (settings != null && settings.gyroAimEnabled && UnityEngine.InputSystem.Gyroscope.current != null)
+            {
+                if (!UnityEngine.InputSystem.Gyroscope.current.enabled)
+                {
+                    InputSystem.EnableDevice(UnityEngine.InputSystem.Gyroscope.current);
+                }
+                Vector3 angular = UnityEngine.InputSystem.Gyroscope.current.angularVelocity.ReadValue();
+                if (angular.magnitude > settings.sensorDeadZone)
+                {
+                    look += new Vector2(-angular.y, angular.x * ySign) * (settings.sensorSensitivity * 18f * Time.deltaTime);
+                }
+            }
+
+            LookDelta = look;
+
+            if (CurrentMap == InputActionMapMode.OnFoot)
+            {
+                ReadOnFoot(kb, mouse, pad);
+            }
+            else if (CurrentMap == InputActionMapMode.Vehicle)
+            {
+                ReadVehicle(kb, pad, settings);
+            }
+
+            // Reset single-frame touch flags
+            _touchJump = false;
+            _touchFireDown = false;
+            _touchReload = false;
+            _touchInteract = false;
+        }
+
+        private void ReadOnFoot(Keyboard kb, Mouse mouse, Gamepad pad)
+        {
+            Vector2 move = _touchMove;
+            if (kb != null)
+            {
+                float x = (kb.dKey.isPressed ? 1f : 0f) - (kb.aKey.isPressed ? 1f : 0f);
+                float y = (kb.wKey.isPressed ? 1f : 0f) - (kb.sKey.isPressed ? 1f : 0f);
+                if (Mathf.Abs(x) > 0.01f || Mathf.Abs(y) > 0.01f)
+                {
+                    move = new Vector2(x, y);
+                }
+            }
+            if (pad != null && pad.leftStick.ReadValue().sqrMagnitude > 0.04f)
+            {
+                move = pad.leftStick.ReadValue();
+            }
+            if (move.sqrMagnitude > 1f) move.Normalize();
+            MoveInput = move;
+
+            JumpPressed = _touchJump
+                || (kb != null && kb.spaceKey.wasPressedThisFrame)
+                || (pad != null && pad.buttonSouth.wasPressedThisFrame);
+
+            SprintHeld = _touchSprint
+                || (kb != null && kb.leftShiftKey.isPressed)
+                || (pad != null && pad.leftStickButton.isPressed);
+
+            CrouchHeld = (kb != null && (kb.leftCtrlKey.isPressed || kb.cKey.isPressed))
+                || (pad != null && pad.buttonEast.isPressed);
+
+            FireHeld = _touchFire
+                || (mouse != null && mouse.leftButton.isPressed)
+                || (pad != null && pad.rightTrigger.ReadValue() > 0.4f);
+
+            FirePressed = _touchFireDown
+                || (mouse != null && mouse.leftButton.wasPressedThisFrame);
+
+            AimHeld = _touchAim
+                || (mouse != null && mouse.rightButton.isPressed)
+                || (pad != null && pad.leftTrigger.ReadValue() > 0.4f);
+
+            ReloadPressed = _touchReload
+                || (kb != null && kb.rKey.wasPressedThisFrame)
+                || (pad != null && pad.buttonWest.wasPressedThisFrame);
+
+            InteractPressed = _touchInteract
+                || (kb != null && kb.eKey.wasPressedThisFrame)
+                || (pad != null && pad.buttonNorth.wasPressedThisFrame);
+
+            WeaponSlotPressed = -1;
+            if (kb != null)
+            {
+                if (kb.digit1Key.wasPressedThisFrame) WeaponSlotPressed = 0;
+                else if (kb.digit2Key.wasPressedThisFrame) WeaponSlotPressed = 1;
+                else if (kb.digit3Key.wasPressedThisFrame) WeaponSlotPressed = 2;
+            }
+        }
+
+        private void ReadVehicle(Keyboard kb, Gamepad pad, ProjectFreedom.Domain.GameSettingsData settings)
+        {
+            float throttle = _touchThrottle;
+            float brake = _touchBrake;
+            float steer = _touchSteer;
+
+            if (kb != null)
+            {
+                if (kb.wKey.isPressed || kb.upArrowKey.isPressed) throttle = 1f;
+                if (kb.sKey.isPressed || kb.downArrowKey.isPressed) brake = 1f;
+                float kbSteer = (kb.dKey.isPressed || kb.rightArrowKey.isPressed ? 1f : 0f)
+                              - (kb.aKey.isPressed || kb.leftArrowKey.isPressed ? 1f : 0f);
+                if (Mathf.Abs(kbSteer) > 0.01f) steer = kbSteer;
+            }
+            if (pad != null)
+            {
+                if (pad.rightTrigger.ReadValue() > 0.05f) throttle = Mathf.Max(throttle, pad.rightTrigger.ReadValue());
+                if (pad.leftTrigger.ReadValue() > 0.05f) brake = Mathf.Max(brake, pad.leftTrigger.ReadValue());
+                if (Mathf.Abs(pad.leftStick.ReadValue().x) > 0.1f) steer = pad.leftStick.ReadValue().x;
+            }
+
+            if (settings != null && settings.tiltSteerEnabled && Accelerometer.current != null)
+            {
+                if (!Accelerometer.current.enabled) InputSystem.EnableDevice(Accelerometer.current);
+                Vector3 accel = Accelerometer.current.acceleration.ReadValue() - _calibratedAccel;
+                if (Mathf.Abs(accel.x) > settings.sensorDeadZone)
+                {
+                    steer = Mathf.Clamp(accel.x * settings.sensorSensitivity * 2.2f, -1f, 1f);
+                }
+            }
+
+            VehicleThrottle = Mathf.Clamp01(throttle);
+            VehicleBrakeReverse = Mathf.Clamp01(brake);
+            VehicleSteer = Mathf.Clamp(steer, -1f, 1f);
+
+            VehicleHandbrake = _touchHandbrake
+                || (kb != null && kb.spaceKey.isPressed)
+                || (pad != null && pad.buttonEast.isPressed);
+
+            VehicleBoost = _touchBoost
+                || (kb != null && kb.leftShiftKey.isPressed)
+                || (pad != null && pad.buttonSouth.isPressed);
+
+            InteractPressed = _touchInteract
+                || (kb != null && kb.eKey.wasPressedThisFrame)
+                || (pad != null && pad.buttonNorth.wasPressedThisFrame);
+
+            CameraSwitchPressed = (kb != null && kb.vKey.wasPressedThisFrame)
+                || (pad != null && pad.selectButton.wasPressedThisFrame);
+
+            VehicleResetPressed = (kb != null && kb.rKey.wasPressedThisFrame)
+                || (pad != null && pad.buttonWest.wasPressedThisFrame);
+        }
+
+        // Mobile UI bridge methods
+        public void SetTouchMove(Vector2 move) => _touchMove = Vector2.ClampMagnitude(move, 1f);
+        public void AddTouchLookDelta(Vector2 delta) => _touchLookAccum += delta;
+        public void TriggerTouchJump() => _touchJump = true;
+        public void SetTouchSprint(bool held) => _touchSprint = held;
+        public void SetTouchFire(bool held) { if (held && !_touchFire) _touchFireDown = true; _touchFire = held; }
+        public void SetTouchAim(bool held) => _touchAim = held;
+        public void TriggerTouchReload() => _touchReload = true;
+        public void TriggerTouchInteract() => _touchInteract = true;
+        public void SetTouchVehicleControls(float throttle, float brake, float steer, bool handbrake, bool boost)
+        {
+            _touchThrottle = throttle;
+            _touchBrake = brake;
+            _touchSteer = steer;
+            _touchHandbrake = handbrake;
+            _touchBoost = boost;
+        }
+
+        public bool IsSensorsSupported()
+        {
+            return Accelerometer.current != null || UnityEngine.InputSystem.Gyroscope.current != null;
+        }
+
+        public void CalibrateTiltNeutral()
+        {
+            if (Accelerometer.current != null)
+            {
+                if (!Accelerometer.current.enabled) InputSystem.EnableDevice(Accelerometer.current);
+                _calibratedAccel = Accelerometer.current.acceleration.ReadValue();
+            }
+        }
+    }
+}

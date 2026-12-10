@@ -1,0 +1,162 @@
+using ProjectFreedom.Core;
+using ProjectFreedom.Domain;
+using ProjectFreedom.Input;
+using UnityEngine;
+
+namespace ProjectFreedom.CameraSystem
+{
+    public enum CameraViewMode
+    {
+        OnFootThirdPerson,
+        OnFootAim,
+        VehicleChase,
+        VehicleHood,
+        VehicleFirstPerson
+    }
+
+    public class CameraController : MonoBehaviour
+    {
+        [Header("Follow & Orbit")]
+        [SerializeField] private Transform target;
+        [SerializeField] private float onFootDistance = 4.6f;
+        [SerializeField] private float aimDistance = 2.4f;
+        [SerializeField] private float vehicleChaseDistance = 7.2f;
+        [SerializeField] private float followLerp = 14f;
+        [SerializeField] private float minPitch = -30f;
+        [SerializeField] private float maxPitch = 65f;
+        [SerializeField] private LayerMask collisionMask = ~0;
+
+        private float _yaw;
+        private float _pitch = 16f;
+        private float _shakeTimer;
+        private float _shakeIntensity;
+        private CameraViewMode _viewMode = CameraViewMode.OnFootThirdPerson;
+        private bool _isVehicleMode;
+        private UnityEngine.Camera _cam;
+
+        public float Yaw => _yaw;
+        public CameraViewMode ViewMode => _viewMode;
+
+        private void Awake()
+        {
+            _cam = GetComponent<UnityEngine.Camera>();
+            if (_cam == null) _cam = UnityEngine.Camera.main;
+        }
+
+        public void SetTarget(Transform newTarget, bool isVehicle)
+        {
+            target = newTarget;
+            _isVehicleMode = isVehicle;
+            if (newTarget != null)
+            {
+                _yaw = newTarget.eulerAngles.y;
+            }
+            _viewMode = isVehicle ? CameraViewMode.VehicleChase : CameraViewMode.OnFootThirdPerson;
+        }
+
+        public void CycleVehicleCameraMode()
+        {
+            if (!_isVehicleMode) return;
+            _viewMode = _viewMode switch
+            {
+                CameraViewMode.VehicleChase => CameraViewMode.VehicleHood,
+                CameraViewMode.VehicleHood => CameraViewMode.VehicleFirstPerson,
+                _ => CameraViewMode.VehicleChase
+            };
+        }
+
+        public void AddShake(float intensity, float duration)
+        {
+            var settings = GameManager.Instance != null ? GameManager.Instance.CurrentSave?.settings : null;
+            if (settings != null && settings.reducedMotion) return;
+            float mult = settings != null ? settings.cameraShakeStrength : 0.6f;
+            _shakeIntensity = Mathf.Max(_shakeIntensity, intensity * mult);
+            _shakeTimer = Mathf.Max(_shakeTimer, duration);
+        }
+
+        private void LateUpdate()
+        {
+            if (target == null) return;
+            var input = InputManager.Instance;
+            if (input != null && GameManager.Instance != null && GameManager.Instance.State == GameState.Playing)
+            {
+                _yaw += input.LookDelta.x;
+                _pitch = Mathf.Clamp(_pitch - input.LookDelta.y, minPitch, maxPitch);
+
+                if (!_isVehicleMode)
+                {
+                    _viewMode = input.AimHeld ? CameraViewMode.OnFootAim : CameraViewMode.OnFootThirdPerson;
+                }
+                else if (input.CameraSwitchPressed)
+                {
+                    CycleVehicleCameraMode();
+                }
+            }
+
+            if (_viewMode == CameraViewMode.VehicleHood)
+            {
+                Vector3 hoodPos = target.TransformPoint(new Vector3(0f, 1.35f, 0.85f));
+                transform.position = hoodPos;
+                transform.rotation = target.rotation;
+                ApplyShake();
+                return;
+            }
+
+            if (_viewMode == CameraViewMode.VehicleFirstPerson)
+            {
+                Vector3 cockpitPos = target.TransformPoint(new Vector3(-0.32f, 1.25f, 0.15f));
+                transform.position = cockpitPos;
+                transform.rotation = Quaternion.Euler(_pitch * 0.4f, target.eulerAngles.y, 0f);
+                ApplyShake();
+                return;
+            }
+
+            Quaternion rot = Quaternion.Euler(_pitch, _yaw, 0f);
+            Vector3 pivotOffset = _viewMode switch
+            {
+                CameraViewMode.OnFootAim => target.right * 0.65f + Vector3.up * 1.55f,
+                CameraViewMode.VehicleChase => Vector3.up * 2.0f,
+                _ => Vector3.up * 1.5f
+            };
+            Vector3 pivot = target.position + pivotOffset;
+
+            float desiredDist = _viewMode switch
+            {
+                CameraViewMode.OnFootAim => aimDistance,
+                CameraViewMode.VehicleChase => vehicleChaseDistance,
+                _ => onFootDistance
+            };
+
+            Vector3 dir = rot * Vector3.back;
+            if (Physics.SphereCast(pivot, 0.28f, dir, out RaycastHit hit, desiredDist, collisionMask, QueryTriggerInteraction.Ignore))
+            {
+                if (!hit.transform.IsChildOf(target))
+                {
+                    desiredDist = Mathf.Max(0.8f, hit.distance - 0.15f);
+                }
+            }
+
+            Vector3 desiredPos = pivot + dir * desiredDist;
+            transform.position = Vector3.Lerp(transform.position, desiredPos, 1f - Mathf.Exp(-followLerp * Time.deltaTime));
+            transform.LookAt(pivot + rot * Vector3.forward * 2f);
+
+            if (_cam != null && GameManager.Instance != null && GameManager.Instance.CurrentSave != null)
+            {
+                float baseFov = GameManager.Instance.CurrentSave.settings.fov;
+                float targetFov = _viewMode == CameraViewMode.OnFootAim ? Mathf.Max(42f, baseFov - 14f) : baseFov;
+                _cam.fieldOfView = Mathf.Lerp(_cam.fieldOfView, targetFov, 10f * Time.deltaTime);
+            }
+
+            ApplyShake();
+        }
+
+        private void ApplyShake()
+        {
+            if (_shakeTimer <= 0f) return;
+            _shakeTimer -= Time.deltaTime;
+            Vector3 offset = Random.insideUnitSphere * _shakeIntensity;
+            transform.position += offset;
+            if (_shakeTimer <= 0f) _shakeIntensity = 0f;
+        }
+    }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "ProjectFreedom.Runtime",
+  "rootNamespace": "ProjectFreedom",
+  "references": [
+    "ProjectFreedom.Domain",
+    "Unity.InputSystem",
+    "Unity.RenderPipelines.Universal.Runtime",
+    "Unity.AI.Navigation"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

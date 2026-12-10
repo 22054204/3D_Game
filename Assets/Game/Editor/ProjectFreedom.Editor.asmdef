@@ -1,0 +1,22 @@
+{
+  "name": "ProjectFreedom.Editor",
+  "rootNamespace": "ProjectFreedom.Editor",
+  "references": [
+    "ProjectFreedom.Domain",
+    "ProjectFreedom.Runtime",
+    "Unity.InputSystem",
+    "Unity.RenderPipelines.Universal.Runtime",
+    "Unity.AI.Navigation"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}
