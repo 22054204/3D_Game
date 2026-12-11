@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using ProjectFreedom.AI;
 using ProjectFreedom.CameraSystem;
 using ProjectFreedom.Combat;
 using ProjectFreedom.Core;
@@ -92,6 +93,7 @@ namespace ProjectFreedom.Editor
 
         private static void ConfigureProjectAndPlayerSettings()
         {
+            EditorSettings.serializationMode = SerializationMode.ForceText;
             PlayerSettings.companyName = "ProjectFreedomStudio";
             PlayerSettings.productName = "Project Freedom";
             PlayerSettings.bundleVersion = "0.9.0";
@@ -103,8 +105,10 @@ namespace ProjectFreedom.Editor
             PlayerSettings.allowedAutorotateToLandscapeRight = true;
             PlayerSettings.allowedAutorotateToPortrait = false;
             PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
+            PlayerSettings.SetScriptingBackend(UnityEditor.Build.NamedBuildTarget.Standalone, ScriptingImplementation.Mono2x);
+            PlayerSettings.SetScriptingBackend(UnityEditor.Build.NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
-            PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel24;
+            PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel25;
             PlayerSettings.iOS.targetOSVersionString = "14.0";
 
             // Ensure Tag "Player" exists
@@ -125,25 +129,54 @@ namespace ProjectFreedom.Editor
 
         private static void ConfigureUrpAndQualityPresets()
         {
-            var low = CreateUrpAsset("URP_Low", 0.7f, false, 25f, 1);
-            var med = CreateUrpAsset("URP_Medium", 0.85f, true, 55f, 2);
-            var high = CreateUrpAsset("URP_High", 1.0f, true, 90f, 4);
+            var renderer = EnsureRendererData();
+            var low = CreateUrpAsset("URP_Low", renderer, 0.7f, false, 25f, 1);
+            var med = CreateUrpAsset("URP_Medium", renderer, 0.85f, true, 55f, 2);
+            var high = CreateUrpAsset("URP_High", renderer, 1.0f, true, 90f, 4);
             GraphicsSettings.defaultRenderPipeline = med;
 
             int count = QualitySettings.names.Length;
-            if (count >= 1) { QualitySettings.SetQualityLevel(0, false); QualitySettings.renderPipeline = low; }
-            if (count >= 2) { QualitySettings.SetQualityLevel(1, false); QualitySettings.renderPipeline = med; }
-            if (count >= 3) { QualitySettings.SetQualityLevel(count - 1, false); QualitySettings.renderPipeline = high; }
+            for (int i = 0; i < count; i++)
+            {
+                QualitySettings.SetQualityLevel(i, false);
+                QualitySettings.renderPipeline = i == 0 ? low : (i == 1 ? med : high);
+            }
             QualitySettings.SetQualityLevel(0, true);
         }
 
-        private static UniversalRenderPipelineAsset CreateUrpAsset(string name, float renderScale, bool shadows, float shadowDist, int msaa)
+        private static ScriptableRendererData EnsureRendererData()
+        {
+            string rendererPath = $"{DataDir}/URP_Renderer.asset";
+            var existing = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(rendererPath);
+            if (existing != null) return existing;
+
+            var temp = UniversalRenderPipelineAsset.Create();
+            var data = temp.LoadBuiltinRendererData(RendererType.UniversalRenderer);
+            if (File.Exists("Assets/UniversalRenderer.asset"))
+            {
+                AssetDatabase.MoveAsset("Assets/UniversalRenderer.asset", rendererPath);
+            }
+            else if (data != null && string.IsNullOrEmpty(AssetDatabase.GetAssetPath(data)))
+            {
+                AssetDatabase.CreateAsset(data, rendererPath);
+            }
+            Object.DestroyImmediate(temp);
+            AssetDatabase.SaveAssets();
+            return AssetDatabase.LoadAssetAtPath<ScriptableRendererData>(rendererPath);
+        }
+
+        private static UniversalRenderPipelineAsset CreateUrpAsset(string name, ScriptableRendererData renderer, float renderScale, bool shadows, float shadowDist, int msaa)
         {
             string path = $"{DataDir}/{name}.asset";
             var existing = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(path);
+            if (existing != null && existing.rendererDataList.Length > 0 && existing.rendererDataList[0] == null)
+            {
+                AssetDatabase.DeleteAsset(path);
+                existing = null;
+            }
             if (existing == null)
             {
-                existing = UniversalRenderPipelineAsset.Create();
+                existing = UniversalRenderPipelineAsset.Create(renderer);
                 AssetDatabase.CreateAsset(existing, path);
             }
             existing.renderScale = renderScale;
@@ -242,7 +275,15 @@ namespace ProjectFreedom.Editor
 
             var muzzle = new GameObject("MuzzlePoint");
             muzzle.transform.SetParent(rArm.transform, false);
-            muzzle.transform.localPosition = new Vector3(0f, -0.5f, 0.25f);
+            muzzle.transform.localPosition = new Vector3(0f, -0.5f, 0.38f);
+
+            var blaster = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            blaster.name = "BlasterProp";
+            Object.DestroyImmediate(blaster.GetComponent<Collider>());
+            blaster.transform.SetParent(rArm.transform, false);
+            blaster.transform.localPosition = new Vector3(0f, -0.50f, 0.18f);
+            blaster.transform.localScale = new Vector3(0.10f, 0.14f, 0.36f);
+            blaster.GetComponent<Renderer>().sharedMaterial = mats["Wheel"];
 
             var pc = root.AddComponent<PlayerController>();
             SetSerializedField(pc, "visualRoot", visual.transform);
@@ -455,6 +496,9 @@ namespace ProjectFreedom.Editor
 
             // 1. Recreational Hub (Center)
             MakeBlock(worldRoot.transform, "Hub_Pad", new Vector3(0f, 0.03f, 0f), new Vector3(54f, 0.06f, 54f), mats["Hub"]);
+            var garagePad = MakeBlock(worldRoot.transform, "Hub_GaragePortal", new Vector3(18f, 0.8f, -14f), new Vector3(4.5f, 1.6f, 4.5f), mats["Shard"]);
+            garagePad.GetComponent<Collider>().isTrigger = true;
+            garagePad.AddComponent<GaragePortalTrigger>();
             for (int i = 0; i < 4; i++)
             {
                 var td = (GameObject)PrefabUtility.InstantiatePrefab(targetPrefab);
@@ -463,23 +507,30 @@ namespace ProjectFreedom.Editor
             }
 
             // 2. Urban District (NW: -130, 120)
+            MakeBlock(worldRoot.transform, "Urban_ZonePad", new Vector3(-130f, 0.02f, 120f), new Vector3(130f, 0.04f, 130f), mats["Road"]);
             for (int i = 0; i < 8; i++)
             {
                 float bx = -180f + (i % 4) * 34f;
                 float bz = 75f + (i / 4) * 58f;
                 MakeBlock(worldRoot.transform, $"UrbanBldg_{i}", new Vector3(bx, 7f + (i % 3) * 3f, bz),
                     new Vector3(18f, 14f + (i % 3) * 6f, 18f), mats["Urban"]);
+                MakeBlock(worldRoot.transform, $"StreetLight_{i}", new Vector3(bx + 11f, 3.2f, bz - 11f),
+                    new Vector3(0.35f, 6.4f, 0.35f), mats["Beacon"]);
             }
 
             // 3. Industrial District (NE: 130, 120)
+            MakeBlock(worldRoot.transform, "Industrial_ZonePad", new Vector3(130f, 0.02f, 120f), new Vector3(130f, 0.04f, 130f), mats["Industrial"]);
             for (int i = 0; i < 6; i++)
             {
                 float ix = 85f + (i % 3) * 42f;
                 float iz = 85f + (i / 3) * 52f;
                 MakeBlock(worldRoot.transform, $"Warehouse_{i}", new Vector3(ix, 4.5f, iz), new Vector3(24f, 9f, 16f), mats["Industrial"]);
+                MakeBlock(worldRoot.transform, $"Container_{i}", new Vector3(ix - 14f, 1.4f, iz + 14f), new Vector3(6f, 2.8f, 2.6f), mats[i % 2 == 0 ? "Bot" : "Hub"]);
             }
 
             // 4. Countryside (SW: -130, -120)
+            MakeBlock(worldRoot.transform, "Countryside_Meadow", new Vector3(-130f, 0.02f, -120f), new Vector3(140f, 0.04f, 140f), mats["Countryside"]);
+            MakeBlock(worldRoot.transform, "RuralBridge", new Vector3(-95f, 1.0f, -95f), new Vector3(10f, 0.8f, 24f), mats["Industrial"]);
             for (int i = 0; i < 14; i++)
             {
                 float tx = -195f + (i % 5) * 32f;
@@ -489,6 +540,7 @@ namespace ProjectFreedom.Editor
             }
 
             // 5. Rocky Desert (SE: 130, -120) + Stunt Ramps
+            MakeBlock(worldRoot.transform, "Desert_ZonePad", new Vector3(130f, 0.02f, -120f), new Vector3(140f, 0.04f, 140f), mats["Desert"]);
             for (int i = 0; i < 4; i++)
             {
                 var ramp = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -498,6 +550,7 @@ namespace ProjectFreedom.Editor
                 ramp.transform.rotation = Quaternion.Euler(-16f, 0f, 0f);
                 ramp.transform.localScale = new Vector3(8f, 0.6f, 12f);
                 ramp.GetComponent<Renderer>().sharedMaterial = mats["Desert"];
+                MakeBlock(worldRoot.transform, $"CanyonRock_{i}", new Vector3(85f + i * 38f, 4f, -165f), new Vector3(11f, 8f + i * 2f, 10f), mats["Industrial"]);
             }
 
             // Bake NavMesh on OpenWorld
@@ -610,34 +663,65 @@ namespace ProjectFreedom.Editor
             int cpCount = 8;
             td.checkpoints = new CheckpointTrigger[cpCount];
             td.aiWaypoints = new Transform[cpCount];
+            var points = new Vector3[cpCount];
             for (int i = 0; i < cpCount; i++)
             {
-                float ang = (i / (float)cpCount) * Mathf.PI * 2f;
-                Vector3 pos = center + new Vector3(Mathf.Cos(ang) * radius, 1.5f, Mathf.Sin(ang) * radius);
-                float nextAng = ((i + 1) / (float)cpCount) * Mathf.PI * 2f;
-                Vector3 nextPos = center + new Vector3(Mathf.Cos(nextAng) * radius, 1.5f, Mathf.Sin(nextAng) * radius);
+                if (mode == RaceModeType.Sprint)
+                {
+                    float t = i / (float)(cpCount - 1);
+                    float x = Mathf.Lerp(-140f, 140f, t);
+                    float z = Mathf.Sin(t * Mathf.PI * 2f) * 55f;
+                    points[i] = center + new Vector3(x, 1.5f, z);
+                }
+                else
+                {
+                    float ang = (i / (float)cpCount) * Mathf.PI * 2f;
+                    float rMod = mode == RaceModeType.OffRoad ? radius + Mathf.Sin(ang * 3f) * 14f : radius;
+                    points[i] = center + new Vector3(Mathf.Cos(ang) * rMod, 1.5f, Mathf.Sin(ang) * rMod);
+                }
+            }
+
+            for (int i = 0; i < cpCount; i++)
+            {
+                Vector3 pos = points[i];
+                Vector3 nextPos = (mode == RaceModeType.Sprint && i == cpCount - 1)
+                    ? pos + (pos - points[i - 1])
+                    : points[(i + 1) % cpCount];
                 Quaternion rot = Quaternion.LookRotation((nextPos - pos).normalized);
 
-                var cpGo = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                cpGo.name = $"CP_{i}";
+                var cpGo = new GameObject($"CP_{i}");
                 cpGo.transform.SetParent(root.transform);
                 cpGo.transform.SetPositionAndRotation(pos, rot);
-                cpGo.transform.localScale = new Vector3(16f, 5f, 2f);
-                cpGo.GetComponent<Collider>().isTrigger = true;
-                cpGo.GetComponent<Renderer>().sharedMaterial = cpMat;
+                var box = cpGo.AddComponent<BoxCollider>();
+                box.size = new Vector3(16f, 5f, 2.5f);
+                box.isTrigger = true;
                 td.checkpoints[i] = cpGo.AddComponent<CheckpointTrigger>();
+
+                // Visual open checkpoint arch (pillars + overhead beam)
+                var pL = MakeBlock(cpGo.transform, "PillarL", Vector3.zero, new Vector3(0.8f, 5f, 0.8f), cpMat);
+                Object.DestroyImmediate(pL.GetComponent<Collider>());
+                pL.transform.localPosition = new Vector3(-7.6f, 1f, 0f);
+                var pR = MakeBlock(cpGo.transform, "PillarR", Vector3.zero, new Vector3(0.8f, 5f, 0.8f), cpMat);
+                Object.DestroyImmediate(pR.GetComponent<Collider>());
+                pR.transform.localPosition = new Vector3(7.6f, 1f, 0f);
+                var beam = MakeBlock(cpGo.transform, "ArchTop", Vector3.zero, new Vector3(16f, 0.7f, 0.8f), cpMat);
+                Object.DestroyImmediate(beam.GetComponent<Collider>());
+                beam.transform.localPosition = new Vector3(0f, 3.6f, 0f);
 
                 var wpGo = new GameObject($"WP_{i}");
                 wpGo.transform.SetParent(root.transform);
                 wpGo.transform.position = pos;
                 td.aiWaypoints[i] = wpGo.transform;
 
-                var seg = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                seg.name = $"RoadSeg_{i}";
-                seg.transform.SetParent(root.transform);
-                seg.transform.SetPositionAndRotation((pos + nextPos) * 0.5f - Vector3.up * 1.48f, rot);
-                seg.transform.localScale = new Vector3(14f, 0.1f, Vector3.Distance(pos, nextPos) + 4f);
-                seg.GetComponent<Renderer>().sharedMaterial = roadMat;
+                if (mode != RaceModeType.Sprint || i < cpCount - 1)
+                {
+                    var seg = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                    seg.name = $"RoadSeg_{i}";
+                    seg.transform.SetParent(root.transform);
+                    seg.transform.SetPositionAndRotation((pos + nextPos) * 0.5f - Vector3.up * 1.48f, rot);
+                    seg.transform.localScale = new Vector3(14f, 0.1f, Vector3.Distance(pos, nextPos) + 5f);
+                    seg.GetComponent<Renderer>().sharedMaterial = roadMat;
+                }
             }
 
             td.gridSpawns = new Transform[5];

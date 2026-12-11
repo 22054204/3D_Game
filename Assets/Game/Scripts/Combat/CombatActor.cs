@@ -19,7 +19,15 @@ namespace ProjectFreedom.Combat
         public WeaponState ActiveWeapon { get; private set; }
         public int ActiveWeaponIndex { get; private set; }
         public bool IsPlayer => isPlayer;
+        public int TeamId { get; set; } = 0; // 0 = Player, 1 = Bots, -1 = FreeForAll
         public string ActorId { get; set; } = "actor";
+
+        public bool IsHostileTo(CombatActor other)
+        {
+            if (other == null || other == this) return false;
+            if (TeamId < 0 || other.TeamId < 0) return true;
+            return TeamId != other.TeamId;
+        }
 
         public event Action<CombatActor, CombatActor> OnDefeated;
         public event Action<float> OnDamaged;

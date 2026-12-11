@@ -95,7 +95,7 @@ namespace ProjectFreedom.AI
             for (int i = 0; i < actors.Length; i++)
             {
                 var a = actors[i];
-                if (a == null || a == _actor || a.Health.IsDefeated) continue;
+                if (a == null || a == _actor || a.Health.IsDefeated || !_actor.IsHostileTo(a)) continue;
                 float d2 = (a.transform.position - transform.position).sqrMagnitude;
                 if (d2 < bestDist && HasLineOfSight(a.transform))
                 {

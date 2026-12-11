@@ -42,6 +42,7 @@ namespace ProjectFreedom.Combat
         {
             CleanupBots();
             var gm = GameManager.Instance;
+            if (gm != null && gm.State != GameState.Playing) gm.SetState(GameState.Playing);
             ActiveMode = gm != null ? gm.SelectedCombatMode : CombatModeType.TargetChallenge;
             DifficultyLevel diff = gm != null ? gm.SelectedDifficulty : DifficultyLevel.Medium;
 
@@ -57,6 +58,7 @@ namespace ProjectFreedom.Combat
             }
             if (playerCombat != null)
             {
+                playerCombat.TeamId = ActiveMode == CombatModeType.FreeForAll ? -1 : 0;
                 playerCombat.Health.Reset();
                 playerCombat.OnDefeated -= HandlePlayerDefeated;
                 playerCombat.OnDefeated += HandlePlayerDefeated;
@@ -133,6 +135,7 @@ namespace ProjectFreedom.Combat
                 var actor = go.GetComponent<CombatActor>() ?? go.AddComponent<CombatActor>();
                 var ai = go.GetComponent<EnemyAIController>() ?? go.AddComponent<EnemyAIController>();
                 ai.Initialize(diff, patrolPoints);
+                actor.TeamId = ActiveMode == CombatModeType.FreeForAll ? -1 : 1;
                 actor.OnDefeated += HandleBotDefeated;
                 _bots.Add(actor);
             }

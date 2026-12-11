@@ -41,7 +41,12 @@ namespace ProjectFreedom.Racing
         {
             CleanupRace();
             var gm = GameManager.Instance;
+            if (gm != null && gm.State != GameState.Playing) gm.SetState(GameState.Playing);
             int trackIdx = gm != null ? Mathf.Clamp(gm.SelectedTrackIndex, 0, tracks.Length - 1) : 0;
+            for (int i = 0; i < tracks.Length; i++)
+            {
+                if (tracks[i] != null) tracks[i].gameObject.SetActive(i == trackIdx);
+            }
             ActiveTrack = tracks[trackIdx];
             RaceModeType mode = gm != null ? gm.SelectedRaceMode : ActiveTrack.defaultMode;
             DifficultyLevel diff = gm != null ? gm.SelectedDifficulty : DifficultyLevel.Medium;

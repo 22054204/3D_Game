@@ -20,6 +20,10 @@ namespace ProjectFreedom.UI
         private Text _contextCenterText;
         private Text _bottomRightStats;
         private Text _countdownBanner;
+        private Text _fpsText;
+        private float _fpsTimer;
+        private int _fpsFrames;
+        private string _fpsDisplay = "FPS: --";
         private GameObject _crosshair;
         private GameObject _pausePanel;
         private GameObject _resultsPanel;
@@ -81,6 +85,8 @@ namespace ProjectFreedom.UI
                 Color.white, Vector2.zero, Vector2.one, new Vector2(10f, 52f), new Vector2(-10f, -8f));
             _objectiveText = UIBuilderHelper.CreateText(tl, "Obj", "Free Roam — Explore Horizon Valley", 14, TextAnchor.UpperLeft,
                 new Color(0.95f, 0.85f, 0.35f), Vector2.zero, Vector2.one, new Vector2(10f, 8f), new Vector2(-10f, -54f));
+            _fpsText = UIBuilderHelper.CreateText(safeRoot, "FpsLabel", "FPS: --", 12, TextAnchor.UpperLeft,
+                new Color(0.75f, 0.95f, 0.75f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(14f, -148f), new Vector2(180f, -126f));
 
             // Top-right Minimap + Pause/Map Buttons
             var mapPanel = UIBuilderHelper.CreatePanel(safeRoot, "MinimapBox", new Color(0.08f, 0.14f, 0.18f, 0.82f),
@@ -317,6 +323,17 @@ namespace ProjectFreedom.UI
                     }
                 }
             }
+
+            _fpsFrames++;
+            _fpsTimer += Time.unscaledDeltaTime;
+            if (_fpsTimer >= 0.5f)
+            {
+                int fps = Mathf.RoundToInt(_fpsFrames / _fpsTimer);
+                _fpsDisplay = $"FPS: {fps} | {(GameManager.Instance?.CurrentSave?.settings?.qualityPreset.ToString() ?? "Low")}";
+                _fpsFrames = 0;
+                _fpsTimer = 0f;
+            }
+            if (_fpsText != null) _fpsText.text = _fpsDisplay;
 
             RefreshHudText();
         }

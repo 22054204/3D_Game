@@ -21,6 +21,10 @@ namespace ProjectFreedom.UI
 
         private void Start()
         {
+            if (GameManager.Instance != null)
+            {
+                GameManager.Instance.SetState(GameState.MainMenu);
+            }
             if (InputManager.Instance != null)
             {
                 InputManager.Instance.SetActionMap(InputActionMapMode.UI);
