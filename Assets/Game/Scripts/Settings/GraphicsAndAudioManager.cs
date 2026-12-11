@@ -66,7 +66,7 @@ namespace ProjectFreedom.Settings
                 urp.msaaSampleCount = settings.antiAliasing ? (settings.qualityPreset == QualityPresetLevel.High ? 4 : 2) : 1;
             }
 
-            QualitySettings.shadows = settings.shadowsEnabled ? ShadowQuality.All : ShadowQuality.Disable;
+            QualitySettings.shadows = settings.shadowsEnabled ? UnityEngine.ShadowQuality.All : UnityEngine.ShadowQuality.Disable;
             QualitySettings.vSyncCount = settings.vSync ? 1 : 0;
             Application.targetFrameRate = settings.vSync ? -1 : settings.targetFps;
 
