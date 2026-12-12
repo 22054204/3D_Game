@@ -7,7 +7,7 @@ namespace ProjectFreedom.World
     public class ObjectiveGate : MonoBehaviour
     {
         public string targetMissionId;
-        private bool _triggered;
+        private MissionInstanceState _usedIn;
         private Renderer _renderer;
         private Collider _collider;
 
@@ -19,29 +19,35 @@ namespace ProjectFreedom.World
 
         private void Update()
         {
-            if (_triggered) return;
-            var active = MissionManager.Instance?.ActiveMission;
-            bool shouldShow = active != null
-                && active.Status == MissionStatus.Active
-                && (string.IsNullOrEmpty(targetMissionId) || active.Definition.id == targetMissionId);
+            SetVisible(IsAvailable(MissionManager.Instance?.ActiveMission));
+        }
 
+        private bool IsAvailable(MissionInstanceState active)
+        {
+            return active != null && active != _usedIn && active.Status == MissionStatus.Active
+                && (string.IsNullOrEmpty(targetMissionId) || active.Definition.id == targetMissionId);
+        }
+
+        private void SetVisible(bool shouldShow)
+        {
             if (_renderer != null && _renderer.enabled != shouldShow) _renderer.enabled = shouldShow;
             if (_collider != null && _collider.enabled != shouldShow) _collider.enabled = shouldShow;
         }
 
         private void OnTriggerEnter(Collider other)
         {
-            if (_triggered) return;
-            if (MissionManager.Instance == null || MissionManager.Instance.ActiveMission == null) return;
-            if (MissionManager.Instance.ActiveMission.Status != MissionStatus.Active) return;
-            if (!string.IsNullOrEmpty(targetMissionId) && MissionManager.Instance.ActiveMission.Definition.id != targetMissionId) return;
+            var active = MissionManager.Instance?.ActiveMission;
+            if (!IsAvailable(active)) return;
 
-            bool isPlayer = other.CompareTag("Player") || (other.GetComponentInParent<ProjectFreedom.Vehicles.VehicleController>()?.IsPlayerDriven ?? false);
-            if (!isPlayer) return;
+            bool driving = other.GetComponentInParent<ProjectFreedom.Vehicles.VehicleController>()?.IsPlayerDriven ?? false;
+            if (!driving && !other.CompareTag("Player")) return;
+            if (!driving && (active.Definition.category == MissionCategory.DrivingChallenge ||
+                             active.Definition.id == "mis_01_drive_tutorial")) return;
+            if (driving && active.Definition.id == "mis_13_obstacle_course") return;
 
-            _triggered = true;
+            _usedIn = active;
+            SetVisible(false);
             MissionManager.Instance.AdvanceActiveObjective(1);
-            gameObject.SetActive(false);
         }
     }
 }

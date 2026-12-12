@@ -82,7 +82,8 @@ namespace ProjectFreedom.Missions
         {
             if (ActiveMission != null)
             {
-                ActiveMission.Start();
+                // Each attempt owns its own timer, progress and consumed objectives.
+                StartMission(ActiveMission.Definition.id);
             }
         }
 

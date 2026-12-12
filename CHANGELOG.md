@@ -2,6 +2,12 @@
 
 All notable changes to **Project Freedom (`3D_Game`)** are documented in this file.
 
+## Unreleased · 2026-12-12
+
+- Fixed Restart Activity for active, failed and completed OpenWorld missions. Used gates return on the next attempt. Driving gates now require a player-driven vehicle and agility gates require the player on foot.
+- Restored all six shards for each challenge attempt while keeping first-collection rewards and counts unique across saves.
+- Isolated command-line PlayMode saves and added three physics regression tests. Movement tests now reuse an existing audio listener when available. All 15 PlayMode tests passed.
+
 ## [0.2.0-alpha] — 2026-12-12
 
 - Fixed menu and Garage layout, added fog, procedural animation, collision audio, racing AI corner braking and a standalone five-scene smoke audit.

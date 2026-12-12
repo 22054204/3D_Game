@@ -5,7 +5,7 @@
   "repositoryVisibility": "PRIVATE",
   "workspacePath": "C:\\Users\\KIIT\\Downloads\\3D_Game",
   "branch": "main",
-  "lastPushedCommit": "2919947",
+  "lastPushedCommit": "7e382a3",
   "unityVersion": "6000.3.30f1",
   "unityExecutable": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.3.30f1\\Editor\\Unity.exe",
   "renderPipeline": "URP 17.3.0",
@@ -106,13 +106,14 @@
       "failed": 0,
       "skipped": 0,
       "durationSec": 0.278,
-      "xml": "TestResults/EditMode-results.xml"
+      "xml": "TestResults/EditMode-results.xml",
+      "note": "Previous run. Domain code and EditMode tests unchanged."
     },
     "unityPlayMode": {
-      "passed": 12,
+      "passed": 15,
       "failed": 0,
       "skipped": 0,
-      "durationSec": 23.093,
+      "durationSec": 21.192,
       "xml": "TestResults/PlayMode-results.xml",
       "missingScripts": 0
     },
@@ -165,12 +166,18 @@
   ],
   "nextPendingTask": {
     "step": 1,
-    "action": "Fix mission restart and collectible replay in OpenWorld. Then check challenge routing, completion and save/load for all 14 missions, all tracks and modes. Batch gameplay changes before new player builds."
+    "action": "Resolve KI-009. Route the five arena challenges consistently from menu and beacons and verify saved mission credit, retry and ordinary standalone activities. Continue the 14-challenge playthrough. Group improvements before rebuilding both players."
   },
   "revisionNote": "lastPushedCommit records the base before this checkpoint. Use git log -1 and git rev-parse origin/main for current revisions.",
   "sourceArchive": {
     "path": "Builds/ProjectFreedom-Source.zip",
     "revision": "git archive HEAD (commit in ZIP comment)",
     "checksumPath": "Builds/ProjectFreedom-Source.zip.sha256"
-  }
+  },
+  "releaseSource": {
+    "path": "Builds/Archive/v0.2/ProjectFreedom-Source.zip",
+    "commit": "7e382a3",
+    "sha256": "5B8910511AE74A91B7D1EA9AC8F3A5C3D8E1BB266136DD86210516E5AE19779F"
+  },
+  "postReleaseChanges": "OpenWorld retry, gate requirements and shard replay are tested in source. Archived players predate these changes."
 }

@@ -52,7 +52,16 @@ namespace ProjectFreedom.Core
             Instance = this;
             DontDestroyOnLoad(gameObject);
 
-            SaveService = new SaveService();
+            string saveDirectory = null;
+#if UNITY_EDITOR
+            // PlayMode tests exercise autosave and mission rewards. Isolate each CLI run.
+            if (Array.Exists(Environment.GetCommandLineArgs(), arg =>
+                string.Equals(arg, "-runTests", StringComparison.OrdinalIgnoreCase)))
+            {
+                saveDirectory = System.IO.Path.Combine(Application.temporaryCachePath, "PlayMode", Guid.NewGuid().ToString("N"));
+            }
+#endif
+            SaveService = new SaveService(saveDirectory);
             SceneLoader = gameObject.AddComponent<SceneLoader>();
             GraphicsAndAudio = gameObject.AddComponent<GraphicsAndAudioManager>();
             GraphicsAndAudio.Initialize();

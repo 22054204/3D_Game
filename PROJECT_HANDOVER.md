@@ -108,7 +108,7 @@ Project Freedom is an original, family-friendly, **100% offline-first** stylized
 | `VehicleController`, `VehicleInteraction` | `Vehicles/` | Arcade physics, boost, handbrake, wheel spin/steer, brake lights, collision SFX, upright reset (`R`), safe exit sphere-checks (`E`). |
 | `RaceManager`, `TrackDefinition`, `CheckpointTrigger`, `RacingAIController` | `Racing/`, `AI/` | 3 isolated tracks, 4 race modes, false-start lock, ordered checkpoints, wrong-way alert, AI waypoint racing with corner lookahead & stuck recovery. |
 | `CombatActor`, `CombatArenaManager`, `TargetDummy`, `EnemyAIController` | `Combat/`, `AI/` | 3 blasters, raycast + tracer, Team/FFA hostility, 4 combat modes (Target/FFA/Survival/Arena), NavMesh + raycast LoS FSM bots. |
-| `MissionManager`, `MissionBeacon`, `CollectibleShard`, `ObjectiveGate`, `GaragePortalTrigger`, `WorldDistrictDirector`, `MinimapController` | `Missions/`, `World/`, `Map/` | 14 missions playable from menu & world beacons, conditional `ObjectiveGate`s, shards, in-world garage trigger, lightweight 2D UI minimap (no 2nd camera). |
+| `MissionManager`, `MissionBeacon`, `CollectibleShard`, `ObjectiveGate`, `GaragePortalTrigger`, `WorldDistrictDirector`, `MinimapController` | `Missions/`, `World/`, `Map/` | 14 catalog entries with menu and world beacons (see KI-009), conditional `ObjectiveGate`s, shards, in-world garage trigger, lightweight 2D UI minimap (no 2nd camera). |
 | `MainMenuUI`, `GameplayHUD`, `GarageUI`, `UIBuilderHelper`, `SafeAreaFitter`, `VirtualJoystick`, `TouchLookPad` | `Assets/Game/Scripts/UI/` | Programmatic uGUI (`LegacyRuntime.ttf`, zero TMP dialogs), safe-area layout, pause/results/map/settings/garage UI, mobile touch controls + desktop toggle. |
 | `ProjectFreedomProjectGenerator`, `ProjectFreedomBuildMethods` | `Assets/Game/Editor/` | Idempotent generator for materials, prefabs, URP assets, NavMeshes, 6 scenes, `EditorBuildSettings`, and batchmode Windows/Android/macOS/iOS builds. |
 
@@ -131,7 +131,7 @@ Project Freedom is an original, family-friendly, **100% offline-first** stylized
 | **Vehicles** | Garage Scene, Upgrades (Tier 0–3), Paint, Outfits, Weapons | P0/P1 | **IMPLEMENTED BUT NOT FULLY VERIFIED** | `GarageUI` + `GaragePortalTrigger` + `OpenWorld_MissionLifecycleAndGarageSceneLoad` PlayMode test passed; manual UI click-through pending. |
 | **Racing** | 3 Tracks, 4 Modes (Circuit/Sprint/TimeTrial/OffRoad), AI Racers | P0 | **IMPLEMENTED BUT NOT FULLY VERIFIED** | `RaceProgressTracker` unit-tested, `RacingArena_ActivatesSelectedTrackAndSpawnsRacers` passed; full AI race-to-finish interactive run pending. |
 | **Combat** | 3 Blasters, Health/Shield, Target Dummies, FSM Bots, 4 Modes | P0 | **IMPLEMENTED BUT NOT FULLY VERIFIED** | `Combat_ActorAndDummyRespondToRaycastFire` & `CombatArena_StartsMatchCleanly` passed; extended Survival wave / Arena interactive play pending. |
-| **Missions** | 14 Challenges (Menu + World Beacons + Gates + Shards + Rewards) | P0 | **IMPLEMENTED BUT NOT FULLY VERIFIED** | `MissionCatalog` (14) + `OpenWorld_MissionLifecycleAndGarageSceneLoad` passed; manual end-to-end completion of all 14 missions pending. |
+| **Missions** | 14 challenges | P0 | **Partial verification** | Training, driving, agility and shard triggers passed PlayMode. Check arena routing and credit (KI-009), then complete manual runs of all 14. |
 | **Graphics/Audio** | Low/Med/High URP Presets, Fog, Procedural Audio | P0 | **COMPLETED AND VERIFIED** (presets) / **IMPLEMENTED BUT NOT FULLY VERIFIED** (audio) | `URP_Renderer.asset` + 3 URP assets verified; `ProceduralAudioBank` compiled; speaker audio check pending. |
 | **Platforms** | Windows x64 Standalone Build | P0 | **COMPLETED AND VERIFIED** (`v0.1-alpha` & `v0.2`) | `v0.2` built (`Builds/ProjectFreedom-Windows-x64.zip`, `35.52 MB`, SHA256 `3031579C64E378AB632CF9C5236A0A4A8A97D4F1910266A8E93320B7707B3DA1`) & 5-scene `-pf-smoke-audit` passed (`27.6–30.0 FPS`, `66.4–68.2 MB` allocated, `0` log errors, all 5 PNGs visually verified). |
 | **Platforms** | Android ARM64 APK | P0 | **Package verified, device pending** | 31.93 MiB, v2 debug signature, arm64-v8a, SDK 25/36, landscape, no INTERNET permission. |
@@ -142,7 +142,17 @@ Project Freedom is an original, family-friendly, **100% offline-first** stylized
 
 ---
 
-## 7. v0.2 release checkpoint · 2026-12-12
+## 7. Current checkpoint · 2026-12-12
+
+### OpenWorld mission retries (source after v0.2)
+
+Restarting from pause or after timeout now resets the mission timer, progress and gates. Driving objectives require the player to drive and the agility course requires travel on foot. All six shards are available each time Valley Data Shards starts, including those collected in free roam. A saved reward key prevents repeat shard credits, XP and collectible counts. CLI PlayMode tests use a temporary profile.
+
+The three new PlayMode tests use physics triggers in OpenWorld. They cover training, all four driving challenges, the agility course and six shards, including saved completion checks for the driving and agility missions. Programmatic trigger visits do not assess routes, handling or difficulty. Full manual playthroughs and device QA remain open. The archived v0.2 players predate this change. Batch additional gameplay work before the next player builds.
+
+### v0.2 release checkpoint (`7e382a3`)
+
+The release source snapshot is `Builds/Archive/v0.2/ProjectFreedom-Source.zip`.
 
 - **Windows** — `Builds/Archive/v0.2/ProjectFreedom-Windows-x64.zip` (37,241,165 bytes, SHA256 `3031579C64E378AB632CF9C5236A0A4A8A97D4F1910266A8E93320B7707B3DA1`). Reused the audited build. All 182 ZIP entries passed integrity checks. See [recorded timings and memory](Docs/PERFORMANCE_REPORT.md).
 - **Android** — `Builds/Archive/v0.2/ProjectFreedom.apk` (33,483,828 bytes, SHA256 `0C75550A096E65A0D073002AEC5CCB99EFB8357D1FC34B27A485F4B11179F88F`). `aapt2` confirmed `com.projectfreedom.game`, ARM64, SDK 25/36, landscape, launcher activity and no INTERNET permission. `apksigner` verified one Android Debug signer using v2. No phone appeared in `adb devices`.
@@ -156,9 +166,9 @@ Project Freedom is an original, family-friendly, **100% offline-first** stylized
 
 - **Environment & Unity 6.3 Migration:** Unity Hub 4.0.3, Unity `6000.3.30f1`, Personal license, VS 2026, Android SDK/NDK/OpenJDK, Windows Mono2x, Android IL2CPP ARM64 are ALL installed and verified. **Do not reinstall or migrate.**
 - **Pure-C# Domain Logic & Unit Tests:** `BuildScripts/Run-DomainTests.ps1` passed `7/7` (`DomainUnitTests.cs`).
-- **Unity EditMode & PlayMode Tests (Latest Workspace Revision):**
+- **Unity tests** (EditMode results carried forward for unchanged Domain code)
   - `TestResults/EditMode-results.xml`: **7/7 Passed** (`0.278s`).
-  - `TestResults/PlayMode-results.xml`: **12/12 Passed** (`23.093s`), `0` missing scripts, `0` NullReferenceExceptions (`Logs/test-PlayMode.log`).
+  - `TestResults/PlayMode-results.xml` passed **15/15** in 21.192s with no missing scripts or NullReferenceExceptions in the test log.
   - **Do not re-run these unless you modify C# scripts or scenes.**
 - **Preserved `v0.1-alpha` Release Artifacts (`Builds/Archive/v0.1-alpha/`):**
   - `Builds/Archive/v0.1-alpha/ProjectFreedom-Windows-x64.zip` — `37,232,429` bytes (`35.51 MB`), SHA256 `1BD10059E2FD2EB456507AF49D99BFA377842095F8F1CF80F86A1F8DBB1E5281`, `182` entries, standalone smoke-tested (`1280×720`, `99.97 MB` WorkingSet, `0` player log errors, local save written).
@@ -222,5 +232,5 @@ Project Freedom is an original, family-friendly, **100% offline-first** stylized
 ## NEXT AGENT — START HERE
 
 1. Preserve both alpha archives and the compilation caches. No release build is running. APK verification and the Windows smoke audit are complete.
-2. Start with OpenWorld mission retries. Used gates and pickups currently stay disabled after restarting in the same scene. Check the five arena-bound challenge entries from both the menu and world beacons, including saved mission credit.
+2. Fix KI-009. The menu currently sends missions 02–04 and 10–11 to OpenWorld. World beacons launch the corresponding arenas without carrying mission credit. Verify both entry points, successful completion, timeout, retry, saved rewards and separate standalone activities.
 3. Continue the P0 playthrough and hardware QA in sections 6 and 11. Group changes before building players again.

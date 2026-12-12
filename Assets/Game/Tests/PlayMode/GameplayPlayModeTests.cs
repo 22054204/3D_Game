@@ -9,6 +9,7 @@ using ProjectFreedom.Player;
 using ProjectFreedom.Racing;
 using ProjectFreedom.UI;
 using ProjectFreedom.Vehicles;
+using ProjectFreedom.World;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
@@ -38,7 +39,7 @@ namespace ProjectFreedom.Tests.PlayMode
 
             var camGo = new GameObject("TestCam");
             camGo.AddComponent<UnityEngine.Camera>();
-            camGo.AddComponent<AudioListener>();
+            if (Object.FindFirstObjectByType<AudioListener>() == null) camGo.AddComponent<AudioListener>();
 
             var floor = GameObject.CreatePrimitive(PrimitiveType.Plane);
             floor.transform.position = Vector3.zero;
@@ -70,7 +71,7 @@ namespace ProjectFreedom.Tests.PlayMode
             var camGo = new GameObject("TestCam");
             camGo.tag = "MainCamera";
             camGo.AddComponent<UnityEngine.Camera>();
-            camGo.AddComponent<AudioListener>();
+            if (Object.FindFirstObjectByType<AudioListener>() == null) camGo.AddComponent<AudioListener>();
 
             var floor = GameObject.CreatePrimitive(PrimitiveType.Cube);
             floor.transform.position = new Vector3(0f, -0.5f, 0f);
@@ -310,6 +311,143 @@ namespace ProjectFreedom.Tests.PlayMode
             {
                 if (System.IO.Directory.Exists(dir)) System.IO.Directory.Delete(dir, true);
             }
+        }
+
+        private static Rigidbody CreateTriggerProbe()
+        {
+            var probe = new GameObject("Mission trigger probe");
+            probe.transform.position = Vector3.up * 100f;
+            probe.tag = "Player";
+            probe.AddComponent<SphereCollider>().radius = 0.3f;
+            var body = probe.AddComponent<Rigidbody>();
+            body.isKinematic = true;
+            return body;
+        }
+
+        private static IEnumerator Visit(Rigidbody probe, Component objective)
+        {
+            probe.position = objective.transform.position;
+            yield return new WaitForFixedUpdate();
+            yield return null;
+            probe.position = Vector3.up * 100f;
+            yield return new WaitForFixedUpdate();
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator OpenWorld_GatesResetOnRestartTimeoutAndReplay()
+        {
+            var gm = GameManager.Instance;
+            gm.SetState(GameState.Playing);
+            yield return SceneManager.LoadSceneAsync("OpenWorld");
+            yield return null;
+            var mm = MissionManager.Instance;
+            const string id = "mis_01_drive_tutorial";
+            var gates = System.Array.FindAll(Object.FindObjectsByType<ObjectiveGate>(FindObjectsSortMode.None),
+                gate => gate.targetMissionId == id);
+            Assert.AreEqual(4, gates.Length);
+            var probe = CreateTriggerProbe();
+            Assert.IsTrue(mm.StartMission(id));
+            yield return null;
+            yield return Visit(probe, gates[0]);
+            Assert.AreEqual(0, mm.ActiveMission.CurrentCount, "Walking through a driving gate should not count.");
+            probe.tag = "Untagged";
+            var vehicle = probe.gameObject.AddComponent<VehicleController>();
+            vehicle.enabled = false;
+            vehicle.SetPlayerDriven(true);
+            yield return Visit(probe, gates[0]);
+            yield return Visit(probe, gates[0]);
+            Assert.AreEqual(1, mm.ActiveMission.CurrentCount);
+
+            gm.PauseGame();
+            mm.RetryActiveMission();
+            gm.ResumeGame();
+            yield return null;
+            Assert.AreEqual(0, mm.ActiveMission.CurrentCount);
+            yield return Visit(probe, gates[0]);
+            Assert.AreEqual(1, mm.ActiveMission.CurrentCount);
+            mm.ActiveMission.Tick(mm.ActiveMission.Definition.timeLimitSeconds);
+            Assert.AreEqual(MissionStatus.Failed, mm.ActiveMission.Status);
+            mm.RetryActiveMission();
+            yield return null;
+            foreach (var gate in gates) yield return Visit(probe, gate);
+            Assert.AreEqual(MissionStatus.Completed, mm.ActiveMission.Status);
+            Assert.IsTrue(mm.StartMission(id));
+            yield return null;
+            yield return Visit(probe, gates[0]);
+            Assert.AreEqual(1, mm.ActiveMission.CurrentCount);
+            Object.Destroy(probe.gameObject);
+        }
+
+        [UnityTest]
+        public IEnumerator OpenWorld_DrivingAndAgilityGatesRequireCorrectTravelMode()
+        {
+            GameManager.Instance.SetState(GameState.Playing);
+            yield return SceneManager.LoadSceneAsync("OpenWorld");
+            yield return null;
+            var mm = MissionManager.Instance;
+            var allGates = Object.FindObjectsByType<ObjectiveGate>(FindObjectsSortMode.None);
+            var walker = CreateTriggerProbe();
+            var car = CreateTriggerProbe();
+            car.tag = "Untagged";
+            var driver = car.gameObject.AddComponent<VehicleController>();
+            driver.enabled = false;
+            driver.SetPlayerDriven(true);
+
+            foreach (var definition in mm.Catalog)
+            {
+                bool driving = definition.category == MissionCategory.DrivingChallenge;
+                if (!driving && definition.id != "mis_13_obstacle_course") continue;
+                var gates = System.Array.FindAll(allGates, gate => gate.targetMissionId == definition.id);
+                Assert.AreEqual(definition.targetCount, gates.Length, definition.id);
+                Assert.IsTrue(mm.StartMission(definition.id));
+                yield return null;
+                yield return Visit(driving ? walker : car, gates[0]);
+                Assert.AreEqual(0, mm.ActiveMission.CurrentCount, definition.id);
+                foreach (var gate in gates) yield return Visit(driving ? car : walker, gate);
+                Assert.AreEqual(MissionStatus.Completed, mm.ActiveMission.Status, definition.id);
+                Assert.Contains(definition.id, GameManager.Instance.SaveService.LoadOrCreate().progression.completedMissions);
+            }
+            Object.Destroy(walker.gameObject);
+            Object.Destroy(car.gameObject);
+        }
+
+        [UnityTest]
+        public IEnumerator OpenWorld_ShardChallengeRestoresPickupsWithoutDuplicatingRewards()
+        {
+            var gm = GameManager.Instance;
+            gm.SetState(GameState.Playing);
+            yield return SceneManager.LoadSceneAsync("OpenWorld");
+            yield return null;
+            var mm = MissionManager.Instance;
+            var shards = Object.FindObjectsByType<CollectibleShard>(FindObjectsSortMode.None);
+            Assert.AreEqual(6, shards.Length);
+            var probe = CreateTriggerProbe();
+            var progress = gm.CurrentSave.progression;
+            int before = progress.collectiblesFound;
+            int credits = progress.credits;
+            yield return Visit(probe, shards[0]);
+            Assert.AreEqual(before + 1, progress.collectiblesFound);
+            Assert.AreEqual(credits + 60, progress.credits);
+
+            Assert.IsTrue(mm.StartMission("mis_12_hidden_beacons"));
+            yield return null;
+            yield return Visit(probe, shards[0]);
+            yield return Visit(probe, shards[0]);
+            Assert.AreEqual(1, mm.ActiveMission.CurrentCount);
+            Assert.AreEqual(credits + 60, progress.credits);
+            mm.RetryActiveMission();
+            yield return null;
+            foreach (var shard in shards) yield return Visit(probe, shard);
+            Assert.AreEqual(MissionStatus.Completed, mm.ActiveMission.Status);
+            Assert.AreEqual(before + 6, progress.collectiblesFound);
+            Assert.AreEqual(credits + 6 * 60 + mm.ActiveMission.Definition.rewardCredits, progress.credits);
+            Object.Destroy(probe.gameObject);
+
+            yield return SceneManager.LoadSceneAsync("OpenWorld");
+            yield return null;
+            foreach (var shard in Object.FindObjectsByType<CollectibleShard>(FindObjectsSortMode.None))
+                Assert.IsFalse(shard.GetComponent<Collider>().enabled, "Claimed shards should stay hidden in free roam.");
         }
 
         [UnityTest]
