@@ -12,7 +12,7 @@ powershell -ExecutionPolicy Bypass -File .\BuildScripts\Test-Unity.ps1 -UnityPat
 ```
 **Latest Verified Results:**
 - `TestResults\EditMode-results.xml`: `7 passed, 0 failed, 0 skipped` (`0.278s`).
-- `TestResults\PlayMode-results.xml`: `11 passed, 0 failed, 0 skipped` (`9.810s`), `0` missing scripts / `0` runtime exceptions.
+- `TestResults\PlayMode-results.xml`: `12 passed, 0 failed, 0 skipped` (`23.093s`), `0` missing scripts. Both suites predate the v0.2 layout and Android manifest fixes.
 
 ## 3. Standalone Windows Smoke & Offline Checklist
 1. **Clean Profile & Offline Boot:** Disable Wi-Fi/Ethernet, extract `Builds\ProjectFreedom-Windows-x64.zip` to a fresh folder, launch `ProjectFreedom.exe`. Confirm Main Menu loads without network calls.

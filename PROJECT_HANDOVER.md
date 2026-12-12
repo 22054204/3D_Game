@@ -11,10 +11,9 @@
 - **Dedicated Private GitHub Repository:** `https://github.com/22054204/3D_Game.git` (keep **PRIVATE**; never change visibility or force-push)
 - **Local Workspace Root:** `C:\Users\KIIT\Downloads\3D_Game` (Unity project lives directly in repo root)
 - **Current Git Branch:** `main`
-- **Latest Committed & Pushed Revision (`origin/main` before this doc sync):** `87fbb2c` (`Handover checkpoint: UIBuilderHelper fix, v0.2 Windows build & 5-scene smoke audit, Android build in progress`)
-- **Work Since `e9f3ab4`:** Fixed `VerticalLayoutGroup.childControlHeight = true` in `Assets/Game/Scripts/UI/UIBuilderHelper.cs`, regenerated scenes/prefabs, rebuilt & packaged Windows x64 `v0.2` (`35.52 MB`), completed 5-scene standalone smoke audit (`0` log errors, ~27.6–30.0 FPS at 1280×720 Low on Intel Iris Xe), visually verified fixed UI screenshots, and completed `BuildScripts\Build-Android.ps1` (`31.93 MB`, `ExitCode=0`).
-- **Current Version:** `0.9.0` in `PlayerSettings.bundleVersion` / `0.1.0-alpha` (archived builds) / `0.2.0-alpha` (Windows ZIP built & audited; Android APK built, awaiting `aapt2`/`apksigner` verification)
-- **Current Release Classification:** **Playable Offline Alpha (`v0.1-alpha` preserved; `v0.2` Windows x64 built & 5-scene audited; `v0.2` Android APK built)**
+- **Release baseline** — `2919947` was the incoming Android build checkpoint. Use `git log -1` for the latest revision.
+- **Current version** — `PlayerSettings.bundleVersion` remains `0.9.0`. The local alpha archives are `v0.1-alpha` and `v0.2`.
+- **Release status** — Windows v0.2 passed the five-scene smoke audit. The corrected Android APK passed offline manifest and v2 signature checks. Physical Android testing is pending.
 - **Engine & Pipeline:** Unity 6.3 LTS (`6000.3.30f1`), C#, Universal Render Pipeline (`URP 17.3.0`), Unity Input System (`1.20.1`), AI Navigation (`2.0.17`), uGUI (`2.0.0`), Unity Test Framework (`1.6.0`)
 - **Target Platforms:** Windows x64 (priority 1, built & smoke-tested), Android ARM64 (priority 2, APK built & v2-signed), macOS & iOS (source/scripts ready; unbuilt/unverified — requires Mac + Xcode)
 
@@ -62,7 +61,7 @@ Project Freedom is an original, family-friendly, **100% offline-first** stylized
 - `com.unity.render-pipelines.universal`: `17.3.0`
 - `com.unity.test-framework`: `1.6.0`
 - `com.unity.ugui`: `2.0.0`
-- Built-in modules (`ai`, `androidjni`, `animation`, `audio`, `imageconversion`, `imgui`, `jsonserialize`, `particlesystem`, `physics`, `screencapture`, `terrain`, `terrainphysics`, `ui`, `uielements`, `umbra`). *Note: `com.unity.modules.unitywebrequest` was intentionally removed in v0.2 so Android APK no longer requests `INTERNET` permission.*
+- Built-in modules (`ai`, `androidjni`, `animation`, `audio`, `imageconversion`, `imgui`, `jsonserialize`, `particlesystem`, `physics`, `screencapture`, `terrain`, `terrainphysics`, `ui`, `uielements`, `umbra`). The direct UnityWebRequest entry was removed in v0.2. The generated unityLibrary still requested INTERNET, so the launcher manifest removes it during merging.
 
 ---
 
@@ -77,7 +76,7 @@ Project Freedom is an original, family-friendly, **100% offline-first** stylized
 | `42317b6` | Regenerated all 6 scenes/6 prefabs/14 materials/URP assets cleanly, passed `7/7` EditMode + `11/11` PlayMode (`0` missing scripts), built & smoke-tested Windows x64 `v0.1-alpha` ZIP (`35.51 MB`, `0` errors), archived to `Builds/Archive/v0.1-alpha/`. |
 | `7ad2bcd` | Built & verified Android ARM64 `v0.1-alpha` APK (`31.88 MB`, `arm64-v8a`, `apksigner` v2 verified, `0` errors), archived to `Builds/Archive/v0.1-alpha/`, updated all docs, pushed `main` to `origin/main`. |
 | `e9f3ab4` | Handover checkpoint: committed v0.2 polish (`unitywebrequest` removed, URP fog, `PlayerController` procedural animations, `VehicleController` collision SFX, `RacingAIController` corner braking, `RuntimeSmokeAuditor.cs`, 12th PlayMode test), `7/7` EditMode + `12/12` PlayMode, initial `PROJECT_HANDOVER.md` + `PROJECT_STATE.json`; pushed to `origin/main`. |
-| `87fbb2c` + *(final doc sync)* | Fixed `UIBuilderHelper.cs` (`vlg.childControlHeight = true;` resolving MainMenu & Garage overlap), rebuilt Windows x64 `v0.2` ZIP (`35.52 MB`, SHA256 `3031579C64E378AB632CF9C5236A0A4A8A97D4F1910266A8E93320B7707B3DA1`), passed 5-scene `-pf-smoke-audit` (`27.6–30.0 FPS`, `0` log errors, 5 PNGs verified), and finished `Build-Android.ps1` `v0.2` APK (`31.93 MB`, SHA256 `73E5C7C8BC4B36C268A2B5221A8071750F6EBAA0C32AE4E52E0233AD5CECC9F5`, `ExitCode=0`). |
+| `87fbb2c` + `2919947` | Fixed `UIBuilderHelper.cs` (`vlg.childControlHeight = true;` resolving MainMenu & Garage overlap), rebuilt Windows x64 `v0.2` ZIP (`35.52 MB`, SHA256 `3031579C64E378AB632CF9C5236A0A4A8A97D4F1910266A8E93320B7707B3DA1`), passed 5-scene `-pf-smoke-audit` (`27.6–30.0 FPS`, `0` log errors, 5 PNGs verified), and finished `Build-Android.ps1` `v0.2` APK (`31.93 MB`, SHA256 `73E5C7C8BC4B36C268A2B5221A8071750F6EBAA0C32AE4E52E0233AD5CECC9F5`, `ExitCode=0`). |
 
 ---
 
@@ -101,7 +100,7 @@ Project Freedom is an original, family-friendly, **100% offline-first** stylized
 |---|---|---|
 | Domain Models & Logic | `Assets/Game/Scripts/Domain/*.cs` | `GameTypes`, `DomainMath`, `GameCatalog` (3 vehicles, 8 colors, 3 outfits), `ProgressionLogic` (XP/level/idempotent rewards/upgrades), `CombatRules` (`HealthModel`, `WeaponStats`, `WeaponState`), `RaceRules` (`RaceProgressTracker`, `TimeTrialEvaluator`), `MissionFramework` (14 missions in `MissionCatalog`), `QualityRecommendation` (defaults Intel Iris Xe to `Low`), `SaveDataModels` (`SaveData` v1, `GameSettingsData`, `AtomicSaveStorage`). **Verified via Roslyn & EditMode.** |
 | `GameManager`, `BootstrapEntry`, `SceneLoader` | `Assets/Game/Scripts/Core/` | Persistent `DontDestroyOnLoad` app coordinator (`AutoBootstrapIfNeeded`), async scene loads, pause/resume (`Time.timeScale`), autosave on pause/quit, optional `-pf-smoke-audit` trigger. |
-| `RuntimeSmokeAuditor` | `Assets/Game/Scripts/Core/RuntimeSmokeAuditor.cs` | **New (v0.2 WIP):** Only activates when `-pf-smoke-audit <dir>` CLI flag is passed; steps through all 5 scenes, drives/moves/shoots, switches Low/Med/High, captures PNG screenshots, records real FPS & `Profiler` memory. |
+| `RuntimeSmokeAuditor` | `Assets/Game/Scripts/Core/RuntimeSmokeAuditor.cs` | **v0.2:** Only activates when `-pf-smoke-audit <dir>` CLI flag is passed; steps through all 5 scenes, drives/moves/shoots, switches Low/Med/High, captures PNG screenshots, records real FPS & `Profiler` memory. |
 | `SaveService` | `Assets/Game/Scripts/Persistence/SaveService.cs` | Atomic `.tmp`/`.bak` JSON persistence to `Application.persistentDataPath/project_freedom_save.json`. |
 | `GraphicsAndAudioManager`, `ProceduralAudioBank` | `Settings/`, `Audio/` | Applies quality presets, URP renderScale, shadows, MSAA, FPS cap, VSync, resolution, URP linear fog, and runtime synthesized `AudioClip`s (no external audio assets). |
 | `InputManager` | `Assets/Game/Scripts/Input/InputManager.cs` | Unified Unity Input System (`Keyboard`, `Mouse`, `Gamepad`, `Touchscreen`, `Gyroscope`, `Accelerometer`) with atomic `UI`/`OnFoot`/`Vehicle` map switching and tilt calibration. |
@@ -135,7 +134,7 @@ Project Freedom is an original, family-friendly, **100% offline-first** stylized
 | **Missions** | 14 Challenges (Menu + World Beacons + Gates + Shards + Rewards) | P0 | **IMPLEMENTED BUT NOT FULLY VERIFIED** | `MissionCatalog` (14) + `OpenWorld_MissionLifecycleAndGarageSceneLoad` passed; manual end-to-end completion of all 14 missions pending. |
 | **Graphics/Audio** | Low/Med/High URP Presets, Fog, Procedural Audio | P0 | **COMPLETED AND VERIFIED** (presets) / **IMPLEMENTED BUT NOT FULLY VERIFIED** (audio) | `URP_Renderer.asset` + 3 URP assets verified; `ProceduralAudioBank` compiled; speaker audio check pending. |
 | **Platforms** | Windows x64 Standalone Build | P0 | **COMPLETED AND VERIFIED** (`v0.1-alpha` & `v0.2`) | `v0.2` built (`Builds/ProjectFreedom-Windows-x64.zip`, `35.52 MB`, SHA256 `3031579C64E378AB632CF9C5236A0A4A8A97D4F1910266A8E93320B7707B3DA1`) & 5-scene `-pf-smoke-audit` passed (`27.6–30.0 FPS`, `66.4–68.2 MB` allocated, `0` log errors, all 5 PNGs visually verified). |
-| **Platforms** | Android ARM64 APK Build | P0 | **IMPLEMENTED BUT NOT FULLY VERIFIED** (`v0.1-alpha` & `v0.2` built) | `v0.2` APK built (`Builds/Android/ProjectFreedom.apk`, `31.93 MB`, SHA256 `73E5C7C8BC4B36C268A2B5221A8071750F6EBAA0C32AE4E52E0233AD5CECC9F5`, `ExitCode=0`); `aapt2`/`apksigner` inspection & physical device testing still pending (`adb devices` empty). `v0.1-alpha` APK (`31.88 MB`, v2 signed) preserved. |
+| **Platforms** | Android ARM64 APK | P0 | **Package verified, device pending** | 31.93 MiB, v2 debug signature, arm64-v8a, SDK 25/36, landscape, no INTERNET permission. |
 | **Input** | Desktop KB/Mouse/Gamepad + Mobile Touch Overlay | P0 | **IMPLEMENTED BUT NOT FULLY VERIFIED** | `Player_MovesWithTouchInput` passed; manual touch/gamepad testing pending. |
 | **Input** | Optional Gyro Aim & Tilt Steering (w/ Touch Fallback) | P1 | **IMPLEMENTED BUT NOT FULLY VERIFIED** | Coded in `InputManager.cs` with calibration & deadzone; untested on physical phone sensors. |
 | **Platforms** | macOS `.app` & iOS Xcode Export | P1 | **BLOCKED** | Build scripts & `PlayerSettings` ready; blocked on lack of Mac + Xcode + Apple Developer signing. |
@@ -143,31 +142,13 @@ Project Freedom is an original, family-friendly, **100% offline-first** stylized
 
 ---
 
-## 7. CURRENTLY IN PROGRESS — EXACT STOPPING POINT
+## 7. v0.2 release checkpoint · 2026-12-12
 
-- **Current Milestone:** `v0.2` Windows x64 build & smoke audit **COMPLETE**; `v0.2` Android ARM64 APK build **COMPLETE** (no active background build processes remaining; `Unity.exe` `PID 27100` exited with code `0`).
-- **Completed Since `e9f3ab4`:**
-  1. Visual screenshot audit of the first `v0.2` Windows ZIP (`SHA256 3D5F17A5055CAF4DDB64D2D8850CAD8F4FD875D6A64281EC475E2F2663306FE1`) spotted header/stats text overlap in `MainMenu.png` and `Garage.png`.
-  2. **UI Fix (`Assets/Game/Scripts/UI/UIBuilderHelper.cs`):** Changed `vlg.childControlHeight = false;` -> `vlg.childControlHeight = true;` in `AddVerticalLayout()`, fixing all `MainMenu`, `Garage`, and `GameplayHUD` vertical layout sizing. *(Note: UI layout fix was validated via clean Windows rebuild + 5-scene standalone smoke audit & visual PNG inspection; `Test-Unity.ps1` EditMode/PlayMode was not re-run after that 1-line UI change per user instruction.)*
-  3. **Verified Windows `v0.2` Build:** `Builds\ProjectFreedom-Windows-x64.zip` (`35.52 MB`, SHA256 `3031579C64E378AB632CF9C5236A0A4A8A97D4F1910266A8E93320B7707B3DA1`, `Logs\build-windows.log`, `0` errors).
-  4. **Verified 5-Scene Standalone Smoke Audit (`1280×720`, `Low` preset on `Intel(R) Iris(R) Xe Graphics`, Direct3D 11):**
-     - `MainMenu`: `AvgFPS=29.9 | AvgFrameMs=33.39 | WorstFrameMs=35.64 | AllocatedMemMB=66.4`
-     - `OpenWorld`: `AvgFPS=30.0 | AvgFrameMs=33.35 | WorstFrameMs=33.86 | AllocatedMemMB=68.2`
-     - `RacingArena`: `AvgFPS=27.6 | AvgFrameMs=36.22 | WorstFrameMs=125.09 | AllocatedMemMB=68.2`
-     - `CombatArena`: `AvgFPS=28.7 | AvgFrameMs=34.88 | WorstFrameMs=123.27 | AllocatedMemMB=68.0`
-     - `Garage`: `AvgFPS=29.9 | AvgFrameMs=33.40 | WorstFrameMs=34.35 | AllocatedMemMB=68.1`
-     - `PresetSwitch`: `Low(0) -> Medium(1) -> High(2) -> Low(0)`, `SaveExists=True`, `PlayerLogErrorHits=0`.
-     - **Outputs:** `TestResults\SmokeAudit\smoke_metrics.txt`, `Logs\player-v0.2-smoke.log`, and verified screenshots `TestResults\SmokeAudit\{MainMenu,OpenWorld,RacingArena,CombatArena,Garage}.png`.
-  5. **Completed Android `v0.2` Build (`BuildScripts\Build-Android.ps1`):** Exited with code `0` in `19m21s` -> `Builds\Android\ProjectFreedom.apk` (`31.93 MB`, SHA256 `73E5C7C8BC4B36C268A2B5221A8071750F6EBAA0C32AE4E52E0233AD5CECC9F5`, log: `Logs\build-android.log`).
-- **Active Background Processes at Handover:** None (`Unity.exe` build process finished with exit code `0`).
-- **Modified Files Since `e9f3ab4`:** `Assets/Game/Scripts/UI/UIBuilderHelper.cs`, regenerated `Assets/Game/Scenes/*.unity` & `Assets/Game/Prefabs/**/*.prefab`, `Docs/DEVELOPMENT_STATUS.md`, `PROJECT_HANDOVER.md`, `PROJECT_STATE.json`.
-- **Remaining Unverified Functionality:**
-  1. `v0.2` Android APK `aapt2`/`apksigner` inspection (verifying `android.permission.INTERNET` removal) + physical Android phone install/touch/gyro/tilt runtime testing.
-  2. Interactive human playthrough across all 14 missions, 3 racing tracks × 4 race modes, 4 combat modes, Garage upgrades/customization, audio balance, gamepad controls, and extended soak test.
-  3. macOS/iOS builds (blocked without Mac + Xcode + Apple signing); optional local Wi-Fi multiplayer (`P2`, deferred).
-- **Exact Next Unfinished Development Task:**
-  1. Verify the new `v0.2` `Builds\Android\ProjectFreedom.apk` (`31.93 MB`, SHA256 `73E5C7C8BC4B36C268A2B5221A8071750F6EBAA0C32AE4E52E0233AD5CECC9F5`) with `aapt2 dump permissions/badging` and `apksigner verify --print-certs`.
-  2. Archive verified `v0.2` builds into `Builds\Archive\v0.2\`, update `Docs\PERFORMANCE_REPORT.md` & `Builds\ProjectFreedom-Source.zip`, and **group future gameplay/visual improvements together before rebuilding Windows and Android** (avoid rebuilding both platforms after minor single fixes).
+- **Windows** — `Builds/Archive/v0.2/ProjectFreedom-Windows-x64.zip` (37,241,165 bytes, SHA256 `3031579C64E378AB632CF9C5236A0A4A8A97D4F1910266A8E93320B7707B3DA1`). Reused the audited build. All 182 ZIP entries passed integrity checks. See [recorded timings and memory](Docs/PERFORMANCE_REPORT.md).
+- **Android** — `Builds/Archive/v0.2/ProjectFreedom.apk` (33,483,828 bytes, SHA256 `0C75550A096E65A0D073002AEC5CCB99EFB8357D1FC34B27A485F4B11179F88F`). `aapt2` confirmed `com.projectfreedom.game`, ARM64, SDK 25/36, landscape, launcher activity and no INTERNET permission. `apksigner` verified one Android Debug signer using v2. No phone appeared in `adb devices`.
+- **Why an Android-only rebuild was necessary** — The APK at `2919947` passed signature checks but still requested INTERNET. Preserved in `Builds/Archive/v0.2/pre-fix-2919947/` with its log and original source snapshot. Use the corrected APK in the parent directory. Keep `useCustomLauncherManifest` enabled and retain `Assets/Plugins/Android/LauncherManifest.xml`.
+- **Verification** — `powershell -ExecutionPolicy Bypass -File .\BuildScripts\Test-AndroidApk.ps1` checks an existing APK. Use `-ApkPath` for an archive copy. The check rejected the first APK and accepted the replacement. Future APK builds invoke it automatically.
+- **Source** — `Builds/ProjectFreedom-Source.zip` is a tracked-file snapshot. Its ZIP comment contains the commit, with a SHA256 sidecar next to it. No builds, caches or signing keys belong in Git.
 
 ---
 
@@ -182,7 +163,7 @@ Project Freedom is an original, family-friendly, **100% offline-first** stylized
 - **Preserved `v0.1-alpha` Release Artifacts (`Builds/Archive/v0.1-alpha/`):**
   - `Builds/Archive/v0.1-alpha/ProjectFreedom-Windows-x64.zip` — `37,232,429` bytes (`35.51 MB`), SHA256 `1BD10059E2FD2EB456507AF49D99BFA377842095F8F1CF80F86A1F8DBB1E5281`, `182` entries, standalone smoke-tested (`1280×720`, `99.97 MB` WorkingSet, `0` player log errors, local save written).
   - `Builds/Archive/v0.1-alpha/ProjectFreedom.apk` — `33,431,920` bytes (`31.88 MB`), SHA256 `66D4D6A5C784DA9CB5336F9E9B73AA2456CEA1A9BD141699D5F898EB5BDB4060`, `aapt2` verified (`com.projectfreedom.game`, `arm64-v8a`, `minSdk 25`, `targetSdk 36`, landscape), `apksigner` v2 verified (`1` signer).
-  - `Builds/ProjectFreedom-Source.zip` — `107,646` bytes (`0.1.0-source`), SHA256 `B5BDB83C287C870EB9A61878187910C32E122588456991BBC8C1C6B1B2A8FA8A` (update after v0.2).
+  - `Builds/Archive/ProjectFreedom-Source-9e68c7c.zip` — `107,646` bytes (`0.1.0-source`), SHA256 `B5BDB83C287C870EB9A61878187910C32E122588456991BBC8C1C6B1B2A8FA8A`.
 
 ---
 
@@ -220,13 +201,12 @@ Project Freedom is an original, family-friendly, **100% offline-first** stylized
 
 ### Known Unresolved Issues
 - **Medium (`KI-003`):** Physical Android device runtime (`ProjectFreedom.apk`) unverified (`adb devices` had 0 phones connected).
-- **Medium (`KI-006`):** Live in-game FPS/memory across `OpenWorld`, `RacingArena`, and `CombatArena` + full interactive playthrough of all 14 missions / 3 races / 4 combat modes still pending (`RuntimeSmokeAuditor` ready for v0.2 EXE).
-- **Low (`KI-004`):** `v0.1-alpha` APK had `android.permission.INTERNET` due to `unitywebrequest` module; removed in `manifest.json` (`e9f3ab4`), and `v0.2` APK (`31.93 MB`) is now built (`ExitCode=0`) — run `aapt2 dump permissions` to verify removal.
+- **Medium (`KI-006`)** — Windows smoke measurements are recorded. Full interactive play, profiling of racing and combat frame spikes, and a 30-minute soak remain.
 - **Info (`KI-005`):** Gyro aim & tilt steering untested on physical mobile sensors (kept off by default; touch fallback works).
 - **Info (`KI-002`):** macOS `.app` & iOS `.ipa` blocked on Windows host (no Mac/Xcode).
 
 ### Remaining Roadmap
-- **P0:** Verify built `v0.2` `Builds/Android/ProjectFreedom.apk` (`aapt2` + `apksigner`), archive `v0.2` Windows ZIP + Android APK to `Builds/Archive/v0.2/`, verify all 14 missions / 3 tracks / 4 combat modes / save-load interactively, update `Docs/PERFORMANCE_REPORT.md` & `ProjectFreedom-Source.zip`.
+- **P0** — Verify mission completion, retries, rewards and save persistence across all 14 challenges. Finish interactive checks of 3 tracks, 4 race modes, 4 combat modes and Garage.
 - **P1:** Group remaining visual, audio balance, gamepad, and gameplay polish improvements together before generating future Windows + Android builds; physical Android APK test (if phone attached), 30-min soak test.
 - **P2:** Optional isolated LAN multiplayer (only if offline game is 100% solid).
 
@@ -241,7 +221,6 @@ Project Freedom is an original, family-friendly, **100% offline-first** stylized
 
 ## NEXT AGENT — START HERE
 
-1. **DO NOT start from scratch, reinstall tools, or discard local files.** (`Unity.exe` Android build already finished with `ExitCode=0`; no Unity processes are running.)
-2. Verify the new `v0.2` `Builds\Android\ProjectFreedom.apk` (`31.93 MB`, SHA256 `73E5C7C8BC4B36C268A2B5221A8071750F6EBAA0C32AE4E52E0233AD5CECC9F5`) with `aapt2` (confirming `android.permission.INTERNET` is absent) and `apksigner`, then archive verified `v0.2` artifacts (`ProjectFreedom-Windows-x64.zip` + `ProjectFreedom.apk`) into `Builds\Archive\v0.2\`.
-3. Update `Docs\PERFORMANCE_REPORT.md` (with the `TestResults\SmokeAudit\smoke_metrics.txt` numbers), `Docs\DEVELOPMENT_STATUS.md`, `KNOWN_ISSUES.md`, `README.md`, and refresh `Builds\ProjectFreedom-Source.zip`.
-4. For future iterations, **batch related gameplay/visual fixes together** before invoking `Build-Windows.ps1` and `Build-Android.ps1`, and commit/push verified checkpoints to `https://github.com/22054204/3D_Game.git` (`main`).
+1. Preserve both alpha archives and the compilation caches. No release build is running. APK verification and the Windows smoke audit are complete.
+2. Start with OpenWorld mission retries. Used gates and pickups currently stay disabled after restarting in the same scene. Check the five arena-bound challenge entries from both the menu and world beacons, including saved mission credit.
+3. Continue the P0 playthrough and hardware QA in sections 6 and 11. Group changes before building players again.

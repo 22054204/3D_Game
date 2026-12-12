@@ -2,13 +2,18 @@
 
 **Project Freedom** is an original, offline-first 3D stylized open-world action and racing sandbox built on **Unity 6.3 LTS (`6000.3.30f1`)** using **C#**, **Universal Render Pipeline (URP 17.3.0)**, **Unity Input System (1.20.1)**, **AI Navigation (2.0.17)**, **uGUI (2.0.0)**, and **Unity Test Framework (1.6.0)**.
 
-> **Current Release Status (`v0.1-alpha` Verified):**
-> - **Unity 6.3 LTS (`6000.3.30f1`)** compiled with **0 errors / 0 warnings**, generating 6 scenes, 6 prefabs, 14 materials, baked NavMeshes, and linked URP Low/Medium/High pipeline assets.
-> - **Automated Tests:** **7/7 EditMode** and **11/11 PlayMode** tests passed (`0` missing scripts / `0` runtime exceptions).
-> - **Windows x64 Alpha Build:** `Builds/Archive/v0.1-alpha/ProjectFreedom-Windows-x64.zip` (`35.51 MB`, SHA256 `1BD10059E2FD2EB456507AF49D99BFA377842095F8F1CF80F86A1F8DBB1E5281`) — extracted and smoke-tested at 1280×720 (`0` player log errors, local save written).
-> - **Android ARM64 APK:** `Builds/Archive/v0.1-alpha/ProjectFreedom.apk` (`31.88 MB`, `arm64-v8a`, `apksigner` v2 verified, SHA256 `66D4D6A5C784DA9CB5336F9E9B73AA2456CEA1A9BD141699D5F898EB5BDB4060`) — packaged & verified; physical phone install pending (`adb devices` currently empty).
+## Playable offline alpha · v0.2
 
-## Features (Source & Build-Verified)
+Local packages are in `Builds/Archive/v0.2/`. The earlier `v0.1-alpha` archive is preserved. Unity's internal version remains `0.9.0`.
+
+| Package | SHA256 | Verification |
+|---|---|---|
+| Windows x64 ZIP (35.52 MiB) | `3031579C64E378AB632CF9C5236A0A4A8A97D4F1910266A8E93320B7707B3DA1` | Five scenes at 1280×720 Low, 27.6–30.0 FPS, zero log errors. [Performance report](Docs/PERFORMANCE_REPORT.md) |
+| Android ARM64 APK (31.93 MiB) | `0C75550A096E65A0D073002AEC5CCB99EFB8357D1FC34B27A485F4B11179F88F` | Minimum SDK 25, target SDK 36, landscape, no INTERNET permission, v2 debug signature. Physical device testing pending. |
+
+Use the APK at the root of the v0.2 archive. The original in `pre-fix-2919947/` still requests INTERNET. See the [build guide](Docs/BUILD_GUIDE.md) for the automated APK checks.
+
+## Features
 
 - **100% Offline Single-Player:** Zero login, zero accounts, zero cloud servers, zero ads, and zero runtime network calls.
 - **Open-World Sandbox (`OpenWorld.unity`):** 500 × 500 m stylized valley with 5 connected districts: Recreational Hub (safe spawn, shooting range, driving gates, in-world Garage portal), Urban District, Industrial District, Countryside, and Rocky Desert (stunt ramps & off-road routes).

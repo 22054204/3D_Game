@@ -1,6 +1,6 @@
 # Development Status — Project Freedom (`3D_Game`)
 
-**Last Updated:** 2026-12-12 (Handover Checkpoint)
+**Last Updated:** 2026-12-12 (v0.2 release QA)
 **Repository:** `https://github.com/22054204/3D_Game.git` (Private, branch `main`)
 **Unity Version:** `6000.3.30f1` (Unity 6.3 LTS)
 
@@ -14,14 +14,16 @@
 | **M3 — Combat** | 3 blasters, health/shield, target dummies, FSM combat bots, 4 combat modes | **Compiled & PlayMode Tested** | `Combat_ActorAndDummyRespondToRaycastFire` & `CombatArena_StartsMatchCleanly` passed; interactive wave verification pending. |
 | **M4 — Open-World Integration** | 500×500m 5-district scene, 14 missions, shards, GaragePortal, minimap | **Compiled & PlayMode Tested** | `OpenWorld_MissionLifecycleAndGarageSceneLoad` & `Scenes_LoadAllGeneratedScenesCleanly` passed (`0` missing scripts). |
 | **M5 — Progression & Persistence** | XP/levels, credits, Garage, unlocks, atomic JSON save + `.bak` recovery | **Compiled, Smoke-Tested & Tested** | `SaveService_UnityJsonRoundTripAndBackupRecovery` passed; standalone `ProjectFreedom.exe` wrote real JSON save on exit. |
-| **M6 — Mobile & Cross-Platform** | SafeArea, touch joystick/look pad, sensor fallback, Android ARM64 APK | **v0.1 APK Packaged (Uninstalled)** | `Builds/Archive/v0.1-alpha/ProjectFreedom.apk` (`31.88 MB`, `arm64-v8a`, `apksigner` v2 verified); `unitywebrequest` removed for v0.2 APK. |
-| **M7 — Optimization & Polish** | Visual/animation upgrades, fog, `RuntimeSmokeAuditor`, v0.2 Windows build | **v0.2 Windows Packaged** | v0.2 code compiled & passed `7/7` EditMode + `12/12` PlayMode; `Builds/ProjectFreedom-Windows-x64.zip` (`35.52 MB`, SHA256 `3D5F17A5...6FE1`) completed with exit code 0; live `-pf-smoke-audit` next. |
+| **M6 — Mobile** | Mobile controls and ARM64 packaging | **Package verified** | Corrected v0.2 APK (31.93 MiB) passes manifest and signature checks. Physical input and runtime pending. |
+| **M7 — Optimization & Polish** | Fog, animation, layout, racing AI, standalone audit | **Windows v0.2 audited** | Five scenes at 1280×720 Low, 27.6–30.0 FPS, zero player log errors. See [performance report](PERFORMANCE_REPORT.md). |
 | **M8 — Optional LAN Multiplayer** | Isolated local Wi-Fi arena | **Deferred (P2)** | Hidden from UI until offline gameplay QA & v0.2 release pass finish. |
-| **M9 — Release QA** | Interactive gameplay audit, `-pf-smoke-audit`, v0.2 Android APK | **Pending** | Run `-pf-smoke-audit` on v0.2 Windows ZIP and rebuild v0.2 Android APK. |
+| **M9 — Release QA** | Package checks and interactive gameplay | **In progress** | Full challenge, track, mode, Garage, input and 30-minute soak checks remain. |
 
 ## 2. Verified Artifacts & Tests
+
+- **v0.2 archive** — `Builds/Archive/v0.2/` contains the audited Windows ZIP (SHA256 `3031579C64E378AB632CF9C5236A0A4A8A97D4F1910266A8E93320B7707B3DA1`) and the corrected Android APK (SHA256 `0C75550A096E65A0D073002AEC5CCB99EFB8357D1FC34B27A485F4B11179F88F`). The original APK in `pre-fix-2919947/` failed the new offline permission check. Its replacement passed with one v2 debug signer, ARM64, SDK 25/36, landscape and no INTERNET permission.
 - **Preserved v0.1-alpha Builds:** `Builds/Archive/v0.1-alpha/ProjectFreedom-Windows-x64.zip` (`35.51 MB`, SHA256 `1BD10059E2FD2EB456507AF49D99BFA377842095F8F1CF80F86A1F8DBB1E5281`) and `Builds/Archive/v0.1-alpha/ProjectFreedom.apk` (`31.88 MB`, SHA256 `66D4D6A5C784DA9CB5336F9E9B73AA2456CEA1A9BD141699D5F898EB5BDB4060`).
-- **Latest Tests (Against Current Workspace Code):**
+- **Previous Unity test run** (before the UI layout change and Android manifest fix)
   - EditMode (`TestResults/EditMode-results.xml`): `7 passed, 0 failed` (`0.278s`).
   - PlayMode (`TestResults/PlayMode-results.xml`): `12 passed, 0 failed` (`23.093s`), `0` missing scripts.
 - **Full Handover Guide:** See `PROJECT_HANDOVER.md` and `PROJECT_STATE.json`.

@@ -13,12 +13,27 @@
 - **Lightweight Minimap:** Uses a 2D UI coordinate overlay (`MinimapController`) instead of a secondary live render-target camera.
 - **Track Isolation:** `RaceManager` deactivates non-selected tracks so only 1 race route renders/collides at a time.
 - **Conditional Objective Gates:** `ObjectiveGate` disables its renderer and collider unless its mission is active.
-- **Compact Builds:** Windows x64 ZIP is **35.51 MB** (Mono); Android ARM64 APK is **31.88 MB** (IL2CPP, well below the 250 MB target).
+- **Compact builds** — The v0.2 Windows x64 ZIP is 35.52 MiB (Mono). The Android ARM64 APK uses IL2CPP and remains below the 250 MB target.
 
-## 3. Measured Runtime Benchmarks
-> **Note:** The startup measurement below is from the standalone smoke test only (`MainMenu` idle). Live gameplay FPS/memory across `OpenWorld`, `RacingArena`, and `CombatArena` will be recorded in Section 4 after interactive gameplay testing.
+## 3. Preserved v0.1-alpha baseline
 
 | Date | Platform / Device | Preset & Resolution | Scene / Mode | Status / Observed Metrics | Build Size | Notes |
 |---|---|---|---|---|---|---|
 | 2026-12-11 | Windows 11 (i7-1165G7 / Iris Xe) | Low / 1280×720 Windowed | Bootstrap -> MainMenu (8s smoke) | `WorkingSet = 99.97 MB`, `PrivateMem = 169.82 MB`, `0` player log errors | `35.51 MB` ZIP | Startup smoke test only; not full OpenWorld FPS |
 | 2026-12-12 | Android ARM64 (`arm64-v8a`) | Low (Default) | — | Compiled & v2-signed (`minSdk 25`, `targetSdk 36`) | `31.88 MB` APK | Not yet measured on physical device |
+
+## 4. Windows v0.2 standalone smoke audit · 2026-12-12
+
+The Windows ZIP with SHA256 `3031579C64E378AB632CF9C5236A0A4A8A97D4F1910266A8E93320B7707B3DA1` ran at 1280×720 on Intel Iris Xe with Direct3D 11 and the Low preset. These measurements come from the existing `TestResults/SmokeAudit/smoke_metrics.txt` run of `-pf-smoke-audit`.
+
+| Scene | Frames | Average FPS | Mean frame (ms) | Worst frame (ms) | Unity allocated (MiB) |
+|---|---:|---:|---:|---:|---:|
+| MainMenu | 45 | 29.9 | 33.39 | 35.64 | 66.4 |
+| OpenWorld | 45 | 30.0 | 33.35 | 33.86 | 68.2 |
+| RacingArena | 45 | 27.6 | 36.22 | 125.09 | 68.2 |
+| CombatArena | 45 | 28.7 | 34.88 | 123.27 | 68.0 |
+| Garage | 30 | 29.9 | 33.40 | 34.35 | 68.1 |
+
+OpenWorld met the 30 FPS target in this short sample. Racing and combat fell below it, with individual frames over 120 ms. Profile those scenes over complete runs and a 30-minute soak before drawing conclusions about sustained performance. Memory is a single Unity allocator reading per scene (`Profiler.GetTotalAllocatedMemoryLong`), separate from process working set.
+
+The audit recorded Low → Medium → High → Low (0 → 1 → 2 → 0) and `SaveExists=True`. The prior check of `Logs/player-v0.2-smoke.log` reported zero errors. Android hardware measurements are still pending.

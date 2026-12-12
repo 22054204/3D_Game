@@ -2,6 +2,12 @@
 
 All notable changes to **Project Freedom (`3D_Game`)** are documented in this file.
 
+## [0.2.0-alpha] — 2026-12-12
+
+- Fixed menu and Garage layout, added fog, procedural animation, collision audio, racing AI corner braking and a standalone five-scene smoke audit.
+- Removed INTERNET from the final Android manifest via the custom launcher. Added automatic APK checks for offline permissions, package identity, SDK, ABI, landscape support, launcher and v2 signing.
+- Archived the verified Windows ZIP and corrected Android APK locally. Preserved the original APK separately and recorded the existing Windows timings in the performance report.
+
 ## [0.1.0-alpha] — 2026-12-12
 ### Changed & Fixed
 - Migrated project from `6000.0.40f1` to **Unity 6.3 LTS (`6000.3.30f1`)** with updated package manifest (`URP 17.3.0`, `InputSystem 1.20.1`, `AI.Navigation 2.0.17`, `Test Framework 1.6.0`, `uGUI 2.0.0`) and `AndroidApiLevel25`.

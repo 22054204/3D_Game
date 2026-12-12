@@ -28,7 +28,12 @@ powershell -ExecutionPolicy Bypass -File .\BuildScripts\Build-Android.ps1 -Unity
 powershell -ExecutionPolicy Bypass -File .\BuildScripts\Build-Android.ps1 -UnityPath "C:\Program Files\Unity\Hub\Editor\6000.3.30f1\Editor\Unity.exe" -BuildAab
 ```
 - **Target:** Native `arm64-v8a`, `minSdkVersion = 25` (Android 7.1+), `targetSdkVersion = 36`, Landscape.
-- **Outputs:** `Builds\Android\ProjectFreedom.apk` (test-signed v2 APK, preserved in `Builds\Archive\v0.1-alpha\ProjectFreedom.apk`).
+- **Output** — `Builds\Android\ProjectFreedom.apk` uses a debug certificate for local testing.
+- **Offline packaging** — Keep the custom launcher manifest enabled in Player Settings. `Assets/Plugins/Android/LauncherManifest.xml` removes the INTERNET permission contributed by the generated library. Removing the UnityWebRequest module alone left it in the first v0.2 APK.
+- **APK verification** — `Build-Android.ps1` runs the following check after APK builds. It uses the editor's bundled Build Tools 36.0.0 and OpenJDK to inspect the final permissions, package, SDK levels, ABI, launcher, orientation and v2 signature. AABs require separate validation.
+  ```powershell
+  powershell -ExecutionPolicy Bypass -File .\BuildScripts\Test-AndroidApk.ps1 -ApkPath .\Builds\Android\ProjectFreedom.apk
+  ```
 - **Install via ADB:**
   ```powershell
   & "C:\Program Files\Unity\Hub\Editor\6000.3.30f1\Editor\Data\PlaybackEngines\AndroidPlayer\SDK\platform-tools\adb.exe" install -r .\Builds\Android\ProjectFreedom.apk

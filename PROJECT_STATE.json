@@ -5,7 +5,7 @@
   "repositoryVisibility": "PRIVATE",
   "workspacePath": "C:\\Users\\KIIT\\Downloads\\3D_Game",
   "branch": "main",
-  "lastPushedCommit": "87fbb2c",
+  "lastPushedCommit": "2919947",
   "unityVersion": "6000.3.30f1",
   "unityExecutable": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.3.30f1\\Editor\\Unity.exe",
   "renderPipeline": "URP 17.3.0",
@@ -14,16 +14,26 @@
     "android": "IL2CPP (arm64-v8a, minSdk 25, targetSdk 36)"
   },
   "currentVersion": "0.9.0",
-  "releaseClassification": "Playable Offline Alpha (v0.1-alpha preserved; v0.2 Windows x64 built & 5-scene smoke-audited; v0.2 Android APK built & awaiting aapt2/apksigner check)",
+  "releaseClassification": "Playable offline alpha. v0.1-alpha preserved, v0.2 Windows smoke-audited and Android package verified. Physical Android QA pending.",
   "activeBackgroundProcess": null,
   "v02AndroidApk": {
     "path": "Builds/Android/ProjectFreedom.apk",
-    "sizeLabel": "31.93 MB",
-    "sha256": "73E5C7C8BC4B36C268A2B5221A8071750F6EBAA0C32AE4E52E0233AD5CECC9F5",
+    "archivePath": "Builds/Archive/v0.2/ProjectFreedom.apk",
+    "sizeLabel": "31.93 MiB",
+    "sizeBytes": 33483828,
+    "sha256": "0C75550A096E65A0D073002AEC5CCB99EFB8357D1FC34B27A485F4B11179F88F",
     "logPath": "Logs/build-android.log",
     "exitCode": 0,
-    "duration": "19m21s",
-    "aapt2Verified": false,
+    "aapt2Verified": true,
+    "package": "com.projectfreedom.game",
+    "abi": "arm64-v8a",
+    "minSdk": 25,
+    "targetSdk": 36,
+    "landscape": true,
+    "requestsInternet": false,
+    "apksignerV2": true,
+    "signers": 1,
+    "certificate": "Android Debug",
     "physicalDeviceTested": false
   },
   "v02WindowsPackage": {
@@ -49,19 +59,70 @@
         "TestResults/SmokeAudit/Garage.png"
       ],
       "scenes": {
-        "MainMenu": { "avgFps": 29.9, "avgFrameMs": 33.39, "worstFrameMs": 35.64, "allocatedMemMB": 66.4 },
-        "OpenWorld": { "avgFps": 30.0, "avgFrameMs": 33.35, "worstFrameMs": 33.86, "allocatedMemMB": 68.2 },
-        "RacingArena": { "avgFps": 27.6, "avgFrameMs": 36.22, "worstFrameMs": 125.09, "allocatedMemMB": 68.2 },
-        "CombatArena": { "avgFps": 28.7, "avgFrameMs": 34.88, "worstFrameMs": 123.27, "allocatedMemMB": 68.0 },
-        "Garage": { "avgFps": 29.9, "avgFrameMs": 33.40, "worstFrameMs": 34.35, "allocatedMemMB": 68.1 }
+        "MainMenu": {
+          "avgFps": 29.9,
+          "avgFrameMs": 33.39,
+          "worstFrameMs": 35.64,
+          "allocatedMemMB": 66.4
+        },
+        "OpenWorld": {
+          "avgFps": 30.0,
+          "avgFrameMs": 33.35,
+          "worstFrameMs": 33.86,
+          "allocatedMemMB": 68.2
+        },
+        "RacingArena": {
+          "avgFps": 27.6,
+          "avgFrameMs": 36.22,
+          "worstFrameMs": 125.09,
+          "allocatedMemMB": 68.2
+        },
+        "CombatArena": {
+          "avgFps": 28.7,
+          "avgFrameMs": 34.88,
+          "worstFrameMs": 123.27,
+          "allocatedMemMB": 68.0
+        },
+        "Garage": {
+          "avgFps": 29.9,
+          "avgFrameMs": 33.4,
+          "worstFrameMs": 34.35,
+          "allocatedMemMB": 68.1
+        }
       }
-    }
+    },
+    "archivePath": "Builds/Archive/v0.2/ProjectFreedom-Windows-x64.zip",
+    "sizeBytes": 37241165,
+    "zipEntries": 182
   },
   "verifiedTests": {
-    "roslynDomainTests": { "passed": 7, "failed": 0, "script": "BuildScripts/Run-DomainTests.ps1" },
-    "unityEditMode": { "passed": 7, "failed": 0, "skipped": 0, "durationSec": 0.278, "xml": "TestResults/EditMode-results.xml" },
-    "unityPlayMode": { "passed": 12, "failed": 0, "skipped": 0, "durationSec": 23.093, "xml": "TestResults/PlayMode-results.xml", "missingScripts": 0 },
-    "windowsV01SmokeTest": { "resolution": "1280x720", "workingSetMB": 99.97, "privateMemMB": 169.82, "playerLogErrors": 0, "saveWritten": true }
+    "roslynDomainTests": {
+      "passed": 7,
+      "failed": 0,
+      "script": "BuildScripts/Run-DomainTests.ps1"
+    },
+    "unityEditMode": {
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "durationSec": 0.278,
+      "xml": "TestResults/EditMode-results.xml"
+    },
+    "unityPlayMode": {
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "durationSec": 23.093,
+      "xml": "TestResults/PlayMode-results.xml",
+      "missingScripts": 0
+    },
+    "windowsV01SmokeTest": {
+      "resolution": "1280x720",
+      "workingSetMB": 99.97,
+      "privateMemMB": 169.82,
+      "playerLogErrors": 0,
+      "saveWritten": true
+    }
   },
   "preservedArtifacts": {
     "windowsAlphaZip": {
@@ -79,10 +140,22 @@
       "physicalDeviceTested": false
     },
     "sourceArchive": {
-      "path": "Builds/ProjectFreedom-Source.zip",
+      "path": "Builds/Archive/ProjectFreedom-Source-9e68c7c.zip",
       "sizeBytes": 107646,
       "sha256": "B5BDB83C287C870EB9A61878187910C32E122588456991BBC8C1C6B1B2A8FA8A",
       "commit": "9e68c7c"
+    },
+    "androidPreFix2919947": {
+      "path": "Builds/Archive/v0.2/pre-fix-2919947/ProjectFreedom.apk",
+      "sizeLabel": "31.93 MB",
+      "sha256": "73E5C7C8BC4B36C268A2B5221A8071750F6EBAA0C32AE4E52E0233AD5CECC9F5",
+      "logPath": "Builds/Archive/v0.2/pre-fix-2919947/build-android.log",
+      "exitCode": 0,
+      "duration": "19m21s",
+      "aapt2Verified": true,
+      "physicalDeviceTested": false,
+      "apksignerV2": true,
+      "requestsInternet": true
     }
   },
   "blockers": [
@@ -92,6 +165,12 @@
   ],
   "nextPendingTask": {
     "step": 1,
-    "action": "Verify completed v0.2 Builds/Android/ProjectFreedom.apk (31.93 MB, SHA256 73E5C7C8BC4B36C268A2B5221A8071750F6EBAA0C32AE4E52E0233AD5CECC9F5) with aapt2 (confirm INTERNET permission removed) and apksigner; archive verified v0.2 Windows ZIP + Android APK to Builds/Archive/v0.2/, update Docs/PERFORMANCE_REPORT.md, and group future gameplay/visual improvements before rebuilding both platforms."
+    "action": "Fix mission restart and collectible replay in OpenWorld. Then check challenge routing, completion and save/load for all 14 missions, all tracks and modes. Batch gameplay changes before new player builds."
+  },
+  "revisionNote": "lastPushedCommit records the base before this checkpoint. Use git log -1 and git rev-parse origin/main for current revisions.",
+  "sourceArchive": {
+    "path": "Builds/ProjectFreedom-Source.zip",
+    "revision": "git archive HEAD (commit in ZIP comment)",
+    "checksumPath": "Builds/ProjectFreedom-Source.zip.sha256"
   }
 }
