@@ -21,6 +21,12 @@ powershell -ExecutionPolicy Bypass -File .\BuildScripts\Build-Windows.ps1 -Unity
 - **Packaged Archive:** `Builds\ProjectFreedom-Windows-x64.zip` (preserved alpha in `Builds\Archive\v0.1-alpha\ProjectFreedom-Windows-x64.zip`).
 - **Distribution:** Extract the entire ZIP folder before running `ProjectFreedom.exe`.
 
+To test a local ZIP from gameplay snapshot `732d499` or later, use the command below. Keep the game window focused. The script extracts the ZIP under TestResults and checks five scene samples, nonblank captures, two challenge IDs, preset switching, an isolated save and player log errors.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\BuildScripts\Test-WindowsPlayer.ps1 -ZipPath .\Builds\ProjectFreedom-Windows-x64.zip
+```
+
 ## 4. Android ARM64 Build
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\BuildScripts\Build-Android.ps1 -UnityPath "C:\Program Files\Unity\Hub\Editor\6000.3.30f1\Editor\Unity.exe"

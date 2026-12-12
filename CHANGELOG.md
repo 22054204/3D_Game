@@ -2,7 +2,11 @@
 
 All notable changes to **Project Freedom (`3D_Game`)** are documented in this file.
 
-## Unreleased · 2026-12-12
+## Player QA · 2026-12-12
+
+- Packaged gameplay snapshot `732d499` for Windows and Android. Added a standalone ZIP audit for mission routing, capture, quality presets, saves and log checks.
+
+## Gameplay snapshot 732d499 · 2026-12-12
 
 - Replaced interchangeable relay gates with an ordered drive, four moving drone targets, on-foot core recovery and return. Added open gate markers, district shading, route lines, next-objective guidance and vehicle tracking.
 - Added speed-dependent steering, chase camera recentering, rival checkpoint recovery and a stationary start grid. Staggered bot scanning and navigation updates and separated crowded arena spawns.

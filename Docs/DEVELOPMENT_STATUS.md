@@ -14,16 +14,18 @@
 | **M3 — Arena activities** | All four modes | **Automated results verified** | Controlled events tested score, waves, respawn, defeat and progression. Human play and tuning pending. |
 | **M4 — Open-world integration** | 14 missions, guidance, Garage | **Automated progression tests passed** | Trigger, objective and arena tests cover all 14 catalog entries. Manual completion and difficulty checks remain. |
 | **M5 — Progression** | Garage, upgrades, unlocks, persistence | **PlayMode verified** | Tested Garage buttons, saved tier, paint, outfit, loadout and restored selection. |
-| **M6 — Mobile** | Mobile controls and ARM64 packaging | **Package verified** | Corrected v0.2 APK (31.93 MiB) passes manifest and signature checks. Physical input and runtime pending. |
-| **M7 — Optimization & Polish** | Fog, animation, layout, racing AI, standalone audit | **Windows v0.2 audited** | Five scenes at 1280×720 Low, 27.6–30.0 FPS, zero player log errors. See [performance report](PERFORMANCE_REPORT.md). |
+| **M6 — Mobile** | Touch controls and ARM64 | **Package verified** | Gameplay build `732d499` (31.95 MiB) passed manifest and v2 signature checks. Physical testing pending. |
+| **M7 — Performance** | Windows standalone smoke | **Gameplay build audited** | Each short sample averaged 30.0 FPS. See [performance report](PERFORMANCE_REPORT.md). |
 | **M8 — Optional LAN Multiplayer** | Isolated local Wi-Fi arena | **Deferred (P2)** | Hidden from UI until offline gameplay QA & v0.2 release pass finish. |
 | **M9 — Release QA** | Package checks and interactive gameplay | **In progress** | Full challenge, track, mode, Garage, input and 30-minute soak checks remain. |
 
 ## 2. Verified Artifacts & Tests
 
+- **Gameplay build `732d499`** — `Builds/Archive/gameplay-732d499/` contains the Windows ZIP (SHA256 `BD29C06FE3EBD1635B5E9DD0958FADC57F5FA88D7A9DD3E857E333B057678F4B`), Android APK (SHA256 `3C8D8784CFF1C9FE7F8D65F0B46B7870180923C7F28EF519E19498DE551BF82B`), source ZIP and both build logs. Smoke output is under `TestResults/Smoke-20261212-182209-BD29C06F/`.
+
 - **v0.2 archive** — `Builds/Archive/v0.2/` contains the audited Windows ZIP (SHA256 `3031579C64E378AB632CF9C5236A0A4A8A97D4F1910266A8E93320B7707B3DA1`) and the corrected Android APK (SHA256 `0C75550A096E65A0D073002AEC5CCB99EFB8357D1FC34B27A485F4B11179F88F`). The original APK in `pre-fix-2919947/` failed the new offline permission check. Its replacement passed with one v2 debug signer, ARM64, SDK 25/36, landscape and no INTERNET permission.
 - **Preserved v0.1-alpha Builds:** `Builds/Archive/v0.1-alpha/ProjectFreedom-Windows-x64.zip` (`35.51 MB`, SHA256 `1BD10059E2FD2EB456507AF49D99BFA377842095F8F1CF80F86A1F8DBB1E5281`) and `Builds/Archive/v0.1-alpha/ProjectFreedom.apk` (`31.88 MB`, SHA256 `66D4D6A5C784DA9CB5336F9E9B73AA2456CEA1A9BD141699D5F898EB5BDB4060`).
-- **Test results** — Domain tests passed 7/7 via Roslyn. The EditMode XML is historical. Archived players predate the gameplay changes.
+- **Test results** — Domain tests passed 7/7 via Roslyn. The EditMode XML is historical.
   - EditMode (`TestResults/EditMode-results.xml`): `7 passed, 0 failed` (`0.278s`).
   - PlayMode (`TestResults/PlayMode-results.xml`) passed 22/22 in 71.507s, with zero missing scripts.
 - **Full Handover Guide:** See `PROJECT_HANDOVER.md` and `PROJECT_STATE.json`.

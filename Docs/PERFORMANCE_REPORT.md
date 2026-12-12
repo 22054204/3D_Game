@@ -37,3 +37,19 @@ The Windows ZIP with SHA256 `3031579C64E378AB632CF9C5236A0A4A8A97D4F1910266A8E93
 OpenWorld met the 30 FPS target in this short sample. Racing and combat fell below it, with individual frames over 120 ms. Profile those scenes over complete runs and a 30-minute soak before drawing conclusions about sustained performance. Memory is a single Unity allocator reading per scene (`Profiler.GetTotalAllocatedMemoryLong`), separate from process working set.
 
 The audit recorded Low → Medium → High → Low (0 → 1 → 2 → 0) and `SaveExists=True`. The prior check of `Logs/player-v0.2-smoke.log` reported zero errors. Android hardware measurements are still pending.
+
+## 5. Gameplay snapshot 732d499 · 2026-12-12
+
+The archived Windows ZIP ran in a foreground window on the same Intel Iris Xe, Direct3D 11, 1280×720 Low configuration. Source data and screenshots are under `TestResults/Smoke-20261212-182209-BD29C06F/`. An earlier hidden launch paused and batch mode produced five black PNGs. Both attempts are excluded.
+
+| Scene | Frames | Average FPS | Mean frame (ms) | Worst frame (ms) | Unity allocated (MiB) |
+|---|---:|---:|---:|---:|---:|
+| MainMenu | 45 | 30.0 | 33.34 | 33.40 | 66.4 |
+| OpenWorld | 45 | 30.0 | 33.34 | 33.43 | 68.3 |
+| RacingArena | 45 | 30.0 | 33.35 | 33.63 | 68.2 |
+| CombatArena | 45 | 30.0 | 33.34 | 33.51 | 68.0 |
+| Garage | 30 | 30.0 | 33.34 | 33.47 | 68.0 |
+
+Both Circuit and Survival reported the expected active challenge IDs. The audit switched Low → Medium → High → Low, wrote a separate save and passed the log check. All five screenshots contained rendered scenes. The automated OpenWorld drive stopped facing a building and the combat minimap used the hub label. The camera in RacingArena also had a rival close behind the player.
+
+The samples reached the frame cap. The previous spikes did not appear in this short run. A full race, an extended match and a 30-minute soak are still needed to evaluate sustained performance. Android device results are pending.

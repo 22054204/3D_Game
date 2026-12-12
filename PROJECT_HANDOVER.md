@@ -13,7 +13,7 @@
 - **Current Git Branch:** `main`
 - **Release baseline** — `2919947` was the incoming Android build checkpoint. Use `git log -1` for the latest revision.
 - **Current version** — `PlayerSettings.bundleVersion` remains `0.9.0`. The local alpha archives are `v0.1-alpha` and `v0.2`.
-- **Release status** — Windows v0.2 passed the five-scene smoke audit. The corrected Android APK passed offline manifest and v2 signature checks. Physical Android testing is pending.
+- **Latest tested player builds** — `732d499` in `Builds/Archive/gameplay-732d499/`. Windows sampled in five scenes, offline Android package checked, physical phone QA pending.
 - **Engine & Pipeline:** Unity 6.3 LTS (`6000.3.30f1`), C#, Universal Render Pipeline (`URP 17.3.0`), Unity Input System (`1.20.1`), AI Navigation (`2.0.17`), uGUI (`2.0.0`), Unity Test Framework (`1.6.0`)
 - **Target Platforms:** Windows x64 (priority 1, built & smoke-tested), Android ARM64 (priority 2, APK built & v2-signed), macOS & iOS (source/scripts ready; unbuilt/unverified — requires Mac + Xcode)
 
@@ -133,8 +133,8 @@ Project Freedom is an original, family-friendly, **100% offline-first** stylized
 | **Combat** | 3 Blasters, Health/Shield, Target Dummies, FSM Bots, 4 Modes | P0 | **IMPLEMENTED BUT NOT FULLY VERIFIED** | `Combat_ActorAndDummyRespondToRaycastFire` & `CombatArena_StartsMatchCleanly` passed; extended Survival wave / Arena interactive play pending. |
 | **Missions** | 14 challenges | P0 | **Automated progression checked** | Manual traversal, game balance and device tests pending. |
 | **Graphics/Audio** | Low/Med/High URP Presets, Fog, Procedural Audio | P0 | **COMPLETED AND VERIFIED** (presets) / **IMPLEMENTED BUT NOT FULLY VERIFIED** (audio) | `URP_Renderer.asset` + 3 URP assets verified; `ProceduralAudioBank` compiled; speaker audio check pending. |
-| **Platforms** | Windows x64 Standalone Build | P0 | **COMPLETED AND VERIFIED** (`v0.1-alpha` & `v0.2`) | `v0.2` built (`Builds/ProjectFreedom-Windows-x64.zip`, `35.52 MB`, SHA256 `3031579C64E378AB632CF9C5236A0A4A8A97D4F1910266A8E93320B7707B3DA1`) & 5-scene `-pf-smoke-audit` passed (`27.6–30.0 FPS`, `66.4–68.2 MB` allocated, `0` log errors, all 5 PNGs visually verified). |
-| **Platforms** | Android ARM64 APK | P0 | **Package verified, device pending** | 31.93 MiB, v2 debug signature, arm64-v8a, SDK 25/36, landscape, no INTERNET permission. |
+| **Platforms** | Windows x64 | P0 | **Smoke verified** | `732d499`, 35.52 MiB, 30.0 FPS in five short samples. See Docs/PERFORMANCE_REPORT.md. |
+| **Platforms** | Android ARM64 | P0 | **Package verified** | `732d499`, 31.95 MiB, v2 debug signature, SDK 25/36, no INTERNET. Physical runtime pending. |
 | **Input** | Desktop KB/Mouse/Gamepad + Mobile Touch Overlay | P0 | **IMPLEMENTED BUT NOT FULLY VERIFIED** | `Player_MovesWithTouchInput` passed; manual touch/gamepad testing pending. |
 | **Input** | Optional Gyro Aim & Tilt Steering (w/ Touch Fallback) | P1 | **IMPLEMENTED BUT NOT FULLY VERIFIED** | Coded in `InputManager.cs` with calibration & deadzone; untested on physical phone sensors. |
 | **Platforms** | macOS `.app` & iOS Xcode Export | P1 | **BLOCKED** | Build scripts & `PlayerSettings` ready; blocked on lack of Mac + Xcode + Apple Developer signing. |
@@ -143,6 +143,12 @@ Project Freedom is an original, family-friendly, **100% offline-first** stylized
 ---
 
 ## 7. Current checkpoint · 2026-12-12
+
+### Grouped player builds from `732d499`
+
+- The Windows ZIP and Android APK in `Builds/Archive/gameplay-732d499/` include both gameplay checkpoints. The source ZIP there is the exact Git snapshot. See `latestPlayerBuild` in PROJECT_STATE.json for SHA256 and sizes.
+- The packaged Windows ZIP passed `BuildScripts/Test-WindowsPlayer.ps1` with both mission IDs active, five scene captures, preset changes and a separate smoke profile. Review `TestResults/Smoke-20261212-182209-BD29C06F/` for the measurements, PNGs and log.
+- Android passed the automatic APK checks. No physical phone test. Prior players and logs are preserved in `Builds/Archive/`. No active builds remain. Test infrastructure and documentation may have later commits than the binaries.
 
 ### Gameplay verification after arena routing (`1e943dd`)
 
@@ -243,6 +249,6 @@ The release source snapshot is `Builds/Archive/v0.2/ProjectFreedom-Source.zip`.
 
 ## NEXT AGENT — START HERE
 
-1. Preserve both alpha archives and the compilation caches. No release build is running. APK verification and the Windows smoke audit are complete.
-2. Next priority — Package the tested gameplay checkpoint once for Windows and Android and audit the new player builds. Preserve v0.2 and the original compilation caches.
+1. Preserve the alpha archives, gameplay-732d499 and the compilation caches. Do not rebuild unchanged source.
+2. Next priority — Check full interactive routes and difficulty on the packaged Windows player. Prioritize parking, stunt and delivery conditions, controller navigation, sustained performance and physical Android QA when a phone is attached.
 3. Continue the P0 playthrough and hardware QA in sections 6 and 11. Group changes before building players again.

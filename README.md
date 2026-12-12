@@ -2,18 +2,18 @@
 
 **Project Freedom** is an original, offline-first 3D stylized open-world action and racing sandbox built on **Unity 6.3 LTS (`6000.3.30f1`)** using **C#**, **Universal Render Pipeline (URP 17.3.0)**, **Unity Input System (1.20.1)**, **AI Navigation (2.0.17)**, **uGUI (2.0.0)**, and **Unity Test Framework (1.6.0)**.
 
-## Playable offline alpha · v0.2
+## Playable offline alpha · gameplay snapshot 732d499
 
-Local packages are in `Builds/Archive/v0.2/`. The earlier `v0.1-alpha` archive is preserved. Unity's internal version remains `0.9.0`.
+Local packages are in `Builds/Archive/gameplay-732d499/`. The v0.1-alpha and v0.2 archives are preserved. Unity’s internal version remains `0.9.0`.
 
 | Package | SHA256 | Verification |
 |---|---|---|
-| Windows x64 ZIP (35.52 MiB) | `3031579C64E378AB632CF9C5236A0A4A8A97D4F1910266A8E93320B7707B3DA1` | Five scenes at 1280×720 Low, 27.6–30.0 FPS, zero log errors. [Performance report](Docs/PERFORMANCE_REPORT.md) |
-| Android ARM64 APK (31.93 MiB) | `0C75550A096E65A0D073002AEC5CCB99EFB8357D1FC34B27A485F4B11179F88F` | Minimum SDK 25, target SDK 36, landscape, no INTERNET permission, v2 debug signature. Physical device testing pending. |
+| Windows x64 ZIP (35.52 MiB) | `BD29C06FE3EBD1635B5E9DD0958FADC57F5FA88D7A9DD3E857E333B057678F4B` | 30.0 FPS in each short scene sample. [Performance report](Docs/PERFORMANCE_REPORT.md) |
+| Android ARM64 APK (31.95 MiB) | `3C8D8784CFF1C9FE7F8D65F0B46B7870180923C7F28EF519E19498DE551BF82B` | Minimum SDK 25, target SDK 36, v2 debug signature, no INTERNET permission. Physical testing pending. |
 
-Use the APK at the root of the v0.2 archive. The original in `pre-fix-2919947/` still requests INTERNET. See the [build guide](Docs/BUILD_GUIDE.md) for the automated APK checks.
+See the [build guide](Docs/BUILD_GUIDE.md) for automated package checks and the [handover](PROJECT_HANDOVER.md) for current QA priorities.
 
-The latest source passed 22 PlayMode tests. The gameplay batch includes mission routing, relay stages, minimap guidance, racing recovery, touch controls and Garage selection fixes.
+The latest source passed 22 PlayMode tests. Windows and Android players include challenge progression, mission guidance, rival recovery, Garage and touch improvements.
 
 ## Features
 

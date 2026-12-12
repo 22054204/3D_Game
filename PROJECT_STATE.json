@@ -5,7 +5,7 @@
   "repositoryVisibility": "PRIVATE",
   "workspacePath": "C:\\Users\\KIIT\\Downloads\\3D_Game",
   "branch": "main",
-  "lastPushedCommit": "1e943dd",
+  "lastPushedCommit": "732d499",
   "unityVersion": "6000.3.30f1",
   "unityExecutable": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.3.30f1\\Editor\\Unity.exe",
   "renderPipeline": "URP 17.3.0",
@@ -14,15 +14,15 @@
     "android": "IL2CPP (arm64-v8a, minSdk 25, targetSdk 36)"
   },
   "currentVersion": "0.9.0",
-  "releaseClassification": "Playable offline alpha. v0.1-alpha preserved, v0.2 Windows smoke-audited and Android package verified. Physical Android QA pending.",
+  "releaseClassification": "Offline alpha gameplay build 732d499. Windows smoke-audited and Android package verified. Physical Android testing pending.",
   "activeBackgroundProcess": null,
   "v02AndroidApk": {
-    "path": "Builds/Android/ProjectFreedom.apk",
+    "path": "Builds/Archive/v0.2/ProjectFreedom.apk",
     "archivePath": "Builds/Archive/v0.2/ProjectFreedom.apk",
     "sizeLabel": "31.93 MiB",
     "sizeBytes": 33483828,
     "sha256": "0C75550A096E65A0D073002AEC5CCB99EFB8357D1FC34B27A485F4B11179F88F",
-    "logPath": "Logs/build-android.log",
+    "logPath": "Builds/Archive/before-gameplay-374174f/build-android.log",
     "exitCode": 0,
     "aapt2Verified": true,
     "package": "com.projectfreedom.game",
@@ -37,11 +37,11 @@
     "physicalDeviceTested": false
   },
   "v02WindowsPackage": {
-    "path": "Builds/ProjectFreedom-Windows-x64.zip",
+    "path": "Builds/Archive/v0.2/ProjectFreedom-Windows-x64.zip",
     "sizeLabel": "35.52 MB",
     "sha256": "3031579C64E378AB632CF9C5236A0A4A8A97D4F1910266A8E93320B7707B3DA1",
     "previousPreUiFixSha256": "3D5F17A5055CAF4DDB64D2D8850CAD8F4FD875D6A64281EC475E2F2663306FE1",
-    "logPath": "Logs/build-windows.log",
+    "logPath": "Builds/Archive/before-gameplay-374174f/build-windows.log",
     "smokeTested": true,
     "smokeAudit": {
       "resolution": "1280x720",
@@ -192,7 +192,7 @@
   ],
   "nextPendingTask": {
     "step": 1,
-    "action": "Package the tested gameplay checkpoint once for Windows and Android and audit the new player builds. Preserve v0.2 and the original compilation caches."
+    "action": "Check full interactive routes and difficulty on the packaged Windows player. Prioritize parking, stunt and delivery conditions, controller navigation, sustained performance and physical Android QA when a phone is attached."
   },
   "revisionNote": "lastPushedCommit records the base before this checkpoint. Use git log -1 and git rev-parse origin/main for current revisions.",
   "sourceArchive": {
@@ -205,5 +205,68 @@
     "commit": "7e382a3",
     "sha256": "5B8910511AE74A91B7D1EA9AC8F3A5C3D8E1BB266136DD86210516E5AE19779F"
   },
-  "postReleaseChanges": "The gameplay batch includes mission routing, relay stages, minimap guidance, racing recovery, touch controls and Garage selection fixes."
+  "postReleaseChanges": "Windows and Android players include challenge progression, mission guidance, rival recovery, Garage and touch improvements.",
+  "latestPlayerBuild": {
+    "sourceCommit": "732d499",
+    "windows": {
+      "path": "Builds/Archive/gameplay-732d499/ProjectFreedom-Windows-x64.zip",
+      "sizeBytes": 37248856,
+      "sha256": "BD29C06FE3EBD1635B5E9DD0958FADC57F5FA88D7A9DD3E857E333B057678F4B",
+      "smokeDirectory": "TestResults/Smoke-20261212-182209-BD29C06F",
+      "sceneSamples": {
+        "MainMenu": {
+          "avgFps": 30.0,
+          "avgMs": 33.34,
+          "worstMs": 33.4,
+          "allocatedMiB": 66.4
+        },
+        "OpenWorld": {
+          "avgFps": 30.0,
+          "avgMs": 33.34,
+          "worstMs": 33.43,
+          "allocatedMiB": 68.3
+        },
+        "RacingArena": {
+          "avgFps": 30.0,
+          "avgMs": 33.35,
+          "worstMs": 33.63,
+          "allocatedMiB": 68.2
+        },
+        "CombatArena": {
+          "avgFps": 30.0,
+          "avgMs": 33.34,
+          "worstMs": 33.51,
+          "allocatedMiB": 68.0
+        },
+        "Garage": {
+          "avgFps": 30.0,
+          "avgMs": 33.34,
+          "worstMs": 33.47,
+          "allocatedMiB": 68.0
+        }
+      },
+      "smokeMissions": [
+        "mis_02_city_circuit",
+        "mis_11_robot_survival"
+      ]
+    },
+    "android": {
+      "path": "Builds/Archive/gameplay-732d499/ProjectFreedom.apk",
+      "sizeBytes": 33507212,
+      "sha256": "3C8D8784CFF1C9FE7F8D65F0B46B7870180923C7F28EF519E19498DE551BF82B",
+      "package": "com.projectfreedom.game",
+      "abi": "arm64-v8a",
+      "minSdk": 25,
+      "targetSdk": 36,
+      "apksignerV2": true,
+      "requestsInternet": false,
+      "physicalDeviceTested": false,
+      "certificate": "Android Debug"
+    },
+    "source": {
+      "path": "Builds/Archive/gameplay-732d499/ProjectFreedom-Source.zip",
+      "sizeBytes": 364634,
+      "sha256": "22DB28E66D722C3B48CFA3C4540F08640EA6AAEC3540C88524DC1543B9619D30"
+    }
+  }
 }
