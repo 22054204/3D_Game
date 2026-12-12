@@ -1,4 +1,8 @@
-using ProjectFreedom.World;
+using ProjectFreedom.Missions;
+using ProjectFreedom.Player;
+using ProjectFreedom.Racing;
+using ProjectFreedom.UI;
+using ProjectFreedom.Vehicles;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -17,6 +21,12 @@ namespace ProjectFreedom.Map
         [SerializeField] private Text districtText;
 
         private Transform _trackedTransform;
+        private PlayerController _player;
+        private VehicleInteraction _interaction;
+        private RaceManager _race;
+        private RectTransform _goal;
+        public Transform Objective { get; private set; }
+        public float Distance { get; private set; }
         private Vector3 _customWaypoint;
         private bool _hasWaypoint;
 
@@ -28,22 +38,78 @@ namespace ProjectFreedom.Map
             districtText = districtLabel;
         }
 
-        private void Update()
+        private System.Collections.IEnumerator Start()
         {
-            if (_trackedTransform == null)
+            _player = FindFirstObjectByType<PlayerController>();
+            _interaction = FindFirstObjectByType<VehicleInteraction>();
+            _race = FindFirstObjectByType<RaceManager>();
+            if (minimapContainer == null) yield break;
+            yield return null; // Wait for the generated track and canvas layout.
+            if (_race != null && _race.ActiveTrack != null)
             {
-                var cam = UnityEngine.Camera.main;
-                if (cam != null) _trackedTransform = cam.transform;
-                var player = FindFirstObjectByType<ProjectFreedom.Player.PlayerController>();
-                if (player != null && player.gameObject.activeInHierarchy) _trackedTransform = player.transform;
-                else
-                {
-                    var veh = FindFirstObjectByType<ProjectFreedom.Vehicles.VehicleInteraction>();
-                    if (veh != null && veh.CurrentVehicle != null) _trackedTransform = veh.CurrentVehicle.transform;
-                }
+                worldHalfExtent = 170f;
+                var gates = _race.ActiveTrack.checkpoints;
+                int segments = _race.ActiveTrack.defaultMode == Domain.RaceModeType.Sprint ? gates.Length - 1 : gates.Length;
+                for (int i = 0; i < segments; i++)
+                    Road(gates[i].transform.position, gates[(i + 1) % gates.Length].transform.position);
             }
+            else if (MissionManager.Instance != null)
+            {
+                Road(Vector3.left * 240, Vector3.right * 240);
+                Road(Vector3.back * 240, Vector3.forward * 240);
+                District(-130, 120, new Color(0.22f, 0.43f, 0.64f, 0.6f));
+                District(130, 120, new Color(0.65f, 0.33f, 0.21f, 0.6f));
+                District(-130, -120, new Color(0.24f, 0.55f, 0.39f, 0.6f));
+                District(130, -120, new Color(0.69f, 0.51f, 0.25f, 0.6f));
+            }
+            _goal = Icon("Objective", Vector2.one * 0.5f, new Vector2(9, 9), new Color(1f, 0.38f, 0.12f));
+            _goal.localRotation = Quaternion.Euler(0, 0, 45);
+            _goal.gameObject.SetActive(false);
+            playerArrow.sizeDelta = new Vector2(5f, 11f);
+        }
 
-            if (_trackedTransform == null || minimapContainer == null) return;
+        private RectTransform Icon(string label, Vector2 center, Vector2 size, Color color)
+        {
+            var rt = UIBuilderHelper.CreatePanel(minimapContainer, label, color, center, center, -size / 2f, size / 2f);
+            rt.GetComponent<Image>().raycastTarget = false;
+            rt.SetAsFirstSibling();
+            return rt;
+        }
+
+        private void District(float x, float z, Color color)
+            => Icon("District area", WorldToMinimapNormalized(new Vector3(x, 0f, z)), Vector2.one * 43f, color);
+
+        private void Road(Vector3 from, Vector3 to)
+        {
+            Vector2 a = WorldToMinimapNormalized(from);
+            Vector2 b = WorldToMinimapNormalized(to);
+            Vector2 delta = Vector2.Scale(b - a, minimapContainer.rect.size);
+            var rt = Icon("Route", (a + b) / 2f, new Vector2(delta.magnitude + 1f, 3f), new Color(0.58f, 0.66f, 0.72f, 0.8f));
+            rt.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg);
+        }
+
+        private void LateUpdate()
+        {
+            if (_race != null && _race.PlayerVehicle != null)
+            {
+                _trackedTransform = _race.PlayerVehicle.transform;
+                var racer = _race.Tracker.GetRacer("player");
+                Objective = _race.IsRaceFinished ? null : _race.ActiveTrack.checkpoints[racer.NextCheckpointIndex].transform;
+            }
+            else
+            {
+                if (_interaction != null && _interaction.CurrentVehicle != null)
+                    _trackedTransform = _interaction.CurrentVehicle.transform;
+                else if (_player != null) _trackedTransform = _player.transform;
+                Objective = MissionManager.Instance != null ? MissionManager.Instance.Objective : null;
+            }
+            if (_trackedTransform == null || minimapContainer == null || _goal == null) return;
+            if (_goal.gameObject.activeSelf != (Objective != null)) _goal.gameObject.SetActive(Objective != null);
+            if (Objective != null)
+            {
+                _goal.anchorMin = _goal.anchorMax = WorldToMinimapNormalized(Objective.position);
+                Distance = Vector3.Distance(_trackedTransform.position, Objective.position);
+            }
 
             Vector3 pos = _trackedTransform.position;
             if (playerArrow != null)
@@ -67,7 +133,7 @@ namespace ProjectFreedom.Map
 
             if (districtText != null)
             {
-                districtText.text = ResolveDistrictName(pos);
+                districtText.text = _race != null ? _race.ActiveTrack.trackName : ResolveDistrictName(pos);
             }
         }
 

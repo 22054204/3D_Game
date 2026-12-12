@@ -29,6 +29,12 @@ namespace ProjectFreedom.Combat
             return TeamId != other.TeamId;
         }
 
+        private static readonly System.Collections.Generic.List<CombatActor> LiveActors = new System.Collections.Generic.List<CombatActor>();
+        public static System.Collections.Generic.IReadOnlyList<CombatActor> ActiveActors => LiveActors;
+
+        private void OnEnable() => LiveActors.Add(this);
+        private void OnDisable() => LiveActors.Remove(this);
+
         public event Action<CombatActor, CombatActor> OnDefeated;
         public event Action<float> OnDamaged;
 
@@ -53,6 +59,11 @@ namespace ProjectFreedom.Combat
             _weapons[0] = new WeaponState(WeaponStats.CreateDefault(WeaponCategory.StandardBlaster));
             _weapons[1] = new WeaponState(WeaponStats.CreateDefault(WeaponCategory.RapidBlaster));
             _weapons[2] = new WeaponState(WeaponStats.CreateDefault(WeaponCategory.PrecisionBlaster));
+            if (isPlayer && GameManager.Instance?.CurrentSave != null)
+            {
+                string selected = GameManager.Instance.CurrentSave.selectedWeaponId;
+                ActiveWeaponIndex = Mathf.Max(0, Array.FindIndex(_weapons, w => w.Stats.id == selected));
+            }
             ActiveWeapon = _weapons[ActiveWeaponIndex];
         }
 

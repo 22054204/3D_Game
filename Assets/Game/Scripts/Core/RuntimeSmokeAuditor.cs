@@ -52,20 +52,21 @@ namespace ProjectFreedom.Core
             if (inter != null && veh != null)
             {
                 inter.EnterVehicle(veh);
-                veh.ThrottleInput = 1f;
+                InputManager.Instance.SetTouchVehicleControls(1f, 0f, 0f, false, false);
                 yield return new WaitForSeconds(1.2f);
-                veh.ThrottleInput = 0f;
+                InputManager.Instance.SetTouchVehicleControls(0f, 0f, 0f, false, false);
             }
             yield return MeasureAndCapture(sb, "OpenWorld", 45);
 
             // 2. RacingArena (AI + Countdown + Circuit)
-            GameManager.Instance.EnterRacing(RaceModeType.Circuit, 0, DifficultyLevel.Medium);
+            GameManager.Instance.EnterChallenge("mis_02_city_circuit");
             yield return WaitForScene("RacingArena", 10f);
             yield return new WaitForSeconds(4.2f);
+            sb.AppendLine($"Circuit={GameManager.Instance.ArenaMission?.Definition.id} Status={GameManager.Instance.ArenaMission?.Status}");
             yield return MeasureAndCapture(sb, "RacingArena", 45);
 
             // 3. CombatArena (Survival bots + Blaster)
-            GameManager.Instance.EnterCombat(CombatModeType.Survival, DifficultyLevel.Easy);
+            GameManager.Instance.EnterChallenge("mis_11_robot_survival");
             yield return WaitForScene("CombatArena", 10f);
             yield return new WaitForSeconds(0.8f);
             var actors = FindObjectsByType<CombatActor>(FindObjectsSortMode.None);
@@ -77,6 +78,7 @@ namespace ProjectFreedom.Core
                     break;
                 }
             }
+            sb.AppendLine($"Survival={GameManager.Instance.ArenaMission?.Definition.id} Status={GameManager.Instance.ArenaMission?.Status}");
             yield return MeasureAndCapture(sb, "CombatArena", 45);
 
             // 4. Garage

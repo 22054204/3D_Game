@@ -41,6 +41,7 @@ namespace ProjectFreedom.UI
         private CombatArenaManager _combatManager;
 
         // Touch driving flags
+        private bool _touchEnabled;
         private bool _tGas, _tBrake, _tLeft, _tRight, _tHandbrake, _tBoost;
 
         private void Start()
@@ -104,7 +105,8 @@ namespace ProjectFreedom.UI
             _minimap.Configure(mapPanel, arrow, wp, distTxt);
             UIBuilderHelper.CreateButton(safeRoot, "BtnPause", "Pause", new Color(0.22f, 0.28f, 0.38f, 0.85f), TogglePause, 32f, 13)
                 .GetComponent<RectTransform>().SetAnchorAndOffset(new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-265f, -48f), new Vector2(-188f, -14f));
-            UIBuilderHelper.CreateButton(safeRoot, "BtnMap", "Map", new Color(0.22f, 0.34f, 0.44f, 0.85f), ToggleFullMap, 32f, 13)
+            if (_raceManager == null && _combatManager == null)
+                UIBuilderHelper.CreateButton(safeRoot, "BtnMap", "Map", new Color(0.22f, 0.34f, 0.44f, 0.85f), ToggleFullMap, 32f, 13)
                 .GetComponent<RectTransform>().SetAnchorAndOffset(new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-265f, -86f), new Vector2(-188f, -52f));
 
             // Center Crosshair & Prompt & Countdown
@@ -171,6 +173,12 @@ namespace ProjectFreedom.UI
             CreateHoldTouchButton(fRt, "USE", new Vector2(1f, 0f), new Vector2(-140f, 195f), new Vector2(-40f, 248f),
                 new Color(0.85f, 0.65f, 0.20f, 0.78f), pressed => { if (pressed) InputManager.Instance?.TriggerTouchInteract(); });
 
+            CreateHoldTouchButton(fRt, "SPRINT", Vector2.zero, new Vector2(38f, 174f), new Vector2(148f, 232f),
+                new Color(0.18f, 0.48f, 0.72f, 0.8f), p => InputManager.Instance?.SetTouchSprint(p));
+            CreateHoldTouchButton(fRt, "CROUCH", new Vector2(1f, 0f), new Vector2(-245f, 185f), new Vector2(-155f, 245f),
+                new Color(0.23f, 0.46f, 0.5f, 0.8f), p => InputManager.Instance?.SetTouchCrouch(p));
+            if (_vehInteraction == null) fRt.Find("Touch_USE").gameObject.SetActive(false);
+
             // Vehicle Touch Group
             var vehGo = new GameObject("VehicleTouch");
             vehGo.transform.SetParent(rt, false);
@@ -190,10 +198,16 @@ namespace ProjectFreedom.UI
                 new Color(0.92f, 0.68f, 0.15f, 0.78f), p => _tBoost = p);
             CreateHoldTouchButton(vRt, "DRIFT", new Vector2(1f, 0f), new Vector2(-228f, 120f), new Vector2(-132f, 180f),
                 new Color(0.42f, 0.42f, 0.55f, 0.72f), p => _tHandbrake = p);
-            CreateHoldTouchButton(vRt, "EXIT", new Vector2(1f, 0f), new Vector2(-120f, 210f), new Vector2(-24f, 260f),
+            CreateHoldTouchButton(vRt, "VIEW", Vector2.zero, new Vector2(24f, 122f), new Vector2(114f, 178f),
+                new Color(0.22f, 0.42f, 0.61f, 0.78f), p => { if (p) InputManager.Instance?.TriggerTouchCamera(); });
+            CreateHoldTouchButton(vRt, "RESET", Vector2.zero, new Vector2(128f, 122f), new Vector2(218f, 178f),
+                new Color(0.64f, 0.37f, 0.21f, 0.78f), p => { if (p) InputManager.Instance?.TriggerTouchReset(); });
+            if (_vehInteraction != null)
+                CreateHoldTouchButton(vRt, "EXIT", new Vector2(1f, 0f), new Vector2(-120f, 210f), new Vector2(-24f, 260f),
                 new Color(0.75f, 0.45f, 0.18f, 0.78f), p => { if (p) InputManager.Instance?.TriggerTouchInteract(); });
 
-            _touchRoot.SetActive(Application.isMobilePlatform);
+            _touchEnabled = Application.isMobilePlatform;
+            _touchRoot.SetActive(_touchEnabled);
         }
 
         private static void CreateHoldTouchButton(Transform parent, string label, Vector2 anchor, Vector2 offsetMin, Vector2 offsetMax, Color col, System.Action<bool> onState)
@@ -221,7 +235,7 @@ namespace ProjectFreedom.UI
                 new Vector2(0.1f, 0.1f), new Vector2(0.9f, 0.9f), Vector2.zero, Vector2.zero);
             UIBuilderHelper.AddVerticalLayout(box, 10f, 18);
 
-            UIBuilderHelper.CreateText(box, "Title", "HORIZON VALLEY — WORLD MAP & FAST TRAVEL", 22, TextAnchor.MiddleCenter,
+            UIBuilderHelper.CreateText(box, "Title", "HORIZON VALLEY  /  WAYPOINTS", 22, TextAnchor.MiddleCenter,
                 new Color(0.3f, 0.85f, 1f), Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero)
                 .gameObject.AddComponent<LayoutElement>().preferredHeight = 36f;
 
@@ -235,6 +249,7 @@ namespace ProjectFreedom.UI
             UIBuilderHelper.CreateButton(box, "WpUrban", "Set Waypoint: Urban District (-120, 110)", new Color(0.2f, 0.42f, 0.65f), () => { _minimap?.SetWaypoint(new Vector3(-120f, 0f, 110f)); ToggleFullMap(); });
             UIBuilderHelper.CreateButton(box, "WpInd", "Set Waypoint: Industrial Arena (120, 110)", new Color(0.55f, 0.28f, 0.24f), () => { _minimap?.SetWaypoint(new Vector3(120f, 0f, 110f)); ToggleFullMap(); });
             UIBuilderHelper.CreateButton(box, "WpDesert", "Set Waypoint: Rocky Desert Rally (120, -110)", new Color(0.58f, 0.42f, 0.16f), () => { _minimap?.SetWaypoint(new Vector3(120f, 0f, -110f)); ToggleFullMap(); });
+            UIBuilderHelper.CreateButton(box, "WpRural", "Set Waypoint: Countryside (-130, -120)", new Color(0.18f, 0.46f, 0.36f), () => { _minimap?.SetWaypoint(new Vector3(-130f, 0f, -120f)); ToggleFullMap(); });
             UIBuilderHelper.CreateButton(box, "WpHub", "Set Waypoint: Recreational Hub (0, 0)", new Color(0.18f, 0.52f, 0.36f), () => { _minimap?.SetWaypoint(Vector3.zero); ToggleFullMap(); });
             UIBuilderHelper.CreateButton(box, "CloseMap", "Close Map (M)", new Color(0.28f, 0.32f, 0.38f), ToggleFullMap);
 
@@ -272,7 +287,8 @@ namespace ProjectFreedom.UI
             });
             UIBuilderHelper.CreateButton(box, "ToggleTouch", "Toggle Mobile Touch Overlay", new Color(0.28f, 0.36f, 0.48f), () =>
             {
-                if (_touchRoot != null) _touchRoot.SetActive(!_touchRoot.activeSelf);
+                _touchEnabled = !_touchEnabled;
+                ClearTouch();
             });
             UIBuilderHelper.CreateButton(box, "SaveExit", "Save & Return to Main Menu", new Color(0.52f, 0.24f, 0.24f), () =>
             {
@@ -313,12 +329,18 @@ namespace ProjectFreedom.UI
             var input = InputManager.Instance;
             if (input != null)
             {
-                if (input.PausePressed) TogglePause();
+                if (input.PausePressed)
+                {
+                    if (_fullMapPanel.activeSelf) ToggleFullMap();
+                    else TogglePause();
+                }
                 if (input.MapTogglePressed && GameManager.Instance?.State == GameState.Playing) ToggleFullMap();
 
                 if (_touchRoot != null && _touchRoot.activeSelf)
                 {
                     bool inVehicle = input.CurrentMap == InputActionMapMode.Vehicle;
+                    if (_touchVehicleGroup.activeSelf && !inVehicle)
+                        _tGas = _tBrake = _tLeft = _tRight = _tHandbrake = _tBoost = false;
                     if (_touchFootGroup != null) _touchFootGroup.SetActive(!inVehicle);
                     if (_touchVehicleGroup != null) _touchVehicleGroup.SetActive(inVehicle);
                     if (inVehicle)
@@ -360,8 +382,9 @@ namespace ProjectFreedom.UI
                 string time = _raceManager.Challenge == null
                     ? $"{_raceManager.RaceElapsedSeconds:F1}s" : $"{_raceManager.SecondsLeft:F1}s left";
                 int next = Mathf.Min((pr?.NextCheckpointIndex ?? 0) + 1, _raceManager.Tracker.CheckpointCount);
+                string distance = _minimap.Objective != null ? $"{_minimap.Distance:F0} m" : "";
                 _objectiveText.text = $"Position {pos}   Lap {lap}/{_raceManager.Tracker.TotalLaps}   {time}\n" +
-                    $"Gate {next}/{_raceManager.Tracker.CheckpointCount}   {(pr != null && pr.DistanceToNextCheckpoint < 10000f ? $"{pr.DistanceToNextCheckpoint:F0} m" : _raceManager.Challenge?.Definition.title)}";
+                    $"Gate {next}/{_raceManager.Tracker.CheckpointCount}   {distance}";
                 _countdownBanner.text = _raceManager.WrongDirectionAlert ? "WRONG WAY!" : _raceManager.CountdownText;
             }
             else if (_combatManager != null)
@@ -377,12 +400,25 @@ namespace ProjectFreedom.UI
             {
                 var m = MissionManager.Instance.ActiveMission;
                 string timer = m.Definition.timeLimitSeconds > 0f ? $" | {Mathf.Max(0f, m.Definition.timeLimitSeconds - m.ElapsedSeconds):F0}s" : "";
-                _objectiveText.text = $"{m.Definition.title}: {m.CurrentCount}/{m.Definition.targetCount}{timer}";
+                string instruction = m.Definition.title;
+                if (m.Definition.id == MissionManager.RelayId)
+                    instruction = m.CurrentCount switch
+                    {
+                        0 => "Drive to Industrial Yard",
+                        1 => $"Clear drones   {MissionManager.Instance.TargetsRemaining} left",
+                        2 => "Recover the core on foot",
+                        _ => "Return to the hub"
+                    };
+                string distance = _minimap.Objective != null ? $"   {_minimap.Distance:F0} m" : "";
+                _objectiveText.text = $"{instruction}\n{m.CurrentCount}/{m.Definition.targetCount}{timer}{distance}";
                 _countdownBanner.text = "";
             }
             else
             {
-                _objectiveText.text = "Free Roam — Drive, Explore, or Visit Beacons";
+                var last = MissionManager.Instance != null ? MissionManager.Instance.ActiveMission : null;
+                _objectiveText.text = last?.Status == MissionStatus.Failed ? "Time expired. Pause to restart." :
+                    last?.Status == MissionStatus.Completed ? $"{last.Definition.title} complete!\nProgress saved" :
+                    "Free Roam — Drive, Explore, or Visit Beacons";
                 _countdownBanner.text = "";
             }
 
@@ -416,8 +452,16 @@ namespace ProjectFreedom.UI
             }
         }
 
+        private void ClearTouch()
+        {
+            _tGas = _tBrake = _tLeft = _tRight = _tHandbrake = _tBoost = false;
+            InputManager.Instance?.ClearTransientInputs();
+        }
+
         private void HandleStateChanged(GameState newState)
         {
+            if (newState != GameState.Playing) ClearTouch();
+            _touchRoot.SetActive(_touchEnabled && newState == GameState.Playing);
             if (_pausePanel != null) _pausePanel.SetActive(newState == GameState.Paused);
             if (_resultsPanel != null)
             {
@@ -469,13 +513,19 @@ namespace ProjectFreedom.UI
 
         private void ToggleFullMap()
         {
-            if (_fullMapPanel == null) return;
+            if (_fullMapPanel == null || _raceManager != null || _combatManager != null) return;
             bool next = !_fullMapPanel.activeSelf;
             _fullMapPanel.SetActive(next);
+            ClearTouch();
+            _touchRoot.SetActive(!next && _touchEnabled);
             if (next) Time.timeScale = 0f;
             else Time.timeScale = GameManager.Instance?.State == GameState.Paused ? 0f : 1f;
-            Cursor.lockState = next ? CursorLockMode.None : CursorLockMode.Locked;
-            Cursor.visible = next;
+            if (next)
+            {
+                Cursor.lockState = CursorLockMode.None;
+                Cursor.visible = true;
+            }
+            else InputManager.Instance?.UpdateCursorLock();
         }
 
         private void OnRestartClicked()

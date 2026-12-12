@@ -23,6 +23,15 @@ namespace ProjectFreedom.UI
         private void Start()
         {
             if (InputManager.Instance != null) InputManager.Instance.SetActionMap(InputActionMapMode.UI);
+            var save = GameManager.Instance?.CurrentSave;
+            if (save != null)
+            {
+                _vehicleIdx = Mathf.Max(0, GameCatalog.GetVehicles().FindIndex(v => v.id == save.selectedVehicleId));
+                _colorIdx = Mathf.Max(0, GameCatalog.GetColors().FindIndex(c => c.id == save.selectedVehicleColorId));
+                _outfitIdx = Mathf.Max(0, GameCatalog.GetOutfits().FindIndex(o => o.id == save.selectedOutfitId));
+                for (int i = 0; i < 3; i++)
+                    if (WeaponStats.CreateDefault((WeaponCategory)i).id == save.selectedWeaponId) _weaponIdx = i;
+            }
             BuildUI();
             RefreshPreview();
         }

@@ -13,7 +13,7 @@ Local packages are in `Builds/Archive/v0.2/`. The earlier `v0.1-alpha` archive i
 
 Use the APK at the root of the v0.2 archive. The original in `pre-fix-2919947/` still requests INTERNET. See the [build guide](Docs/BUILD_GUIDE.md) for the automated APK checks.
 
-The latest source passed 17 PlayMode tests. OpenWorld retries, arena routing and saved challenge rewards are newer than the archived v0.2 players.
+The latest source passed 22 PlayMode tests. The gameplay batch includes mission routing, relay stages, minimap guidance, racing recovery, touch controls and Garage selection fixes.
 
 ## Features
 

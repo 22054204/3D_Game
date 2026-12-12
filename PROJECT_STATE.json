@@ -5,7 +5,7 @@
   "repositoryVisibility": "PRIVATE",
   "workspacePath": "C:\\Users\\KIIT\\Downloads\\3D_Game",
   "branch": "main",
-  "lastPushedCommit": "374174f",
+  "lastPushedCommit": "1e943dd",
   "unityVersion": "6000.3.30f1",
   "unityExecutable": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.3.30f1\\Editor\\Unity.exe",
   "renderPipeline": "URP 17.3.0",
@@ -107,13 +107,13 @@
       "skipped": 0,
       "durationSec": 0.278,
       "xml": "TestResults/EditMode-results.xml",
-      "note": "Previous run. Domain code and EditMode tests unchanged."
+      "note": "Historical XML. The Domain suite was run via Roslyn after the catalog change."
     },
     "unityPlayMode": {
-      "passed": 17,
+      "passed": 22,
       "failed": 0,
       "skipped": 0,
-      "durationSec": 56.453,
+      "durationSec": 71.507,
       "xml": "TestResults/PlayMode-results.xml",
       "missingScripts": 0
     },
@@ -123,6 +123,32 @@
       "privateMemMB": 169.82,
       "playerLogErrors": 0,
       "saveWritten": true
+    },
+    "rivalPlayMode": {
+      "difficulty": "Medium",
+      "test": "RacingArena_GridHoldsAndRivalsFinishEachTrackThroughPhysics",
+      "finishers": 12,
+      "total": 12,
+      "simulationSeconds": {
+        "Circuit": [
+          45.23,
+          39.9,
+          32.97,
+          31.37
+        ],
+        "Sprint": [
+          19.37,
+          18.57,
+          15.1,
+          16.17
+        ],
+        "OffRoad": [
+          22.83,
+          20.7,
+          19.1,
+          17.5
+        ]
+      }
     }
   },
   "preservedArtifacts": {
@@ -166,7 +192,7 @@
   ],
   "nextPendingTask": {
     "step": 1,
-    "action": "Test range and combined objectives, then improve mission navigation, driving, AI and mobile usability. Group player builds after gameplay changes."
+    "action": "Package the tested gameplay checkpoint once for Windows and Android and audit the new player builds. Preserve v0.2 and the original compilation caches."
   },
   "revisionNote": "lastPushedCommit records the base before this checkpoint. Use git log -1 and git rev-parse origin/main for current revisions.",
   "sourceArchive": {
@@ -179,5 +205,5 @@
     "commit": "7e382a3",
     "sha256": "5B8910511AE74A91B7D1EA9AC8F3A5C3D8E1BB266136DD86210516E5AE19779F"
   },
-  "postReleaseChanges": "OpenWorld retries, arena routing and saved challenge rewards are newer than the archived v0.2 players."
+  "postReleaseChanges": "The gameplay batch includes mission routing, relay stages, minimap guidance, racing recovery, touch controls and Garage selection fixes."
 }

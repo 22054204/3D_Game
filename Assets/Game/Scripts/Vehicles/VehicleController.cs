@@ -29,12 +29,15 @@ namespace ProjectFreedom.Vehicles
         public bool HandbrakeInput { get; set; }
         public bool BoostInput { get; set; }
 
+        private static PhysicsMaterial _tireContact;
         private Rigidbody _rb;
         private AudioSource _engineAudio;
         private float _wheelSpinAngle;
         private float _flippedTimer;
         private float _lastCollisionSfxTime;
         private bool _canDrive = true;
+        private bool? _braking;
+        private float _steering;
 
         public bool CanDrive
         {
@@ -45,7 +48,29 @@ namespace ProjectFreedom.Vehicles
         private void Awake()
         {
             _rb = GetComponent<Rigidbody>();
-            _rb.centerOfMass = new Vector3(0f, -0.45f, 0.1f);
+            // Tyre grip and braking are applied explicitly below. Default box friction
+            // otherwise fights acceleration and can pin a stopped car to the road.
+            if (_tireContact == null)
+            {
+                _tireContact = new PhysicsMaterial("Arcade tyre contact")
+                {
+                    dynamicFriction = 0.04f,
+                    staticFriction = 0.06f,
+                    frictionCombine = PhysicsMaterialCombine.Minimum
+                };
+            }
+            if (TryGetComponent<BoxCollider>(out var chassis))
+            {
+                chassis.sharedMaterial = _tireContact;
+                float clearance = chassis.center.y - chassis.size.y * 0.5f;
+                if (clearance > 0f)
+                {
+                    chassis.center -= Vector3.up * (clearance * 0.5f);
+                    chassis.size += Vector3.up * clearance;
+                }
+            }
+            _rb.centerOfMass = new Vector3(0f, -0.20f, 0.1f);
+            _rb.angularDamping = 3.5f;
             _rb.interpolation = RigidbodyInterpolation.Interpolate;
             LoadSpec(vehicleId, 0);
             SetupEngineAudio();
@@ -108,7 +133,7 @@ namespace ProjectFreedom.Vehicles
                 if (input != null && input.CurrentMap == InputActionMapMode.Vehicle)
                 {
                     ThrottleInput = _canDrive ? input.VehicleThrottle : 0f;
-                    BrakeReverseInput = _canDrive ? input.VehicleBrakeReverse : 1f;
+                    BrakeReverseInput = _canDrive ? input.VehicleBrakeReverse : 0f;
                     SteerInput = input.VehicleSteer;
                     HandbrakeInput = !_canDrive || input.VehicleHandbrake;
                     BoostInput = _canDrive && input.VehicleBoost;
@@ -131,6 +156,16 @@ namespace ProjectFreedom.Vehicles
 
             CheckGrounded();
             float dt = Time.fixedDeltaTime;
+
+            // Hold the grid without applying reverse torque. Allow suspension height to settle.
+            if (!CanDrive)
+            {
+                _rb.linearVelocity = Vector3.up * _rb.linearVelocity.y;
+                _rb.angularVelocity = Vector3.zero;
+                CurrentSpeedKmh = _steering = 0f;
+                return;
+            }
+            _steering = Mathf.MoveTowards(_steering, SteerInput, dt * (IsAiControlled ? 8f : 5f));
 
             // Boost handling
             bool boosting = BoostInput && BoostEnergy > 0.05f && ThrottleInput > 0.1f && IsGrounded;
@@ -171,6 +206,11 @@ namespace ProjectFreedom.Vehicles
                     }
                 }
 
+                if (ThrottleInput < 0.01f && BrakeReverseInput < 0.01f)
+                {
+                    float drag = Mathf.Clamp(forwardSpeed, -1f, 1f) * (1.5f + forwardSpeed * forwardSpeed * 0.004f);
+                    _rb.AddForce(-transform.forward * drag, ForceMode.Acceleration);
+                }
                 if (HandbrakeInput)
                 {
                     _rb.linearVelocity = Vector3.Lerp(_rb.linearVelocity, new Vector3(0f, _rb.linearVelocity.y, 0f), 4.5f * dt);
@@ -184,7 +224,8 @@ namespace ProjectFreedom.Vehicles
                 // Speed-scaled steering
                 float speedFactor = Mathf.Clamp01(Mathf.Abs(forwardSpeed) / 4.0f);
                 float dirSign = forwardSpeed >= -0.5f ? 1f : -1f;
-                float turnDeg = SteerInput * Spec.steeringAngle * 2.1f * speedFactor * dirSign * dt;
+                float agility = HandbrakeInput ? 1.22f : Mathf.Lerp(1f, 0.78f, Mathf.InverseLerp(55f, 135f, CurrentSpeedKmh));
+                float turnDeg = _steering * Spec.steeringAngle * 2.1f * speedFactor * dirSign * dt * agility;
                 if (Mathf.Abs(turnDeg) > 0.001f)
                 {
                     _rb.MoveRotation(_rb.rotation * Quaternion.Euler(0f, turnDeg, 0f));
@@ -256,7 +297,7 @@ namespace ProjectFreedom.Vehicles
             float speedMs = CurrentSpeedKmh / 3.6f;
             float sign = Vector3.Dot(_rb.linearVelocity, transform.forward) >= -0.1f ? 1f : -1f;
             _wheelSpinAngle += (speedMs / 0.35f) * Mathf.Rad2Deg * Time.deltaTime * sign;
-            float steerAngle = SteerInput * Spec.steeringAngle * 0.75f;
+            float steerAngle = _steering * Spec.steeringAngle * 0.75f;
 
             for (int i = 0; i < wheelVisuals.Length; i++)
             {
@@ -270,6 +311,8 @@ namespace ProjectFreedom.Vehicles
         {
             if (brakeLightRenderers == null) return;
             bool braking = BrakeReverseInput > 0.1f || HandbrakeInput;
+            if (_braking == braking) return;
+            _braking = braking;
             Color c = braking ? new Color(1f, 0.12f, 0.12f) : new Color(0.35f, 0.05f, 0.05f);
             for (int i = 0; i < brakeLightRenderers.Length; i++)
             {
@@ -281,7 +324,9 @@ namespace ProjectFreedom.Vehicles
         {
             if (_engineAudio == null || !_engineAudio.isPlaying) return;
             float speedRatio = Mathf.Clamp01(CurrentSpeedKmh / Mathf.Max(10f, Spec.maxSpeedKmh));
-            _engineAudio.pitch = Mathf.Lerp(0.75f, 2.05f, speedRatio);
+            float volume = GameManager.Instance?.CurrentSave?.settings?.sfxVolume ?? 1f;
+            _engineAudio.volume = volume * Mathf.Lerp(0.07f, 0.16f, speedRatio);
+            _engineAudio.pitch = Mathf.MoveTowards(_engineAudio.pitch, Mathf.Lerp(0.75f, 2.05f, speedRatio), 2.8f * Time.deltaTime);
         }
 
         private void OnCollisionEnter(Collision collision)

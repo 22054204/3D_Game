@@ -34,6 +34,7 @@ namespace ProjectFreedom.Player
         private float _coyoteTimer;
         private float _animTime;
         private float _idleTime;
+        private float _strideWeight;
         private float _landingSquash;
         private bool _wasGrounded = true;
         private bool _controlsEnabled = true;
@@ -168,6 +169,10 @@ namespace ProjectFreedom.Player
             _idleTime += Time.deltaTime * 2.4f;
             float speed = _horizontalVel.magnitude;
 
+            float stride = _cc.isGrounded ? Mathf.Clamp01(speed / walkSpeed) : 0f;
+            _strideWeight = Mathf.MoveTowards(_strideWeight, stride, 7f * Time.deltaTime);
+            _animTime += Time.deltaTime * speed * (sprint ? 1.65f : 2.15f);
+            bool bob = GameManager.Instance?.CurrentSave?.settings?.reducedMotion != true;
             if (visualRoot != null)
             {
                 float targetScaleY = (crouch ? 0.72f : 1.0f) - _landingSquash * 0.5f;
@@ -180,7 +185,8 @@ namespace ProjectFreedom.Player
 
                 float forwardLean = (speed > 0.5f && _cc.isGrounded) ? (sprint ? 11f : 5f) : 0f;
                 float breatheY = speed < 0.2f ? Mathf.Sin(_idleTime) * 0.02f : 0f;
-                visualRoot.localPosition = new Vector3(0f, breatheY, 0f);
+                float lift = bob ? Mathf.Abs(Mathf.Sin(_animTime)) * _strideWeight * (sprint ? 0.064f : 0.035f) : 0f;
+                visualRoot.localPosition = new Vector3(0f, breatheY + lift, 0f);
                 visualRoot.localRotation = Quaternion.Slerp(visualRoot.localRotation, Quaternion.Euler(forwardLean, 0f, 0f), 10f * Time.deltaTime);
             }
 
@@ -193,8 +199,7 @@ namespace ProjectFreedom.Player
             }
             else if (speed > 0.25f)
             {
-                _animTime += Time.deltaTime * (speed * 2.2f);
-                float swing = Mathf.Sin(_animTime) * (sprint ? 42f : 30f);
+                float swing = Mathf.Sin(_animTime) * (sprint ? 42f : 30f) * _strideWeight;
                 if (leftLeg != null) leftLeg.localRotation = Quaternion.Euler(swing, 0f, 0f);
                 if (rightLeg != null) rightLeg.localRotation = Quaternion.Euler(-swing, 0f, 0f);
                 if (leftArm != null) leftArm.localRotation = Quaternion.Euler(-swing * 0.75f, 0f, 0f);

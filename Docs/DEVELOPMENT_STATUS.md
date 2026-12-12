@@ -1,6 +1,6 @@
 # Development Status — Project Freedom (`3D_Game`)
 
-**Last Updated:** 2026-12-12 (arena challenge routing and progression)
+**Last Updated:** 2026-12-12 (gameplay and physics regression tests)
 **Repository:** `https://github.com/22054204/3D_Game.git` (Private, branch `main`)
 **Unity Version:** `6000.3.30f1` (Unity 6.3 LTS)
 
@@ -10,10 +10,10 @@
 |---|---|---|---|
 | **M0 — Environment & Repository** | Hardware/SDK audit, Unity 6.3 LTS migration, private Git repo, BuildScripts | **Completed** | Migrated to `6000.3.30f1`; resolved packages (`URP 17.3.0`, `InputSystem 1.20.1`, `AI.Navigation 2.0.17`, `Test Framework 1.6.0`, `uGUI 2.0.0`). |
 | **M1 — First Playable Foundation** | Bootstrap, MainMenu, OpenWorld player movement, camera, pause, respawn, input | **Compiled, Packaged & Startup-Verified** | `Setup.ps1` succeeded; 6 scenes/6 prefabs/14 materials/3 URP assets generated; v0.1 Windows EXE launched cleanly (`0` player log errors). |
-| **M2 — Driving & Racing** | Vehicle physics, entry/exit, 3 tracks, 4 race modes, AI racers, checkpoints | **Compiled & PlayMode Tested** | `Vehicle_*` & `RacingArena_*` PlayMode tests passed; v0.2 AI corner lookahead & collision SFX compiled & passed `12/12`. |
-| **M3 — Combat** | 3 blasters, health/shield, target dummies, FSM combat bots, 4 combat modes | **Compiled & PlayMode Tested** | `Combat_ActorAndDummyRespondToRaycastFire` & `CombatArena_StartsMatchCleanly` passed; interactive wave verification pending. |
-| **M4 — Open-world integration** | Mission routes and saved credit | **Partial verification** | Both entry paths for missions 02–04 and 10–11 now pass PlayMode checks, including reduced replay rewards and standalone isolation. |
-| **M5 — Progression & Persistence** | XP/levels, credits, Garage, unlocks, atomic JSON save + `.bak` recovery | **Compiled, Smoke-Tested & Tested** | `SaveService_UnityJsonRoundTripAndBackupRecovery` passed; standalone `ProjectFreedom.exe` wrote real JSON save on exit. |
+| **M2 — Racing** | Countdown lock, camera follow, steering and rivals | **PlayMode verified** | All four Medium rivals finished each track in accelerated physics tests with the player parked. Full human driving checks are pending. |
+| **M3 — Arena activities** | All four modes | **Automated results verified** | Controlled events tested score, waves, respawn, defeat and progression. Human play and tuning pending. |
+| **M4 — Open-world integration** | 14 missions, guidance, Garage | **Automated progression tests passed** | Trigger, objective and arena tests cover all 14 catalog entries. Manual completion and difficulty checks remain. |
+| **M5 — Progression** | Garage, upgrades, unlocks, persistence | **PlayMode verified** | Tested Garage buttons, saved tier, paint, outfit, loadout and restored selection. |
 | **M6 — Mobile** | Mobile controls and ARM64 packaging | **Package verified** | Corrected v0.2 APK (31.93 MiB) passes manifest and signature checks. Physical input and runtime pending. |
 | **M7 — Optimization & Polish** | Fog, animation, layout, racing AI, standalone audit | **Windows v0.2 audited** | Five scenes at 1280×720 Low, 27.6–30.0 FPS, zero player log errors. See [performance report](PERFORMANCE_REPORT.md). |
 | **M8 — Optional LAN Multiplayer** | Isolated local Wi-Fi arena | **Deferred (P2)** | Hidden from UI until offline gameplay QA & v0.2 release pass finish. |
@@ -25,5 +25,5 @@
 - **Preserved v0.1-alpha Builds:** `Builds/Archive/v0.1-alpha/ProjectFreedom-Windows-x64.zip` (`35.51 MB`, SHA256 `1BD10059E2FD2EB456507AF49D99BFA377842095F8F1CF80F86A1F8DBB1E5281`) and `Builds/Archive/v0.1-alpha/ProjectFreedom.apk` (`31.88 MB`, SHA256 `66D4D6A5C784DA9CB5336F9E9B73AA2456CEA1A9BD141699D5F898EB5BDB4060`).
 - **Test results** — Domain tests passed 7/7 via Roslyn. The EditMode XML is historical. Archived players predate the gameplay changes.
   - EditMode (`TestResults/EditMode-results.xml`): `7 passed, 0 failed` (`0.278s`).
-  - PlayMode (`TestResults/PlayMode-results.xml`) passed 17/17 in 56.453s, with zero missing scripts.
+  - PlayMode (`TestResults/PlayMode-results.xml`) passed 22/22 in 71.507s, with zero missing scripts.
 - **Full Handover Guide:** See `PROJECT_HANDOVER.md` and `PROJECT_STATE.json`.

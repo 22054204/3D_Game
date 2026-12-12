@@ -46,6 +46,9 @@ namespace ProjectFreedom.Input
         private Vector2 _touchLookAccum;
         private bool _touchJump;
         private bool _touchSprint;
+        private bool _touchCrouch;
+        private bool _touchCamera;
+        private bool _touchReset;
         private bool _touchFire;
         private bool _touchFireDown;
         private bool _touchAim;
@@ -94,6 +97,10 @@ namespace ProjectFreedom.Input
 
         public void ClearTransientInputs()
         {
+            _touchMove = Vector2.zero;
+            _touchSprint = _touchCrouch = _touchAim = _touchFire = false;
+            _touchCamera = _touchReset = false;
+            SetTouchVehicleControls(0f, 0f, 0f, false, false);
             MoveInput = Vector2.zero;
             LookDelta = Vector2.zero;
             JumpPressed = false;
@@ -188,6 +195,7 @@ namespace ProjectFreedom.Input
             }
 
             // Reset single-frame touch flags
+            _touchCamera = _touchReset = false;
             _touchJump = false;
             _touchFireDown = false;
             _touchReload = false;
@@ -221,7 +229,7 @@ namespace ProjectFreedom.Input
                 || (kb != null && kb.leftShiftKey.isPressed)
                 || (pad != null && pad.leftStickButton.isPressed);
 
-            CrouchHeld = (kb != null && (kb.leftCtrlKey.isPressed || kb.cKey.isPressed))
+            CrouchHeld = _touchCrouch || (kb != null && (kb.leftCtrlKey.isPressed || kb.cKey.isPressed))
                 || (pad != null && pad.buttonEast.isPressed);
 
             FireHeld = _touchFire
@@ -299,10 +307,10 @@ namespace ProjectFreedom.Input
                 || (kb != null && kb.eKey.wasPressedThisFrame)
                 || (pad != null && pad.buttonNorth.wasPressedThisFrame);
 
-            CameraSwitchPressed = (kb != null && kb.vKey.wasPressedThisFrame)
+            CameraSwitchPressed = _touchCamera || (kb != null && kb.vKey.wasPressedThisFrame)
                 || (pad != null && pad.selectButton.wasPressedThisFrame);
 
-            VehicleResetPressed = (kb != null && kb.rKey.wasPressedThisFrame)
+            VehicleResetPressed = _touchReset || (kb != null && kb.rKey.wasPressedThisFrame)
                 || (pad != null && pad.buttonWest.wasPressedThisFrame);
         }
 
@@ -310,6 +318,9 @@ namespace ProjectFreedom.Input
         public void SetTouchMove(Vector2 move) => _touchMove = Vector2.ClampMagnitude(move, 1f);
         public void AddTouchLookDelta(Vector2 delta) => _touchLookAccum += delta;
         public void TriggerTouchJump() => _touchJump = true;
+        public void TriggerTouchCamera() => _touchCamera = true;
+        public void TriggerTouchReset() => _touchReset = true;
+        public void SetTouchCrouch(bool held) => _touchCrouch = held;
         public void SetTouchSprint(bool held) => _touchSprint = held;
         public void SetTouchFire(bool held) { if (held && !_touchFire) _touchFireDown = true; _touchFire = held; }
         public void SetTouchAim(bool held) => _touchAim = held;

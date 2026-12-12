@@ -10,18 +10,24 @@ namespace ProjectFreedom.AI
         private Transform[] _waypoints;
         private DifficultyLevel _difficulty;
         private AiPersonality _personality;
-        private int _currentWaypointIndex;
+        private RacerProgress _progress;
+        private int _lastGate = -1;
+        private float _closest;
+        private Vector3 _approach;
+        private float _lane;
+        private int _recoveries;
         private float _stuckTimer;
         private float _speedFactor;
         private float _reactionLerp;
 
-        public void Initialize(VehicleController vehicle, Transform[] waypoints, DifficultyLevel difficulty, AiPersonality personality)
+        public void Initialize(VehicleController vehicle, Transform[] waypoints, DifficultyLevel difficulty, AiPersonality personality, RacerProgress progress)
         {
             _vehicle = vehicle;
             _waypoints = waypoints;
             _difficulty = difficulty;
             _personality = personality;
-            _currentWaypointIndex = 0;
+            _progress = progress;
+            _lane = Mathf.Sign(Vector3.Dot(transform.position - waypoints[0].position, transform.right)) * 3f;
 
             _speedFactor = difficulty switch
             {
@@ -40,9 +46,20 @@ namespace ProjectFreedom.AI
             };
         }
 
-        private void Update()
+        private void FixedUpdate()
         {
             if (_vehicle == null || _waypoints == null || _waypoints.Length == 0) return;
+            if (_progress.Finished)
+            {
+                // Clear the finish arch so later arrivals can still pass.
+                float gap = (transform.position - _waypoints[_waypoints.Length - 1].position).sqrMagnitude;
+                _vehicle.SteerInput = 0f;
+                _vehicle.ThrottleInput = gap < 144f ? 0.45f : 0f;
+                _vehicle.HandbrakeInput = gap >= 144f;
+                _vehicle.BrakeReverseInput = 0f;
+                _vehicle.BoostInput = false;
+                return;
+            }
             if (!_vehicle.CanDrive)
             {
                 _vehicle.ThrottleInput = 0f;
@@ -50,43 +67,72 @@ namespace ProjectFreedom.AI
                 return;
             }
 
-            Vector3 targetPos = _waypoints[_currentWaypointIndex].position;
-            Vector3 toTarget = targetPos - transform.position;
-            toTarget.y = 0f;
-
-            if (toTarget.magnitude < 9.5f)
+            // Only an accepted trigger can advance the AI. Near misses must be retried.
+            int index = _progress.NextCheckpointIndex;
+            Vector3 targetPos = _waypoints[index].position;
+            if (_lastGate != _progress.ValidatedCheckpointsTotal)
             {
-                _currentWaypointIndex = (_currentWaypointIndex + 1) % _waypoints.Length;
-                targetPos = _waypoints[_currentWaypointIndex].position;
-                toTarget = targetPos - transform.position;
-                toTarget.y = 0f;
+                _lastGate = _progress.ValidatedCheckpointsTotal;
+                _closest = float.MaxValue;
+                _recoveries = 0;
+                _approach = _lastGate == 0 ? transform.forward :
+                    (targetPos - _waypoints[(index + _waypoints.Length - 1) % _waypoints.Length].position).normalized;
             }
-
-            Vector3 localDir = transform.InverseTransformDirection(toTarget.normalized);
-            float desiredSteer = Mathf.Clamp(localDir.x * 2.1f, -1f, 1f);
-
-            // Lookahead to next waypoint for corner-speed braking anticipation
-            int nextIdx = (_currentWaypointIndex + 1) % _waypoints.Length;
-            Vector3 nextSeg = (_waypoints[nextIdx].position - targetPos);
-            nextSeg.y = 0f;
-            float upcomingBend = (toTarget.sqrMagnitude > 1f && nextSeg.sqrMagnitude > 1f)
-                ? 1f - Mathf.Clamp01(Vector3.Dot(toTarget.normalized, nextSeg.normalized))
-                : 0f;
+            Vector3 lateral = Vector3.Cross(Vector3.up, _approach);
+            float lane = _lastGate == 0 ? _lane : _lane * 0.48f;
+            Vector3 toTarget = Vector3.ProjectOnPlane(targetPos + lateral * lane - transform.position, Vector3.up);
+            float distance = toTarget.magnitude;
+            if (distance < _closest - 0.75f)
+            {
+                _closest = distance;
+                _stuckTimer = 0f;
+            }
+            else _stuckTimer += Time.fixedDeltaTime;
+            if (_stuckTimer > 3f)
+            {
+                // Realign on the incoming segment. Never advance the checkpoint tracker here.
+                var body = _vehicle.GetComponent<Rigidbody>();
+                var rotation = Quaternion.LookRotation(_approach);
+                for (int slot = 0; slot < 4; slot++)
+                {
+                    float offset = ((slot + _recoveries) % 4 - 1.5f) * 3.2f;
+                    Vector3 recovery = targetPos - _approach * 11f + lateral * offset;
+                    recovery.y = 0.45f;
+                    if (Physics.CheckBox(recovery + Vector3.up * 0.75f, new Vector3(1.1f, 0.7f, 2.4f),
+                        rotation, ~0, QueryTriggerInteraction.Ignore)) continue;
+                    body.position = recovery;
+                    body.rotation = rotation;
+                    body.linearVelocity = body.angularVelocity = Vector3.zero;
+                    _lane = offset;
+                    _vehicle.SteerInput = 0f;
+                    _recoveries++;
+                    break;
+                }
+                _closest = float.MaxValue;
+                _stuckTimer = 0f;
+                return;
+            }
+            float angle = Vector3.SignedAngle(transform.forward, toTarget, Vector3.up);
+            float desiredSteer = Mathf.Clamp(angle / 28f, -1f, 1f);
+            Vector3 nextSeg = _waypoints[(index + 1) % _waypoints.Length].position - targetPos;
+            float bend = Vector3.Angle(toTarget, nextSeg);
+            float approach = 1f - Mathf.InverseLerp(8f, 43f, distance);
+            float upcomingBend = Mathf.InverseLerp(5f, 68f, bend) * approach;
 
             // Simple obstacle avoidance whiskers
             if (Physics.Raycast(transform.position + Vector3.up * 0.6f, transform.forward, out RaycastHit fwdHit, 7.5f, ~0, QueryTriggerInteraction.Ignore))
             {
                 if (!fwdHit.transform.IsChildOf(transform))
                 {
-                    float side = Vector3.Dot(transform.right, fwdHit.normal) >= 0f ? 0.8f : -0.8f;
+                    float side = Vector3.Dot(transform.right, fwdHit.transform.position - transform.position) >= 0f ? -0.85f : 0.85f;
                     desiredSteer = Mathf.Clamp(desiredSteer + side, -1f, 1f);
                 }
             }
 
-            _vehicle.SteerInput = Mathf.Lerp(_vehicle.SteerInput, desiredSteer, _reactionLerp * Time.deltaTime);
+            _vehicle.SteerInput = Mathf.Lerp(_vehicle.SteerInput, desiredSteer, _reactionLerp * Time.fixedDeltaTime);
 
-            float cornerSharpness = Mathf.Max(Mathf.Abs(desiredSteer), upcomingBend * 0.85f);
-            float targetMaxSpeed = _vehicle.Spec.maxSpeedKmh * _speedFactor * (cornerSharpness > 0.55f ? 0.62f : 1.0f);
+            float cornerSharpness = Mathf.Max(Mathf.Clamp01(Mathf.Abs(angle) / 65f), upcomingBend);
+            float targetMaxSpeed = Mathf.Lerp(_vehicle.Spec.maxSpeedKmh * _speedFactor, 29f, cornerSharpness);
 
             if (_vehicle.CurrentSpeedKmh > targetMaxSpeed)
             {
@@ -101,24 +147,6 @@ namespace ProjectFreedom.AI
 
             _vehicle.HandbrakeInput = false;
             _vehicle.BoostInput = _difficulty == DifficultyLevel.Hard && cornerSharpness < 0.2f;
-
-            // Stuck / off-track recovery
-            if (_vehicle.CurrentSpeedKmh < 3.0f)
-            {
-                _stuckTimer += Time.deltaTime;
-                if (_stuckTimer > 2.5f)
-                {
-                    _vehicle.ResetUpright();
-                    Vector3 lookDir = (_waypoints[_currentWaypointIndex].position - transform.position);
-                    lookDir.y = 0f;
-                    if (lookDir.sqrMagnitude > 0.1f) transform.rotation = Quaternion.LookRotation(lookDir.normalized);
-                    _stuckTimer = 0f;
-                }
-            }
-            else
-            {
-                _stuckTimer = 0f;
-            }
         }
     }
 }

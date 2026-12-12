@@ -12,8 +12,10 @@ powershell -ExecutionPolicy Bypass -File .\BuildScripts\Test-Unity.ps1 -UnityPat
 ```
 **Latest Verified Results:**
 - `TestResults\EditMode-results.xml`: `7 passed, 0 failed, 0 skipped` (`0.278s`).
-- `TestResults\PlayMode-results.xml` passed 17/17 with no skips in 56.453s. EditMode XML remains from the earlier run.
+- `TestResults\PlayMode-results.xml` passed 22/22 with no skips in 71.507s. EditMode XML remains from the earlier run.
 - CLI PlayMode runs use a new temporary save directory under `Application.temporaryCachePath`. The new physics tests exercise the training gates, all driving and agility gates, saved completion, duplicate entry, restart from pause, timeout, replay, and collecting all six shards after a free-roam pickup. For manual checks, use the actual pause menu and verify the same rewards after relaunch.
+
+The rival simulation leaves the player parked and requires all four opponents to finish through real checkpoint triggers on each track. The remaining mission tests use scripted triggers and match events. Manually check route readability, handling and difficulty. The smoke runner uses an isolated profile, enters Circuit and Survival through their challenge routes, and reports both mission IDs.
 
 ## 3. Standalone Windows Smoke & Offline Checklist
 1. **Clean Profile & Offline Boot:** Disable Wi-Fi/Ethernet, extract `Builds\ProjectFreedom-Windows-x64.zip` to a fresh folder, launch `ProjectFreedom.exe`. Confirm Main Menu loads without network calls.

@@ -26,6 +26,10 @@ namespace ProjectFreedom.AI
         private BotFsmState _state = BotFsmState.Patrol;
         private int _patrolIndex;
         private float _reactionTimer;
+        private float _nextScan;
+        private float _nextPath;
+        private float _retreatUntil;
+        private float _nextRetreat;
         private float _detectionRange = 36f;
         private float _attackRange = 22f;
         private float _strafeSign = 1f;
@@ -33,12 +37,14 @@ namespace ProjectFreedom.AI
 
         public BotFsmState State => _state;
 
-        public void Initialize(DifficultyLevel difficulty, Transform[] patrolPoints)
+        public void Initialize(DifficultyLevel difficulty, Transform[] patrolPoints, int index = 0)
         {
             _actor = GetComponent<CombatActor>();
             _agent = GetComponent<NavMeshAgent>();
             _difficulty = difficulty;
             _patrolPoints = patrolPoints;
+            _patrolIndex = patrolPoints != null && patrolPoints.Length > 0 ? index % patrolPoints.Length : 0;
+            _nextScan = Time.time + 0.025f * index;
 
             float hp = difficulty switch
             {
@@ -63,13 +69,23 @@ namespace ProjectFreedom.AI
             }
             if (GameManager.Instance != null && GameManager.Instance.State != GameState.Playing) return;
 
-            AcquireNearestTarget();
+            if (_target != null && (!_target.isActiveAndEnabled || _target.Health.IsDefeated)) _target = null;
+            if (Time.time >= _nextScan)
+            {
+                AcquireNearestTarget();
+                _nextScan = Time.time + 0.18f;
+            }
+            if (_target != null && _actor.Health.CurrentHealth < _actor.Health.MaxHealth * 0.28f && Time.time >= _nextRetreat)
+            {
+                _retreatUntil = Time.time + 1.25f;
+                _nextRetreat = Time.time + 6f;
+            }
 
             if (_actor.ActiveWeapon != null && _actor.ActiveWeapon.IsReloading)
             {
                 _state = BotFsmState.Reload;
             }
-            else if (_actor.Health.CurrentHealth < _actor.Health.MaxHealth * 0.28f && _target != null)
+            else if (Time.time < _retreatUntil && _target != null && HasLineOfSight(_target.transform))
             {
                 _state = BotFsmState.Retreat;
             }
@@ -88,11 +104,11 @@ namespace ProjectFreedom.AI
 
         private void AcquireNearestTarget()
         {
-            var actors = FindObjectsByType<CombatActor>(FindObjectsSortMode.None);
+            var actors = CombatActor.ActiveActors;
             CombatActor best = null;
             float bestDist = _detectionRange * _detectionRange;
 
-            for (int i = 0; i < actors.Length; i++)
+            for (int i = 0; i < actors.Count; i++)
             {
                 var a = actors[i];
                 if (a == null || a == _actor || a.Health.IsDefeated || !_actor.IsHostileTo(a)) continue;
@@ -200,7 +216,11 @@ namespace ProjectFreedom.AI
             {
                 _agent.isStopped = false;
                 _agent.speed = speed;
-                _agent.SetDestination(destination);
+                if (Time.time >= _nextPath)
+                {
+                    _agent.SetDestination(destination);
+                    _nextPath = Time.time + 0.15f;
+                }
                 return;
             }
 

@@ -133,13 +133,14 @@ namespace ProjectFreedom.Combat
             for (int i = 0; i < count; i++)
             {
                 Transform sp = botSpawns[i % botSpawns.Length];
+                Vector3 spawn = sp.position + Vector3.back * (4f * (i / botSpawns.Length));
                 GameObject go = botPrefab != null
-                    ? Instantiate(botPrefab, sp.position, sp.rotation)
+                    ? Instantiate(botPrefab, spawn, sp.rotation)
                     : GameObject.CreatePrimitive(PrimitiveType.Capsule);
 
                 var actor = go.GetComponent<CombatActor>() ?? go.AddComponent<CombatActor>();
                 var ai = go.GetComponent<EnemyAIController>() ?? go.AddComponent<EnemyAIController>();
-                ai.Initialize(diff, patrolPoints);
+                ai.Initialize(diff, patrolPoints, i);
                 actor.TeamId = ActiveMode == CombatModeType.FreeForAll ? -1 : 1;
                 actor.OnDefeated += HandleBotDefeated;
                 _bots.Add(actor);

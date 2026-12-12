@@ -57,6 +57,11 @@ namespace ProjectFreedom.Racing
                 if (tracks[i] != null) tracks[i].gameObject.SetActive(i == trackIdx);
             }
             ActiveTrack = tracks[trackIdx];
+            // ArenaGround is continuous. Raised decorative road boxes create a
+            // vertical lip across each start lane and at every segment seam.
+            foreach (Transform child in ActiveTrack.transform)
+                if (child.name.StartsWith("RoadSeg_", System.StringComparison.Ordinal) &&
+                    child.TryGetComponent<BoxCollider>(out var road)) road.enabled = false;
             RaceModeType mode = gm != null ? gm.SelectedRaceMode : ActiveTrack.defaultMode;
             DifficultyLevel diff = gm != null ? gm.SelectedDifficulty : DifficultyLevel.Medium;
 
@@ -98,7 +103,7 @@ namespace ProjectFreedom.Racing
                 aiVeh.IsAiControlled = true;
                 aiVeh.CanDrive = false;
                 var aiCtrl = aiVeh.gameObject.AddComponent<RacingAIController>();
-                aiCtrl.Initialize(aiVeh, ActiveTrack.aiWaypoints, diff, (AiPersonality)(i % 5));
+                aiCtrl.Initialize(aiVeh, ActiveTrack.aiWaypoints, diff, (AiPersonality)(i % 5), Tracker.GetRacer(aiId));
             }
 
             StartCoroutine(CountdownRoutine());
@@ -222,10 +227,10 @@ namespace ProjectFreedom.Racing
             LastPlayerPosition = playerRacer != null ? playerRacer.FinalRank : 1;
             if (GameManager.Instance?.SelectedRaceMode == RaceModeType.TimeTrial)
                 LastMedal = TimeTrialEvaluator.Evaluate(
-                RaceElapsedSeconds,
-                ActiveTrack.goldTimeSeconds,
-                ActiveTrack.silverTimeSeconds,
-                ActiveTrack.bronzeTimeSeconds);
+                    RaceElapsedSeconds,
+                    ActiveTrack.goldTimeSeconds,
+                    ActiveTrack.silverTimeSeconds,
+                    ActiveTrack.bronzeTimeSeconds);
 
             var gm = GameManager.Instance;
             if (gm != null && gm.CurrentSave != null)

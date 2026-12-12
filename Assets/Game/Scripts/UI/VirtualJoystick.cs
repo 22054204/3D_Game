@@ -42,6 +42,13 @@ namespace ProjectFreedom.UI
         public void OnPointerUp(PointerEventData eventData)
         {
             if (eventData.pointerId != _activePointerId) return;
+            ResetStick();
+        }
+
+        private void OnDisable() => ResetStick();
+
+        private void ResetStick()
+        {
             _activePointerId = int.MinValue;
             Value = Vector2.zero;
             if (handle != null) handle.anchoredPosition = Vector2.zero;

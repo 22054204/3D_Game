@@ -160,11 +160,11 @@ namespace ProjectFreedom.Tests.PlayMode
             GameManager.Instance.SetState(GameState.Playing);
 
             var floor = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            floor.transform.position = new Vector3(0f, -0.5f, 0f);
+            floor.transform.position = new Vector3(500f, -0.5f, 0f);
             floor.transform.localScale = new Vector3(120f, 1f, 120f);
 
             var vehGo = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            vehGo.transform.position = new Vector3(0f, 1.0f, 0f);
+            vehGo.transform.position = new Vector3(500f, 1.0f, 0f);
             var vc = vehGo.AddComponent<VehicleController>();
             vc.CanDrive = true;
             vc.ThrottleInput = 1f;
@@ -516,6 +516,214 @@ namespace ProjectFreedom.Tests.PlayMode
             FinishTrack(race);
             Assert.AreEqual(completed, gm.SaveService.LoadOrCreate().progression.completedMissions.Count);
             Assert.Greater(gm.CurrentSave.progression.credits, credits);
+            gm.EnterMainMenu();
+            yield return WaitForActivity("MainMenu");
+        }
+
+        [UnityTest]
+        public IEnumerator OpenWorld_RangeAndRelayRequireEachStageAndPersist()
+        {
+            var gm = GameManager.Instance;
+            gm.EnterChallenge("mis_09_target_practice");
+            yield return WaitForActivity("OpenWorld");
+            var mm = MissionManager.Instance;
+            var range = Object.FindObjectsByType<TargetDummy>(FindObjectsSortMode.None);
+            Assert.AreEqual(4, range.Length);
+            for (int round = 0; round < 3; round++)
+            {
+                foreach (var target in range)
+                {
+                    target.RegisterHit(1f);
+                    target.RegisterHit(1f);
+                }
+                Assert.AreEqual((round + 1) * 4, mm.ActiveMission.CurrentCount);
+                yield return new WaitForSeconds(0.4f);
+            }
+            Assert.AreEqual(MissionStatus.Completed, mm.ActiveMission.Status);
+            Assert.Contains("wpn_rapid", gm.SaveService.LoadOrCreate().progression.unlockedWeapons);
+            // Do not leave a second player inside the final hub gate during this test.
+            Object.FindFirstObjectByType<PlayerController>().TeleportTo(new Vector3(0f, 1.2f, 12f));
+            var walker = CreateTriggerProbe();
+            var car = CreateTriggerProbe();
+            car.tag = "Untagged";
+            var driver = car.gameObject.AddComponent<VehicleController>();
+            driver.enabled = false;
+            driver.SetPlayerDriven(true);
+            var gates = System.Array.FindAll(Object.FindObjectsByType<ObjectiveGate>(FindObjectsSortMode.None),
+                g => g.targetMissionId == MissionManager.RelayId);
+            System.Array.Sort(gates, (a, b) => string.CompareOrdinal(a.name, b.name));
+            Assert.IsTrue(mm.StartMission(MissionManager.RelayId));
+            yield return null;
+            yield return Visit(walker, gates[0]);
+            yield return Visit(car, gates[2]);
+            Assert.AreEqual(0, mm.ActiveMission.CurrentCount);
+            yield return Visit(car, gates[0]);
+            Assert.AreEqual(4, mm.TargetsRemaining);
+            mm.RetryActiveMission();
+            Assert.AreEqual(0, mm.TargetsRemaining);
+            yield return null;
+            yield return Visit(car, gates[0]);
+            yield return Visit(walker, gates[1]);
+            Assert.AreEqual(1, mm.ActiveMission.CurrentCount);
+            var drones = System.Array.FindAll(Object.FindObjectsByType<TargetDummy>(FindObjectsSortMode.None), d => d.SingleUse);
+            Assert.AreEqual(4, drones.Length);
+            foreach (var drone in drones) drone.RegisterHit(1f);
+            yield return null;
+            Assert.AreEqual(2, mm.ActiveMission.CurrentCount);
+            yield return Visit(car, gates[1]);
+            Assert.AreEqual(2, mm.ActiveMission.CurrentCount);
+            yield return Visit(walker, gates[1]);
+            Assert.AreEqual(3, mm.ActiveMission.CurrentCount);
+            yield return Visit(car, gates[2]);
+            Assert.AreEqual(MissionStatus.Completed, mm.ActiveMission.Status);
+            var saved = gm.SaveService.LoadOrCreate().progression;
+            Assert.Contains(MissionManager.RelayId, saved.completedMissions);
+            Assert.Contains("col_gold", saved.unlockedColors);
+            Object.Destroy(walker.gameObject);
+            Object.Destroy(car.gameObject);
+        }
+
+        [UnityTest]
+        public IEnumerator RacingArena_GridHoldsAndRivalsFinishEachTrackThroughPhysics()
+        {
+            var gm = GameManager.Instance;
+            var modes = new[] { RaceModeType.Circuit, RaceModeType.Sprint, RaceModeType.OffRoad };
+            int totalFinished = 0;
+            for (int i = 0; i < modes.Length; i++)
+            {
+                gm.EnterRacing(modes[i], i, DifficultyLevel.Medium);
+                yield return WaitForActivity("RacingArena");
+                var race = Object.FindFirstObjectByType<RaceManager>();
+                Vector3 start = race.PlayerVehicle.transform.position;
+                yield return new WaitForSeconds(0.7f);
+                Assert.Less(Vector3.ProjectOnPlane(race.PlayerVehicle.transform.position - start, Vector3.up).magnitude, 0.35f);
+                yield return StartRace(race);
+                var map = Object.FindFirstObjectByType<ProjectFreedom.Map.MinimapController>();
+                var racer = race.Tracker.GetRacer("player");
+                Assert.AreSame(race.ActiveTrack.checkpoints[racer.NextCheckpointIndex].transform, map.Objective);
+                try
+                {
+                    Time.timeScale = 8f;
+                    float deadline = Time.realtimeSinceStartup + 45f;
+                    while (race.RaceElapsedSeconds < 105f && Time.realtimeSinceStartup < deadline)
+                    {
+                        int finished = 0;
+                        for (int n = 1; n <= 4; n++)
+                            if (race.Tracker.GetRacer("ai_" + n).Finished) finished++;
+                        if (finished == 4) break;
+                        yield return new WaitForSeconds(1f);
+                    }
+                }
+                finally { Time.timeScale = 1f; }
+                int finishers = 0;
+                for (int n = 1; n <= 4; n++)
+                {
+                    var rival = race.Tracker.GetRacer("ai_" + n);
+                    Debug.Log($"[RivalAudit] {modes[i]} {n} gates={rival.ValidatedCheckpointsTotal} time={rival.FinishTimeSeconds:F2}");
+                    if (rival.Finished) finishers++;
+                }
+                totalFinished += finishers;
+                if (finishers != 4)
+                    foreach (var ai in Object.FindObjectsByType<ProjectFreedom.AI.RacingAIController>(FindObjectsSortMode.None))
+                        Debug.Log($"[RivalPosition] {modes[i]} {ai.transform.position} speed={ai.GetComponent<VehicleController>().CurrentSpeedKmh}");
+            }
+            gm.EnterMainMenu();
+            yield return WaitForActivity("MainMenu");
+            Assert.AreEqual(12, totalFinished);
+        }
+
+        [UnityTest]
+        public IEnumerator TouchControls_PauseAndMapSwitchReleaseHeldInputs()
+        {
+            GameManager.Instance.EnterFreeRoam();
+            yield return WaitForActivity("OpenWorld");
+            var input = InputManager.Instance;
+            input.SetTouchSprint(true);
+            input.SetTouchFire(true);
+            input.SetTouchMove(Vector2.up);
+            yield return null;
+            Assert.IsTrue(input.SprintHeld);
+            Assert.IsTrue(input.FireHeld);
+            GameManager.Instance.PauseGame();
+            GameManager.Instance.ResumeGame();
+            yield return null;
+            Assert.IsFalse(input.FireHeld);
+            Assert.IsFalse(input.SprintHeld);
+            Assert.AreEqual(Vector2.zero, input.MoveInput);
+            input.SetActionMap(InputActionMapMode.Vehicle);
+            input.TriggerTouchCamera();
+            input.TriggerTouchReset();
+            input.SetTouchVehicleControls(1f, 0, 0, false, true);
+            yield return null;
+            Assert.IsTrue(input.CameraSwitchPressed && input.VehicleResetPressed);
+            yield return null;
+            Assert.IsFalse(input.CameraSwitchPressed || input.VehicleResetPressed);
+            input.SetActionMap(InputActionMapMode.OnFoot);
+            input.SetActionMap(InputActionMapMode.Vehicle);
+            yield return null;
+            Assert.AreEqual(0f, input.VehicleThrottle);
+            Assert.IsFalse(input.VehicleBoost);
+            input.SetActionMap(InputActionMapMode.OnFoot);
+            GameManager.Instance.EnterMainMenu();
+            yield return WaitForActivity("MainMenu");
+        }
+
+        [UnityTest]
+        public IEnumerator Garage_UpgradesAndSelectionsSurviveSceneChanges()
+        {
+            var gm = GameManager.Instance;
+            var save = gm.CurrentSave;
+            save.progression.credits = Mathf.Max(save.progression.credits, 1500);
+            save.selectedVehicleId = "veh_sedan";
+            save.selectedVehicleColorId = "col_azure";
+            save.selectedWeaponId = "wpn_standard";
+            save.selectedOutfitId = "outfit_ranger";
+            gm.EnterGarage();
+            yield return WaitForActivity("Garage");
+            Click("UpgradeVeh");
+            Click("CycleColor");
+            Click("CycleOutfit");
+            Click("CycleWeapon");
+            var saved = gm.SaveService.LoadOrCreate();
+            Assert.AreEqual(1, ProgressionCalculator.GetUpgradeTier(saved.progression, "veh_sedan"));
+            Assert.AreEqual("col_crimson", saved.selectedVehicleColorId);
+            Assert.AreEqual("outfit_tactical", saved.selectedOutfitId);
+            Assert.AreEqual("wpn_rapid", saved.selectedWeaponId);
+            Click("ToFreeRoam");
+            yield return WaitForActivity("OpenWorld");
+            Assert.AreEqual(saved.selectedWeaponId, PlayerActor().ActiveWeapon.Stats.id);
+            gm.EnterGarage();
+            yield return WaitForActivity("Garage");
+            Click("CycleColor");
+            Assert.AreEqual("col_lime", gm.SaveService.LoadOrCreate().selectedVehicleColorId);
+            Click("BackMenu");
+            yield return WaitForActivity("MainMenu");
+        }
+
+        [UnityTest]
+        public IEnumerator Standalone_TargetAndFreeForAllFinishWithoutCampaignCredit()
+        {
+            var gm = GameManager.Instance;
+            int completed = gm.CurrentSave.progression.completedMissions.Count;
+            gm.EnterCombat(CombatModeType.TargetChallenge, DifficultyLevel.Medium);
+            yield return WaitForActivity("CombatArena");
+            var arena = Object.FindFirstObjectByType<CombatArenaManager>();
+            var targets = Object.FindObjectsByType<TargetDummy>(FindObjectsSortMode.None);
+            Assert.AreEqual(6, targets.Length);
+            foreach (var target in targets) target.RegisterHit(1f);
+            yield return new WaitForSeconds(0.4f);
+            foreach (var target in targets) target.RegisterHit(1f);
+            Assert.IsTrue(arena.PlayerWon);
+            Assert.AreEqual(12, arena.Score);
+            gm.EnterCombat(CombatModeType.FreeForAll, DifficultyLevel.Medium);
+            yield return WaitForActivity("CombatArena");
+            arena = Object.FindFirstObjectByType<CombatArenaManager>();
+            ClearGroup(arena);
+            Assert.AreEqual(4, arena.AliveBotsCount);
+            ClearGroup(arena);
+            Assert.IsTrue(arena.PlayerWon);
+            Assert.AreEqual(8, arena.Score);
+            Assert.AreEqual(completed, gm.SaveService.LoadOrCreate().progression.completedMissions.Count);
             gm.EnterMainMenu();
             yield return WaitForActivity("MainMenu");
         }

@@ -27,6 +27,7 @@ namespace ProjectFreedom.CameraSystem
         [SerializeField] private LayerMask collisionMask = ~0;
 
         private float _yaw;
+        private float _freeLookUntil;
         private float _pitch = 16f;
         private float _shakeTimer;
         private float _shakeIntensity;
@@ -50,6 +51,8 @@ namespace ProjectFreedom.CameraSystem
             if (newTarget != null)
             {
                 _yaw = newTarget.eulerAngles.y;
+                _freeLookUntil = 0f;
+                if (isVehicle) _pitch = 16f;
             }
             _viewMode = isVehicle ? CameraViewMode.VehicleChase : CameraViewMode.OnFootThirdPerson;
         }
@@ -90,6 +93,16 @@ namespace ProjectFreedom.CameraSystem
                 else if (input.CameraSwitchPressed)
                 {
                     CycleVehicleCameraMode();
+                }
+                if (_viewMode == CameraViewMode.VehicleChase)
+                {
+                    if (input.LookDelta.sqrMagnitude > 0.01f) _freeLookUntil = Time.time + 1.35f;
+                    else if (Time.time >= _freeLookUntil)
+                    {
+                        float follow = 1f - Mathf.Exp(-5f * Time.deltaTime);
+                        _yaw = Mathf.LerpAngle(_yaw, target.eulerAngles.y, follow);
+                        _pitch = Mathf.Lerp(_pitch, 16f, follow);
+                    }
                 }
             }
 

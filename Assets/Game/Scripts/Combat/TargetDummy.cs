@@ -12,6 +12,8 @@ namespace ProjectFreedom.Combat
 
         public event Action<TargetDummy> OnTargetHit;
 
+        public bool SingleUse { get; set; }
+        public Material BoardMaterial => targetRenderer.sharedMaterial;
         private Vector3 _origin;
         private float _phase;
         private float _cooldownTimer;
@@ -44,6 +46,11 @@ namespace ProjectFreedom.Combat
         {
             if (_cooldownTimer > 0f) return;
             _cooldownTimer = 0.35f;
+            if (SingleUse)
+            {
+                OnTargetHit?.Invoke(this);
+                return;
+            }
             if (targetRenderer != null)
             {
                 targetRenderer.material.color = new Color(0.25f, 0.95f, 0.45f);

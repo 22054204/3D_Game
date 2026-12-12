@@ -4,6 +4,11 @@ All notable changes to **Project Freedom (`3D_Game`)** are documented in this fi
 
 ## Unreleased · 2026-12-12
 
+- Replaced interchangeable relay gates with an ordered drive, four moving drone targets, on-foot core recovery and return. Added open gate markers, district shading, route lines, next-objective guidance and vehicle tracking.
+- Added speed-dependent steering, chase camera recentering, rival checkpoint recovery and a stationary start grid. Staggered bot scanning and navigation updates and separated crowded arena spawns.
+- Added touch sprint, crouch, camera and reset. Clear held inputs on pause, map and mode changes. Smoothed stride and engine feedback, respected the effects slider and removed double application of master volume.
+- Restored Garage selections on re-entry and in gameplay. Isolated smoke saves. Added range, relay, rival physics, Garage, touch and standalone mode tests.
+
 - Routed all five arena missions through one menu and beacon path. Added challenge timers, saved mission credit and unlocks, separate standalone rewards, reliable retry and clear failure results.
 - Added PlayMode checks of both entry paths, reward amounts, saved progression, replay and failure handling.
 

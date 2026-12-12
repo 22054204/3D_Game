@@ -53,10 +53,15 @@ namespace ProjectFreedom.Core
             Instance = this;
             DontDestroyOnLoad(gameObject);
 
-            string saveDirectory = null;
+            string[] args = Environment.GetCommandLineArgs();
+            int audit = Array.IndexOf(args, "-pf-smoke-audit");
+            bool smoke = audit >= 0 && audit + 1 < args.Length && !string.IsNullOrWhiteSpace(args[audit + 1]);
+            string saveDirectory = smoke
+                ? System.IO.Path.Combine(Application.temporaryCachePath, "SmokeAudit", Guid.NewGuid().ToString("N"))
+                : null;
 #if UNITY_EDITOR
             // PlayMode tests exercise autosave and mission rewards. Isolate each CLI run.
-            if (Array.Exists(Environment.GetCommandLineArgs(), arg =>
+            if (Array.Exists(args, arg =>
                 string.Equals(arg, "-runTests", StringComparison.OrdinalIgnoreCase)))
             {
                 saveDirectory = System.IO.Path.Combine(Application.temporaryCachePath, "PlayMode", Guid.NewGuid().ToString("N"));
@@ -68,16 +73,7 @@ namespace ProjectFreedom.Core
             GraphicsAndAudio.Initialize();
 
             LoadProfile();
-
-            string[] args = Environment.GetCommandLineArgs();
-            for (int i = 0; i < args.Length - 1; i++)
-            {
-                if (args[i] == "-pf-smoke-audit" && !string.IsNullOrWhiteSpace(args[i + 1]))
-                {
-                    gameObject.AddComponent<RuntimeSmokeAuditor>().Begin(args[i + 1]);
-                    break;
-                }
-            }
+            if (smoke) gameObject.AddComponent<RuntimeSmokeAuditor>().Begin(args[audit + 1]);
         }
 
         private void LoadProfile()

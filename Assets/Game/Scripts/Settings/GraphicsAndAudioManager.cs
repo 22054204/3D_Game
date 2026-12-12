@@ -46,7 +46,7 @@ namespace ProjectFreedom.Settings
             var clip = _audioBank.GetClip(clipId);
             if (clip != null)
             {
-                _sfxSource.PlayOneShot(clip, Mathf.Clamp01(_currentSettings.sfxVolume * _currentSettings.masterVolume * volumeScale));
+                _sfxSource.PlayOneShot(clip, Mathf.Clamp01(_currentSettings.sfxVolume * volumeScale));
             }
         }
 

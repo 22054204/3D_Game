@@ -9,6 +9,8 @@ namespace ProjectFreedom.UI
         private int _pointerId = int.MinValue;
         private Vector2 _lastPos;
 
+        private void OnDisable() => _pointerId = int.MinValue;
+
         public void OnPointerDown(PointerEventData eventData)
         {
             if (_pointerId != int.MinValue) return;

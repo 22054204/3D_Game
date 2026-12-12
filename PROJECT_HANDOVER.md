@@ -131,7 +131,7 @@ Project Freedom is an original, family-friendly, **100% offline-first** stylized
 | **Vehicles** | Garage Scene, Upgrades (Tier 0–3), Paint, Outfits, Weapons | P0/P1 | **IMPLEMENTED BUT NOT FULLY VERIFIED** | `GarageUI` + `GaragePortalTrigger` + `OpenWorld_MissionLifecycleAndGarageSceneLoad` PlayMode test passed; manual UI click-through pending. |
 | **Racing** | 3 Tracks, 4 Modes (Circuit/Sprint/TimeTrial/OffRoad), AI Racers | P0 | **IMPLEMENTED BUT NOT FULLY VERIFIED** | `RaceProgressTracker` unit-tested, `RacingArena_ActivatesSelectedTrackAndSpawnsRacers` passed; full AI race-to-finish interactive run pending. |
 | **Combat** | 3 Blasters, Health/Shield, Target Dummies, FSM Bots, 4 Modes | P0 | **IMPLEMENTED BUT NOT FULLY VERIFIED** | `Combat_ActorAndDummyRespondToRaycastFire` & `CombatArena_StartsMatchCleanly` passed; extended Survival wave / Arena interactive play pending. |
-| **Missions** | 14 challenges | P0 | **Partial verification** | Training, driving, agility, shards and all five arena challenges passed automated progression checks. Range and combined operations need dedicated coverage. |
+| **Missions** | 14 challenges | P0 | **Automated progression checked** | Manual traversal, game balance and device tests pending. |
 | **Graphics/Audio** | Low/Med/High URP Presets, Fog, Procedural Audio | P0 | **COMPLETED AND VERIFIED** (presets) / **IMPLEMENTED BUT NOT FULLY VERIFIED** (audio) | `URP_Renderer.asset` + 3 URP assets verified; `ProceduralAudioBank` compiled; speaker audio check pending. |
 | **Platforms** | Windows x64 Standalone Build | P0 | **COMPLETED AND VERIFIED** (`v0.1-alpha` & `v0.2`) | `v0.2` built (`Builds/ProjectFreedom-Windows-x64.zip`, `35.52 MB`, SHA256 `3031579C64E378AB632CF9C5236A0A4A8A97D4F1910266A8E93320B7707B3DA1`) & 5-scene `-pf-smoke-audit` passed (`27.6–30.0 FPS`, `66.4–68.2 MB` allocated, `0` log errors, all 5 PNGs visually verified). |
 | **Platforms** | Android ARM64 APK | P0 | **Package verified, device pending** | 31.93 MiB, v2 debug signature, arm64-v8a, SDK 25/36, landscape, no INTERNET permission. |
@@ -143,6 +143,12 @@ Project Freedom is an original, family-friendly, **100% offline-first** stylized
 ---
 
 ## 7. Current checkpoint · 2026-12-12
+
+### Gameplay verification after arena routing (`1e943dd`)
+
+PlayMode now covers progression for all 14 mission IDs via controlled inputs and events. Operation Horizon Relay requires a vehicle at the yard, all four drones, core pickup on foot and a return to the hub. Mission guidance follows the vehicle and the next objective. Garage purchases and saved selections, touch state clearing, and the other two standalone arena modes have targeted tests.
+
+The first physics simulation identified stalled rivals. With the recovery changes, all four Medium rivals crossed every required gate on all three tracks in the latest accelerated run. See `verifiedTests.rivalPlayMode` in PROJECT_STATE.json for simulated finish times. No performance inference should be drawn from accelerated tests. Complete manual route, balance and phone QA separately.
 
 ### Arena missions 02–04 and 10–11
 
@@ -172,9 +178,9 @@ The release source snapshot is `Builds/Archive/v0.2/ProjectFreedom-Source.zip`.
 
 - **Environment & Unity 6.3 Migration:** Unity Hub 4.0.3, Unity `6000.3.30f1`, Personal license, VS 2026, Android SDK/NDK/OpenJDK, Windows Mono2x, Android IL2CPP ARM64 are ALL installed and verified. **Do not reinstall or migrate.**
 - **Pure-C# Domain Logic & Unit Tests:** `BuildScripts/Run-DomainTests.ps1` passed `7/7` (`DomainUnitTests.cs`).
-- **Unity tests** (EditMode results carried forward for unchanged Domain code)
+- **Unity tests** (EditMode XML historical, Domain suite rerun via Roslyn)
   - `TestResults/EditMode-results.xml`: **7/7 Passed** (`0.278s`).
-  - `TestResults/PlayMode-results.xml` passed **17/17** in 56.453s with no missing scripts or NullReferenceExceptions in the test log.
+  - `TestResults/PlayMode-results.xml` passed **22/22** in 71.507s with no missing scripts or NullReferenceExceptions in the test log.
   - **Do not re-run these unless you modify C# scripts or scenes.**
 - **Preserved `v0.1-alpha` Release Artifacts (`Builds/Archive/v0.1-alpha/`):**
   - `Builds/Archive/v0.1-alpha/ProjectFreedom-Windows-x64.zip` — `37,232,429` bytes (`35.51 MB`), SHA256 `1BD10059E2FD2EB456507AF49D99BFA377842095F8F1CF80F86A1F8DBB1E5281`, `182` entries, standalone smoke-tested (`1280×720`, `99.97 MB` WorkingSet, `0` player log errors, local save written).
@@ -238,5 +244,5 @@ The release source snapshot is `Builds/Archive/v0.2/ProjectFreedom-Source.zip`.
 ## NEXT AGENT — START HERE
 
 1. Preserve both alpha archives and the compilation caches. No release build is running. APK verification and the Windows smoke audit are complete.
-2. Next priority — Test range and combined objectives, then improve mission navigation, driving, AI and mobile usability. Group player builds after gameplay changes.
+2. Next priority — Package the tested gameplay checkpoint once for Windows and Android and audit the new player builds. Preserve v0.2 and the original compilation caches.
 3. Continue the P0 playthrough and hardware QA in sections 6 and 11. Group changes before building players again.
