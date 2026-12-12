@@ -5,7 +5,7 @@
   "repositoryVisibility": "PRIVATE",
   "workspacePath": "C:\\Users\\KIIT\\Downloads\\3D_Game",
   "branch": "main",
-  "lastPushedCommit": "732d499",
+  "lastPushedCommit": "c72155c",
   "unityVersion": "6000.3.30f1",
   "unityExecutable": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.3.30f1\\Editor\\Unity.exe",
   "renderPipeline": "URP 17.3.0",
@@ -110,10 +110,10 @@
       "note": "Historical XML. The Domain suite was run via Roslyn after the catalog change."
     },
     "unityPlayMode": {
-      "passed": 22,
+      "passed": 23,
       "failed": 0,
       "skipped": 0,
-      "durationSec": 71.507,
+      "durationSec": 83.311,
       "xml": "TestResults/PlayMode-results.xml",
       "missingScripts": 0
     },
@@ -148,7 +148,14 @@
           19.1,
           17.5
         ]
-      }
+      },
+      "log": "TestResults/gameplay-732d499/test-PlayMode.log"
+    },
+    "gameplay732d499": {
+      "passed": 22,
+      "failed": 0,
+      "xml": "TestResults/gameplay-732d499/PlayMode-results.xml",
+      "log": "TestResults/gameplay-732d499/test-PlayMode.log"
     }
   },
   "preservedArtifacts": {
@@ -192,7 +199,7 @@
   ],
   "nextPendingTask": {
     "step": 1,
-    "action": "Check full interactive routes and difficulty on the packaged Windows player. Prioritize parking, stunt and delivery conditions, controller navigation, sustained performance and physical Android QA when a phone is attached."
+    "action": "Continue with interactive gameplay QA and environment polish. Check delivery, parking and ramp routes using normal driving, then gamepad and touch navigation. Batch the next player builds. Complete the 30-minute soak and physical phone pass when available."
   },
   "revisionNote": "lastPushedCommit records the base before this checkpoint. Use git log -1 and git rev-parse origin/main for current revisions.",
   "sourceArchive": {
@@ -205,7 +212,7 @@
     "commit": "7e382a3",
     "sha256": "5B8910511AE74A91B7D1EA9AC8F3A5C3D8E1BB266136DD86210516E5AE19779F"
   },
-  "postReleaseChanges": "Windows and Android players include challenge progression, mission guidance, rival recovery, Garage and touch improvements.",
+  "postReleaseChanges": "The archived players use 732d499. Newer source adds a two-gate tutorial drive, corrected arena map, cargo pickup, parking and ramp rules.",
   "latestPlayerBuild": {
     "sourceCommit": "732d499",
     "windows": {

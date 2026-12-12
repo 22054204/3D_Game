@@ -35,6 +35,11 @@ if ($proc.ExitCode -ne 0) { throw "Player exited with $($proc.ExitCode). See $lo
 
 $report = Get-Content -LiteralPath $metrics
 $report
+# The first gameplay snapshot predates the training route measurement.
+$training = @($report -match "^TrainingGates=")
+if ($training.Count -gt 0 -and $training[0] -notmatch "^TrainingGates=[2-4]$") {
+    throw "Tutorial driver missed the training route. See $metrics"
+}
 Add-Type -AssemblyName System.Drawing
 foreach ($scene in @("MainMenu", "OpenWorld", "RacingArena", "CombatArena", "Garage")) {
     $row = @($report -match "^Scene=$scene \| AvgFPS=[1-9]")

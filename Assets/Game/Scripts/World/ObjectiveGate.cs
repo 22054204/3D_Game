@@ -61,6 +61,7 @@ namespace ProjectFreedom.World
         public bool IsAvailable(MissionInstanceState active)
         {
             return active != null && active != _usedIn && active.Status == MissionStatus.Active
+                && (targetMissionId != MissionManager.DeliveryId || MissionManager.Instance.IsDeliveryStop(this))
                 && (targetMissionId != MissionManager.RelayId || MissionManager.Instance.IsRelayGate(this))
                 && (string.IsNullOrEmpty(targetMissionId) || active.Definition.id == targetMissionId);
         }
@@ -71,7 +72,16 @@ namespace ProjectFreedom.World
             if (_collider != null && _collider.enabled != shouldShow) _collider.enabled = shouldShow;
         }
 
-        private void OnTriggerEnter(Collider other)
+        private void OnTriggerEnter(Collider other) => TryPass(other);
+
+        private void OnTriggerStay(Collider other)
+        {
+            // The vehicle normally crosses the edge of a parking bay before it stops.
+            if (targetMissionId == MissionManager.ParkingId || targetMissionId == MissionManager.RampsId)
+                TryPass(other);
+        }
+
+        private void TryPass(Collider other)
         {
             var active = MissionManager.Instance?.ActiveMission;
             if (!IsAvailable(active)) return;
@@ -81,6 +91,18 @@ namespace ProjectFreedom.World
             if (!driving && (active.Definition.category == MissionCategory.DrivingChallenge ||
                              active.Definition.id == "mis_01_drive_tutorial")) return;
             if (driving && active.Definition.id == "mis_13_obstacle_course") return;
+            if (targetMissionId == MissionManager.ParkingId || targetMissionId == MissionManager.RampsId)
+            {
+                var body = other.attachedRigidbody;
+                if (body == null) return;
+                var horizontal = Vector3.ProjectOnPlane(body.linearVelocity, Vector3.up);
+                if (targetMissionId == MissionManager.ParkingId)
+                {
+                    var delta = Vector3.ProjectOnPlane(body.position - transform.position, Vector3.up);
+                    if (delta.sqrMagnitude > 1.5f * 1.5f || horizontal.sqrMagnitude > 1f) return;
+                }
+                else if (body.position.y < 1.8f || Vector3.Dot(horizontal, transform.forward) < 7f) return;
+            }
 
             if (targetMissionId == MissionManager.RelayId)
             {

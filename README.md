@@ -13,7 +13,7 @@ Local packages are in `Builds/Archive/gameplay-732d499/`. The v0.1-alpha and v0.
 
 See the [build guide](Docs/BUILD_GUIDE.md) for automated package checks and the [handover](PROJECT_HANDOVER.md) for current QA priorities.
 
-The latest source passed 22 PlayMode tests. Windows and Android players include challenge progression, mission guidance, rival recovery, Garage and touch improvements.
+The latest source passed 23 PlayMode tests. The archived players use 732d499. Newer source adds a two-gate tutorial drive, corrected arena map, cargo pickup, parking and ramp rules.
 
 ## Features
 

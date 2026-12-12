@@ -11,4 +11,4 @@
 | KI-007 | **Deferred (P2)** | Local Wi-Fi LAN Multiplayer | Secondary LAN multiplayer is deferred until offline single-player QA & v0.2 release pass complete. | Intentionally hidden from Main Menu UI. |
 | KI-008 | Resolved | Mission retries | v0.2 left gates and shards disabled on restart. | Fixed in `732d499`. PlayMode covered free-roam pickups and replay. |
 | KI-009 | Resolved | Arena missions | The two entry paths disagreed and completion credit was missing. | Fixed in `1e943dd`, packaged with `732d499`. Tested 10 entry paths, payout, replay, failure and isolation. |
-| KI-010 | Medium | Smoke preview and orientation | The OpenWorld smoke driver chooses an arbitrary car and can stop at a wall. The combat minimap reports Recreational Hub. | Pick the hub vehicle and guide it through the training route. Use arena-specific map labeling. |
+| KI-010 | Fixed in source | Smoke route and map | In the 732d499 build, the OpenWorld audit can stop against a wall and the arena map says Recreational Hub. | PlayMode now drives the hub sedan through two training gates and checks the arena label. Recheck the next grouped standalone capture. |

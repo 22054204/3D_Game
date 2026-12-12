@@ -728,6 +728,28 @@ namespace ProjectFreedom.Tests.PlayMode
             yield return WaitForActivity("MainMenu");
         }
 
+        [UnityTest]
+        public IEnumerator OpenWorld_TutorialDriverReachesGatesAndMapFollowsVehicle()
+        {
+            var gm = GameManager.Instance;
+            gm.EnterChallenge("mis_01_drive_tutorial");
+            yield return WaitForActivity("OpenWorld");
+            yield return new WaitForSeconds(0.3f);
+            var map = Object.FindFirstObjectByType<ProjectFreedom.Map.MinimapController>();
+            Assert.AreEqual("veh_sedan", map.Objective.GetComponent<VehicleController>().VehicleId);
+            yield return RuntimeSmokeAuditor.DriveTutorial();
+            Assert.GreaterOrEqual(MissionManager.Instance.ActiveMission.CurrentCount, 2);
+            Assert.IsNotNull(map.Objective.GetComponent<ObjectiveGate>());
+            Assert.AreEqual("Recreational Hub", map.LocationLabel);
+            gm.EnterCombat(CombatModeType.TargetChallenge, DifficultyLevel.Easy);
+            yield return WaitForActivity("CombatArena");
+            yield return null;
+            map = Object.FindFirstObjectByType<ProjectFreedom.Map.MinimapController>();
+            Assert.AreEqual("Industrial Arena", map.LocationLabel);
+            gm.EnterMainMenu();
+            yield return WaitForActivity("MainMenu");
+        }
+
         private static Rigidbody CreateTriggerProbe()
         {
             var probe = new GameObject("Mission trigger probe");
@@ -742,9 +764,11 @@ namespace ProjectFreedom.Tests.PlayMode
         private static IEnumerator Visit(Rigidbody probe, Component objective)
         {
             probe.position = objective.transform.position;
+            if (!probe.isKinematic) probe.WakeUp();
             yield return new WaitForFixedUpdate();
             yield return null;
-            probe.position = Vector3.up * 100f;
+            // A moving vehicle must not collide with the parked pedestrian probe.
+            probe.position = probe.CompareTag("Player") ? Vector3.up * 100f : Vector3.up * 150f;
             yield return new WaitForFixedUpdate();
             yield return null;
         }
@@ -801,7 +825,6 @@ namespace ProjectFreedom.Tests.PlayMode
             yield return SceneManager.LoadSceneAsync("OpenWorld");
             yield return null;
             var mm = MissionManager.Instance;
-            var allGates = Object.FindObjectsByType<ObjectiveGate>(FindObjectsSortMode.None);
             var walker = CreateTriggerProbe();
             var car = CreateTriggerProbe();
             car.tag = "Untagged";
@@ -813,13 +836,45 @@ namespace ProjectFreedom.Tests.PlayMode
             {
                 bool driving = definition.category == MissionCategory.DrivingChallenge;
                 if (!driving && definition.id != "mis_13_obstacle_course") continue;
-                var gates = System.Array.FindAll(allGates, gate => gate.targetMissionId == definition.id);
-                Assert.AreEqual(definition.targetCount, gates.Length, definition.id);
                 Assert.IsTrue(mm.StartMission(definition.id));
+                var gates = System.Array.FindAll(Object.FindObjectsByType<ObjectiveGate>(FindObjectsSortMode.None),
+                    gate => gate.targetMissionId == definition.id);
+                Assert.AreEqual(definition.targetCount, gates.Length, definition.id);
                 yield return null;
+                if (definition.id == MissionManager.DeliveryId)
+                {
+                    System.Array.Sort(gates, (a, b) => mm.IsDeliveryStop(b).CompareTo(mm.IsDeliveryStop(a)));
+                    yield return Visit(car, gates[1]);
+                    Assert.AreEqual(0, mm.ActiveMission.CurrentCount);
+                }
+                if (definition.id == MissionManager.ParkingId || definition.id == MissionManager.RampsId)
+                {
+                    car.isKinematic = false;
+                    car.useGravity = false;
+                    car.linearVelocity = definition.id == MissionManager.ParkingId ? Vector3.forward * 9f : Vector3.zero;
+                    yield return Visit(car, gates[0]);
+                    Assert.AreEqual(0, mm.ActiveMission.CurrentCount);
+                    car.linearVelocity = definition.id == MissionManager.RampsId ? Vector3.forward * 10f : Vector3.zero;
+                }
                 yield return Visit(driving ? walker : car, gates[0]);
                 Assert.AreEqual(0, mm.ActiveMission.CurrentCount, definition.id);
-                foreach (var gate in gates) yield return Visit(driving ? car : walker, gate);
+                int visited = 0;
+                foreach (var gate in gates)
+                {
+                    if (definition.id == MissionManager.ParkingId)
+                    {
+                        car.position = gate.transform.position;
+                        car.linearVelocity = Vector3.forward * 8f;
+                        yield return new WaitForFixedUpdate();
+                        Assert.AreEqual(visited, mm.ActiveMission.CurrentCount, "A drive-through cannot count as parking");
+                        car.position = gate.transform.position;
+                        car.linearVelocity = Vector3.zero;
+                    }
+                    if (definition.id == MissionManager.RampsId) car.linearVelocity = Vector3.forward * 10f;
+                    yield return Visit(driving ? car : walker, gate);
+                    Assert.AreEqual(++visited, mm.ActiveMission.CurrentCount, gate.name);
+                }
+                car.isKinematic = true;
                 Assert.AreEqual(MissionStatus.Completed, mm.ActiveMission.Status, definition.id);
                 Assert.Contains(definition.id, GameManager.Instance.SaveService.LoadOrCreate().progression.completedMissions);
             }

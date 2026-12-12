@@ -5,7 +5,8 @@ using System.Text;
 using ProjectFreedom.Combat;
 using ProjectFreedom.Domain;
 using ProjectFreedom.Input;
-using ProjectFreedom.Racing;
+using ProjectFreedom.Missions;
+using ProjectFreedom.World;
 using ProjectFreedom.Vehicles;
 using UnityEngine;
 using UnityEngine.Profiling;
@@ -47,15 +48,8 @@ namespace ProjectFreedom.Core
                 yield return new WaitForSeconds(1.0f);
                 InputManager.Instance.SetTouchMove(Vector2.zero);
             }
-            var inter = FindFirstObjectByType<VehicleInteraction>();
-            var veh = FindFirstObjectByType<VehicleController>();
-            if (inter != null && veh != null)
-            {
-                inter.EnterVehicle(veh);
-                InputManager.Instance.SetTouchVehicleControls(1f, 0f, 0f, false, false);
-                yield return new WaitForSeconds(1.2f);
-                InputManager.Instance.SetTouchVehicleControls(0f, 0f, 0f, false, false);
-            }
+            yield return DriveTutorial();
+            sb.AppendLine($"TrainingGates={MissionManager.Instance.ActiveMission.CurrentCount}");
             yield return MeasureAndCapture(sb, "OpenWorld", 45);
 
             // 2. RacingArena (AI + Countdown + Circuit)
@@ -101,6 +95,39 @@ namespace ProjectFreedom.Core
             File.WriteAllText(Path.Combine(_outDir, "smoke_metrics.txt"), sb.ToString());
             Debug.Log("[RuntimeSmokeAuditor] Completed all-scene audit cleanly.");
             Application.Quit();
+        }
+
+        public static IEnumerator DriveTutorial()
+        {
+            var interaction = FindFirstObjectByType<VehicleInteraction>();
+            var car = interaction?.FindNearestVehicle();
+            var mission = MissionManager.Instance?.ActiveMission;
+            if (car == null || mission?.Definition.id != "mis_01_drive_tutorial") yield break;
+            var input = InputManager.Instance;
+            var gates = FindObjectsByType<ObjectiveGate>(FindObjectsSortMode.None);
+            interaction.EnterVehicle(car);
+            float end = Time.time + 9f;
+            while (Time.time < end && mission.CurrentCount < 2)
+            {
+                Vector3 direction = Vector3.zero;
+                float closest = float.MaxValue;
+                foreach (var gate in gates)
+                {
+                    if (!gate.IsAvailable(mission)) continue;
+                    var delta = Vector3.ProjectOnPlane(gate.transform.position - car.transform.position, Vector3.up);
+                    if (delta.sqrMagnitude >= closest) continue;
+                    direction = delta;
+                    closest = delta.sqrMagnitude;
+                }
+                if (closest == float.MaxValue) break;
+                float angle = Vector3.SignedAngle(car.transform.forward, direction, Vector3.up);
+                input.SetTouchVehicleControls(car.CurrentSpeedKmh < 36f ? 0.52f : 0f,
+                    0f, Mathf.Clamp(angle / 30f, -1f, 1f), false, false);
+                yield return null;
+            }
+            input.SetTouchVehicleControls(0f, 0f, 0f, true, false);
+            yield return new WaitForSeconds(0.6f);
+            input.SetTouchVehicleControls(0f, 0f, 0f, false, false);
         }
 
         private IEnumerator WaitForScene(string sceneName, float timeout)

@@ -144,6 +144,12 @@ Project Freedom is an original, family-friendly, **100% offline-first** stylized
 
 ## 7. Current checkpoint · 2026-12-12
 
+### Newer source after the 732d499 players
+
+The foreground visual audit exposed a wall-facing smoke capture and the wrong combat district label. Source now chooses the nearest parked car, guides the player to it before driving objectives and tracks the next gate after entry. The audit uses real vehicle input until it crosses two training gates. The combat minimap uses arena bounds and the Industrial Arena label.
+
+Express Cargo Drop now requires pickup at the Industrial Yard and delivery to the Urban Hub in order. Precision Park requires the vehicle center within 1.5 m of each bay center at up to 1 m/s. Stunt gates require 1.8 m of elevation and at least 7 m/s northward. These rules passed PlayMode checks. The packaged gameplay build predates this follow-up. Retain its smoke artifacts and the 22-test report in `TestResults/gameplay-732d499/` for comparison.
+
 ### Grouped player builds from `732d499`
 
 - The Windows ZIP and Android APK in `Builds/Archive/gameplay-732d499/` include both gameplay checkpoints. The source ZIP there is the exact Git snapshot. See `latestPlayerBuild` in PROJECT_STATE.json for SHA256 and sizes.
@@ -186,7 +192,7 @@ The release source snapshot is `Builds/Archive/v0.2/ProjectFreedom-Source.zip`.
 - **Pure-C# Domain Logic & Unit Tests:** `BuildScripts/Run-DomainTests.ps1` passed `7/7` (`DomainUnitTests.cs`).
 - **Unity tests** (EditMode XML historical, Domain suite rerun via Roslyn)
   - `TestResults/EditMode-results.xml`: **7/7 Passed** (`0.278s`).
-  - `TestResults/PlayMode-results.xml` passed **22/22** in 71.507s with no missing scripts or NullReferenceExceptions in the test log.
+  - `TestResults/PlayMode-results.xml` passed **23/23** in 83.311s with no missing scripts or NullReferenceExceptions in the test log.
   - **Do not re-run these unless you modify C# scripts or scenes.**
 - **Preserved `v0.1-alpha` Release Artifacts (`Builds/Archive/v0.1-alpha/`):**
   - `Builds/Archive/v0.1-alpha/ProjectFreedom-Windows-x64.zip` — `37,232,429` bytes (`35.51 MB`), SHA256 `1BD10059E2FD2EB456507AF49D99BFA377842095F8F1CF80F86A1F8DBB1E5281`, `182` entries, standalone smoke-tested (`1280×720`, `99.97 MB` WorkingSet, `0` player log errors, local save written).
@@ -250,5 +256,5 @@ The release source snapshot is `Builds/Archive/v0.2/ProjectFreedom-Source.zip`.
 ## NEXT AGENT — START HERE
 
 1. Preserve the alpha archives, gameplay-732d499 and the compilation caches. Do not rebuild unchanged source.
-2. Next priority — Check full interactive routes and difficulty on the packaged Windows player. Prioritize parking, stunt and delivery conditions, controller navigation, sustained performance and physical Android QA when a phone is attached.
+2. Next priority — Continue with interactive gameplay QA and environment polish. Check delivery, parking and ramp routes using normal driving, then gamepad and touch navigation. Batch the next player builds. Complete the 30-minute soak and physical phone pass when available.
 3. Continue the P0 playthrough and hardware QA in sections 6 and 11. Group changes before building players again.

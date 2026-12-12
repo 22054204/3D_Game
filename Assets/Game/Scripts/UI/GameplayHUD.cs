@@ -401,7 +401,12 @@ namespace ProjectFreedom.UI
                 var m = MissionManager.Instance.ActiveMission;
                 string timer = m.Definition.timeLimitSeconds > 0f ? $" | {Mathf.Max(0f, m.Definition.timeLimitSeconds - m.ElapsedSeconds):F0}s" : "";
                 string instruction = m.Definition.title;
-                if (m.Definition.id == MissionManager.RelayId)
+                if (MissionManager.Instance.NeedsVehicle) instruction = "Enter the marked vehicle";
+                else if (m.Definition.id == MissionManager.DeliveryId)
+                    instruction = m.CurrentCount == 0 ? "Collect cargo at Industrial Yard" : "Deliver cargo to Urban Hub";
+                else if (m.Definition.id == MissionManager.ParkingId) instruction = "Stop in the center of each bay";
+                else if (m.Definition.id == MissionManager.RampsId) instruction = "Take ramps north at 26+ km/h";
+                else if (m.Definition.id == MissionManager.RelayId)
                     instruction = m.CurrentCount switch
                     {
                         0 => "Drive to Industrial Yard",

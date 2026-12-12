@@ -2,6 +2,11 @@
 
 All notable changes to **Project Freedom (`3D_Game`)** are documented in this file.
 
+## Unreleased · 2026-12-12
+
+- Made the tutorial drive the nearest sedan through training gates. Driving challenges highlight a vehicle first. Fixed the combat map's district name and scale.
+- Added an ordered cargo pickup and drop-off, low-speed parking checks and elevated ramp crossings at speed. Tested invalid approaches as well as completion.
+
 ## Player QA · 2026-12-12
 
 - Packaged gameplay snapshot `732d499` for Windows and Android. Added a standalone ZIP audit for mission routing, capture, quality presets, saves and log checks.

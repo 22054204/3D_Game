@@ -13,6 +13,7 @@ namespace ProjectFreedom.Vehicles
         [SerializeField] private PlayerController player;
         [SerializeField] private CameraController cameraController;
 
+        private VehicleController[] _parked;
         public VehicleController CurrentVehicle { get; private set; }
         public VehicleController NearbyVehicle { get; private set; }
         public bool IsInVehicle => CurrentVehicle != null;
@@ -31,7 +32,7 @@ namespace ProjectFreedom.Vehicles
 
             if (CurrentVehicle == null)
             {
-                NearbyVehicle = FindNearestVehicle();
+                NearbyVehicle = FindNearestVehicle(enterRadius);
                 if (NearbyVehicle != null && input.InteractPressed)
                 {
                     EnterVehicle(NearbyVehicle);
@@ -43,18 +44,19 @@ namespace ProjectFreedom.Vehicles
             }
         }
 
-        private VehicleController FindNearestVehicle()
+        public VehicleController FindNearestVehicle(float radius = float.PositiveInfinity)
         {
             if (player == null) return null;
-            var vehicles = FindObjectsByType<VehicleController>(FindObjectsSortMode.None);
+            // OpenWorld has a fixed set of parked vehicles for the lifetime of the scene.
+            _parked ??= FindObjectsByType<VehicleController>(FindObjectsSortMode.None);
             VehicleController best = null;
-            float bestDist = enterRadius * enterRadius;
+            float bestDist = radius * radius;
             Vector3 pPos = player.transform.position;
 
-            for (int i = 0; i < vehicles.Length; i++)
+            for (int i = 0; i < _parked.Length; i++)
             {
-                var v = vehicles[i];
-                if (v == null || v.IsAiControlled) continue;
+                var v = _parked[i];
+                if (v == null || !v.isActiveAndEnabled || v.IsAiControlled) continue;
                 float d2 = (v.transform.position - pPos).sqrMagnitude;
                 if (d2 < bestDist)
                 {

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using ProjectFreedom.Core;
 using ProjectFreedom.Combat;
 using ProjectFreedom.World;
+using ProjectFreedom.Vehicles;
 using ProjectFreedom.Domain;
 using UnityEngine;
 
@@ -13,15 +14,23 @@ namespace ProjectFreedom.Missions
 
         public List<MissionDefinition> Catalog { get; private set; }
         public MissionInstanceState ActiveMission { get; private set; }
+        public const string DeliveryId = "mis_05_timed_delivery";
+        public const string ParkingId = "mis_06_precision_park";
+        public const string RampsId = "mis_07_stunt_ramps";
         public const string RelayId = "mis_14_combined_ops";
         public Transform Objective { get; private set; }
         public int TargetsRemaining => _drones.Count;
         private readonly List<TargetDummy> _drones = new List<TargetDummy>();
         private ObjectiveGate[] _gates;
+        private ObjectiveGate _pickup;
+        public bool IsDeliveryStop(ObjectiveGate gate) =>
+            ActiveMission.CurrentCount == 0 ? gate == _pickup : gate != _pickup;
         private ObjectiveGate[] _relay;
         private TargetDummy[] _range;
         private CollectibleShard[] _shards;
         private float _nextGuideUpdate;
+        private VehicleInteraction _interaction;
+        public bool NeedsVehicle { get; private set; }
 
         public bool IsRelayGate(ObjectiveGate gate)
         {
@@ -72,7 +81,16 @@ namespace ProjectFreedom.Missions
             AbandonActiveMission();
             if (_gates == null)
             {
+                _interaction = FindFirstObjectByType<VehicleInteraction>();
                 _gates = FindObjectsByType<ObjectiveGate>(FindObjectsSortMode.None);
+                var destination = System.Array.Find(_gates, gate => gate.targetMissionId == DeliveryId);
+                if (destination != null)
+                {
+                    _pickup = Instantiate(destination, new Vector3(103f, 2f, 106f), Quaternion.identity, destination.transform.parent);
+                    _pickup.name = "IndustrialCargoPickup";
+                    System.Array.Resize(ref _gates, _gates.Length + 1);
+                    _gates[_gates.Length - 1] = _pickup;
+                }
                 _range = FindObjectsByType<TargetDummy>(FindObjectsSortMode.None);
                 _shards = FindObjectsByType<CollectibleShard>(FindObjectsSortMode.None);
                 _relay = System.Array.FindAll(_gates, gate => gate.targetMissionId == RelayId);
@@ -151,7 +169,16 @@ namespace ProjectFreedom.Missions
                 nearest = distance;
                 Objective = candidate;
             }
-            if (ActiveMission.Definition.id == "mis_09_target_practice")
+            var def = ActiveMission.Definition;
+            NeedsVehicle = _interaction != null && !_interaction.IsInVehicle &&
+                (def.category == MissionCategory.DrivingChallenge || def.id == "mis_01_drive_tutorial" ||
+                 (def.id == RelayId && ActiveMission.CurrentCount == 0));
+            if (NeedsVehicle)
+            {
+                var car = _interaction.FindNearestVehicle();
+                if (car != null) Objective = car.transform;
+            }
+            else if (def.id == "mis_09_target_practice")
             {
                 foreach (var dummy in _range) Consider(dummy.transform);
             }

@@ -1,3 +1,4 @@
+using ProjectFreedom.Combat;
 using ProjectFreedom.Missions;
 using ProjectFreedom.Player;
 using ProjectFreedom.Racing;
@@ -24,6 +25,8 @@ namespace ProjectFreedom.Map
         private PlayerController _player;
         private VehicleInteraction _interaction;
         private RaceManager _race;
+        private CombatArenaManager _arena;
+        public string LocationLabel => districtText != null ? districtText.text : string.Empty;
         private RectTransform _goal;
         public Transform Objective { get; private set; }
         public float Distance { get; private set; }
@@ -43,6 +46,8 @@ namespace ProjectFreedom.Map
             _player = FindFirstObjectByType<PlayerController>();
             _interaction = FindFirstObjectByType<VehicleInteraction>();
             _race = FindFirstObjectByType<RaceManager>();
+            _arena = FindFirstObjectByType<CombatArenaManager>();
+            if (_arena != null) worldHalfExtent = 48f;
             if (minimapContainer == null) yield break;
             yield return null; // Wait for the generated track and canvas layout.
             if (_race != null && _race.ActiveTrack != null)
@@ -133,7 +138,8 @@ namespace ProjectFreedom.Map
 
             if (districtText != null)
             {
-                districtText.text = _race != null ? _race.ActiveTrack.trackName : ResolveDistrictName(pos);
+                districtText.text = _race != null ? _race.ActiveTrack.trackName :
+                    _arena != null ? "Industrial Arena" : ResolveDistrictName(pos);
             }
         }
 
