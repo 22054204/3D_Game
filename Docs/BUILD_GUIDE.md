@@ -1,36 +1,38 @@
 # Build Guide — Project Freedom
 
 ## 1. Prerequisites
-- **Unity Hub** (v4.x+) and **Unity 6 LTS Editor** (pinned `6000.0.40f1` in `ProjectSettings/ProjectVersion.txt`; compatible with `6000.0.x` LTS).
-- **Unity License:** Free Unity Personal (or Pro) activated via Unity Hub sign-in.
-- **Unity Build Modules:**
-  - **Windows Build Support** (Mono or IL2CPP; Visual Studio 2022/2026 BuildTools C++ workload if IL2CPP is chosen).
-  - **Android Build Support** (with Unity Hub's matched **Android SDK & NDK Tools** and **OpenJDK**).
-  - **macOS Build Support** (Mono/IL2CPP) & **iOS Build Support** (required for Xcode export; final `.ipa` signing requires macOS + Xcode + Apple Developer account).
+- **Unity Hub** (`4.0.3` MSIX) — **must be running** before CLI `-batchmode` builds so `Unity.Licensing.Client` serves `UnityEntitlementLicense.xml`.
+- **Unity 6.3 LTS Editor** (`6000.3.30f1` pinned in `ProjectSettings/ProjectVersion.txt`).
+- **Installed Modules:**
+  - **Windows Build Support** (`Mono2x` backend configured on `Standalone` so Windows builds succeed cleanly even without Windows 10/11 Kits SDK headers).
+  - **Android Build Support** (Unity Hub Android SDK 36 / NDK / OpenJDK 17, `IL2CPP`, `arm64-v8a`, `minSdkVersion = 25`).
+  - **macOS & iOS Build Support** (for Mac/Xcode builds on macOS hardware).
 
 ## 2. Generate Scenes, Prefabs & Settings
-Run once (or whenever scripts/catalog change):
 ```powershell
-.\BuildScripts\Setup.ps1
+powershell -ExecutionPolicy Bypass -File .\BuildScripts\Setup.ps1 -UnityPath "C:\Program Files\Unity\Hub\Editor\6000.3.30f1\Editor\Unity.exe"
 ```
-Pass `-UnityPath "C:\Path\To\Unity.exe"` if Unity is installed in a non-default location.
 
 ## 3. Windows x64 Build
 ```powershell
-.\BuildScripts\Build-Windows.ps1
+powershell -ExecutionPolicy Bypass -File .\BuildScripts\Build-Windows.ps1 -UnityPath "C:\Program Files\Unity\Hub\Editor\6000.3.30f1\Editor\Unity.exe"
 ```
-- **Output Directory:** `Builds\Windows\` (`ProjectFreedom.exe`, `ProjectFreedom_Data\`, `UnityPlayer.dll`, runtime DLLs).
-- **Packaged Archive:** `Builds\ProjectFreedom-Windows-x64.zip`.
-- **Distribution:** Extract the entire ZIP folder before running `ProjectFreedom.exe` (never ship the `.exe` alone without `_Data` and `UnityPlayer.dll`).
+- **Output Directory:** `Builds\Windows\` (`ProjectFreedom.exe`, `ProjectFreedom_Data\`, `UnityPlayer.dll`, `MonoBleedingEdge\`, `D3D12\`).
+- **Packaged Archive:** `Builds\ProjectFreedom-Windows-x64.zip` (preserved alpha in `Builds\Archive\v0.1-alpha\ProjectFreedom-Windows-x64.zip`).
+- **Distribution:** Extract the entire ZIP folder before running `ProjectFreedom.exe`.
 
 ## 4. Android ARM64 Build
 ```powershell
-.\BuildScripts\Build-Android.ps1
+powershell -ExecutionPolicy Bypass -File .\BuildScripts\Build-Android.ps1 -UnityPath "C:\Program Files\Unity\Hub\Editor\6000.3.30f1\Editor\Unity.exe"
 # Optional Play Store AAB:
-.\BuildScripts\Build-Android.ps1 -BuildAab
+powershell -ExecutionPolicy Bypass -File .\BuildScripts\Build-Android.ps1 -UnityPath "C:\Program Files\Unity\Hub\Editor\6000.3.30f1\Editor\Unity.exe" -BuildAab
 ```
-- **Target:** Native ARM64 (`AndroidSdkVersions.AndroidApiLevel24`+, Landscape).
-- **Outputs:** `Builds\Android\ProjectFreedom.apk` (test-signed via debug keystore) or `.aab`.
+- **Target:** Native `arm64-v8a`, `minSdkVersion = 25` (Android 7.1+), `targetSdkVersion = 36`, Landscape.
+- **Outputs:** `Builds\Android\ProjectFreedom.apk` (test-signed v2 APK, preserved in `Builds\Archive\v0.1-alpha\ProjectFreedom.apk`).
+- **Install via ADB:**
+  ```powershell
+  & "C:\Program Files\Unity\Hub\Editor\6000.3.30f1\Editor\Data\PlaybackEngines\AndroidPlayer\SDK\platform-tools\adb.exe" install -r .\Builds\Android\ProjectFreedom.apk
+  ```
 - **Production Signing:** Configure a release `.keystore` locally in Unity Publishing Settings; never commit `.keystore` or passwords to Git.
 
 ## 5. macOS & iOS (Requires macOS + Xcode)
@@ -40,5 +42,5 @@ chmod +x BuildScripts/*.sh
 ./BuildScripts/build-macos.sh
 ./BuildScripts/build-ios.sh
 ```
-- **macOS:** Generates `Builds/macOS/ProjectFreedom.app` and `Builds/ProjectFreedom-macOS.zip`. Public distribution requires Apple Developer ID code signing + notarization (`codesign` / `xcrun notarytool`).
-- **iOS:** Exports `Builds/iOS/XcodeProject/`. Open `Unity-iPhone.xcodeproj` in Xcode on a Mac, configure Team/Provisioning Profile, and build/install to device. Public distribution requires a paid Apple Developer Program membership.
+- **macOS:** Generates `Builds/macOS/ProjectFreedom.app` and `Builds/ProjectFreedom-macOS.zip`. Public distribution requires Apple Developer ID signing + notarization.
+- **iOS:** Exports `Builds/iOS/XcodeProject/`. Open `Unity-iPhone.xcodeproj` in Xcode on a Mac, configure Team/Provisioning Profile, and deploy to device.

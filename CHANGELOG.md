@@ -2,12 +2,17 @@
 
 All notable changes to **Project Freedom (`3D_Game`)** are documented in this file.
 
+## [0.1.0-alpha] — 2026-12-12
+### Changed & Fixed
+- Migrated project from `6000.0.40f1` to **Unity 6.3 LTS (`6000.3.30f1`)** with updated package manifest (`URP 17.3.0`, `InputSystem 1.20.1`, `AI.Navigation 2.0.17`, `Test Framework 1.6.0`, `uGUI 2.0.0`) and `AndroidApiLevel25`.
+- Relocated `ProjectFreedom.Runtime.asmdef` to `Assets/Game/Scripts/`, qualified `UnityEngine.ShadowQuality`, added missing `ProjectFreedom.AI` import, and persisted `URP_Renderer.asset` across `URP_Low`, `URP_Medium`, `URP_High`.
+- Split `MissionBeacon.cs`, `CollectibleShard.cs`, and `ObjectiveGate.cs` into standalone files to eliminate missing-script references in `OpenWorld.unity`.
+- Synced `GameManager` state on direct scene load, added `GaragePortalTrigger.cs`, isolated active racing tracks in `RaceManager.cs`, added team/FFA hostility rules in `CombatActor.cs`/`EnemyAIController.cs`/`CombatArenaManager.cs`, added S-curve Sprint track + open checkpoint arches + district pads + FPS HUD readout.
+- Preserved first playable builds in `Builds/Archive/v0.1-alpha/`:
+  - Windows x64 ZIP (`35.51 MB`, 0 errors/warnings, standalone smoke-tested at 1280×720).
+  - Android ARM64 APK (`31.88 MB`, `arm64-v8a`, `apksigner` v2 verified, 0 errors/warnings).
+- Verified **7/7 EditMode** and **11/11 PlayMode** Unity tests passing.
+
 ## [0.1.0-source] — 2026-12-10
 ### Added
-- Initialized private Git repository on `main` connected to `https://github.com/22054204/3D_Game.git` with Unity `.gitignore`.
-- Added Unity 6 LTS configuration (`ProjectSettings/ProjectVersion.txt`, `Packages/manifest.json`) and modular `.asmdef` definitions.
-- Implemented `ProjectFreedom.Domain` pure-C# systems: progression/XP/idempotent rewards, health/shield/blaster combat rules, ordered race checkpoint tracker, 14-mission data catalog, hardware-aware quality presets, and atomic save/backup migration models.
-- Verified `ProjectFreedom.Domain` compilation via Roslyn `csc.exe` and executed 7 automated unit tests (`7 passed, 0 failed`).
-- Implemented `ProjectFreedom.Runtime` systems: `GameManager`, `SceneLoader`, `SaveService`, `ProceduralAudioBank`, `GraphicsAndAudioManager`, `InputManager` (desktop + mobile touch + optional sensor fallback), `CameraController`, `PlayerController`, `VehicleController`, `VehicleInteraction`, `RaceManager`, `RacingAIController`, `CombatActor`, `TargetDummy`, `EnemyAIController`, `CombatArenaManager`, `MissionManager`, `WorldDistrictDirector`, `MinimapController`, `MainMenuUI`, `GarageUI`, `GameplayHUD`, `VirtualJoystick`, `TouchLookPad`, and `SafeAreaFitter`.
-- Implemented `ProjectFreedom.Editor` programmatic asset/prefab/scene generator (`ProjectFreedomProjectGenerator`) and CLI platform build methods (`ProjectFreedomBuildMethods`).
-- Added PlayMode tests (`GameplayPlayModeTests.cs`), PowerShell and shell `BuildScripts/*`, and full project documentation (`Docs/*`, `README.md`, `AGENTS.md`, `KNOWN_ISSUES.md`).
+- Initialized private Git repository, Unity 6 LTS baseline, `ProjectFreedom.Domain` (7/7 Roslyn tests), `ProjectFreedom.Runtime`, `ProjectFreedom.Editor`, `BuildScripts/*`, and initial docs.

@@ -1,49 +1,47 @@
 # Project Freedom (`3D_Game`)
 
-**Project Freedom** is an original, offline-first 3D stylized open-world action and racing sandbox built for **Unity 6 LTS** (`6000.0.40f1` pinned in `ProjectSettings/ProjectVersion.txt`) using **C#**, **Universal Render Pipeline (URP)**, **Unity Input System**, **AI Navigation**, and **Unity Test Framework**.
+**Project Freedom** is an original, offline-first 3D stylized open-world action and racing sandbox built on **Unity 6.3 LTS (`6000.3.30f1`)** using **C#**, **Universal Render Pipeline (URP 17.3.0)**, **Unity Input System (1.20.1)**, **AI Navigation (2.0.17)**, **uGUI (2.0.0)**, and **Unity Test Framework (1.6.0)**.
 
-> **Current Project Status (Honest Verification State):**
-> - Pure-C# game domain logic (`ProjectFreedom.Domain`) compiled and passed **7/7** automated unit tests via Roslyn `csc.exe` on Windows.
-> - Full Unity Runtime, UI, Editor scene/prefab generator, PlayMode tests, and cross-platform BuildScripts are authored in source.
-> - **Blocker on current host machine:** Unity Hub and Unity 6 LTS Editor (plus Windows/Android Build Support modules) are **not installed** on this PC, so Unity compilation, scene generation, PlayMode execution, and executable/APK builds have **not yet been executed**. See `Docs/DEVELOPMENT_STATUS.md` and `KNOWN_ISSUES.md`.
+> **Current Release Status (`v0.1-alpha` Verified):**
+> - **Unity 6.3 LTS (`6000.3.30f1`)** compiled with **0 errors / 0 warnings**, generating 6 scenes, 6 prefabs, 14 materials, baked NavMeshes, and linked URP Low/Medium/High pipeline assets.
+> - **Automated Tests:** **7/7 EditMode** and **11/11 PlayMode** tests passed (`0` missing scripts / `0` runtime exceptions).
+> - **Windows x64 Alpha Build:** `Builds/Archive/v0.1-alpha/ProjectFreedom-Windows-x64.zip` (`35.51 MB`, SHA256 `1BD10059E2FD2EB456507AF49D99BFA377842095F8F1CF80F86A1F8DBB1E5281`) — extracted and smoke-tested at 1280×720 (`0` player log errors, local save written).
+> - **Android ARM64 APK:** `Builds/Archive/v0.1-alpha/ProjectFreedom.apk` (`31.88 MB`, `arm64-v8a`, `apksigner` v2 verified, SHA256 `66D4D6A5C784DA9CB5336F9E9B73AA2456CEA1A9BD141699D5F898EB5BDB4060`) — packaged & verified; physical phone install pending (`adb devices` currently empty).
 
-## Features (Source-Implemented)
+## Features (Source & Build-Verified)
 
 - **100% Offline Single-Player:** Zero login, zero accounts, zero cloud servers, zero ads, and zero runtime network calls.
-- **Open-World Sandbox (`OpenWorld.unity` generator):** 500 × 500 m stylized valley with 5 connected districts: Recreational Hub (safe spawn, shooting range, driving gates), Urban District, Industrial District, Countryside, and Rocky Desert (stunt ramps & off-road routes).
-- **Character & Camera:** Third-person movement (walk, run, sprint, crouch, jump, coyote time, procedural rig animation, out-of-bounds recovery) + orbit/aim/wall-avoiding camera + seamless vehicle camera modes (chase, hood, first-person).
-- **Arcade Vehicles & Racing (`RacingArena.unity`):** 3 vehicles (`Horizon GT-4` sedan, `Vortex Apex` sports coupe, `Dune Striker X` off-road buggy) with upgrade tiers, boost, brake lights, upright reset, safe exit checks, 4 race modes (Circuit, Sprint, Time Trial with Bronze/Silver/Gold medals, Off-Road), 3 tracks, ordered checkpoint validation, and AI racing opponents.
-- **Stylized Blaster Combat (`CombatArena.unity`):** 3 blasters (`Arc Carbine`, `Pulse Repeater`, `Vector Rail`), shield + health, reload/cooldown, stationary & moving target dummies, FSM combat bots with line-of-sight checks, and 4 modes (Target Challenge, Free-for-All, Survival waves, Arena Challenge).
-- **14 Data-Driven Challenges:** Playable from both the Main Menu and in-world `MissionBeacon`s, with `ObjectiveGate`s, timers, and idempotent rewards.
+- **Open-World Sandbox (`OpenWorld.unity`):** 500 × 500 m stylized valley with 5 connected districts: Recreational Hub (safe spawn, shooting range, driving gates, in-world Garage portal), Urban District, Industrial District, Countryside, and Rocky Desert (stunt ramps & off-road routes).
+- **Character & Camera:** Third-person movement (walk, run, sprint, crouch, jump, coyote time, procedural rig animation, out-of-bounds recovery) + orbit/aim/wall-avoiding camera + seamless vehicle camera views (chase, hood, first-person).
+- **Arcade Vehicles & Racing (`RacingArena.unity`):** 3 vehicles (`Horizon GT-4`, `Vortex Apex`, `Dune Striker X`) with upgrade tiers, boost, brake lights, upright reset, safe exit checks, 4 race modes (Circuit, Sprint, Time Trial with Bronze/Silver/Gold medals, Off-Road), 3 isolated tracks, ordered checkpoint validation, and AI racing opponents.
+- **Stylized Blaster Combat (`CombatArena.unity`):** 3 blasters (`Arc Carbine`, `Pulse Repeater`, `Vector Rail`), shield + health, reload/cooldown, stationary & moving target dummies, FSM combat bots with line-of-sight & team/FFA rules, and 4 modes (Target Challenge, Free-for-All, Survival waves, Arena Challenge).
+- **14 Data-Driven Challenges:** Playable from both the Main Menu and in-world `MissionBeacon`s, with conditional `ObjectiveGate`s, timers, and idempotent rewards.
 - **Garage & Progression (`Garage.unity`):** XP, levels, credits, achievements, personal bests, vehicle/paint/outfit/weapon unlocks, and atomic JSON save/load with `.bak` corruption recovery.
 - **Desktop & Mobile Touch Controls:** Keyboard/mouse + gamepad + responsive safe-area virtual joystick, drag-look pad, touch buttons, and optional gyro/tilt sensors with touch fallback.
 - **Functional Quality Presets:** Low (default for Intel Iris Xe), Medium, and High URP presets, plus synthesized offline procedural audio (`ProceduralAudioBank`).
 
-## Verified Host Environment
+## Quick Start for Players
 
-- **OS:** Microsoft Windows 11 Home Single Language 64-bit (`10.0.26300`)
-- **CPU:** 11th Gen Intel Core i7-1165G7 @ 2.80 GHz (4 cores / 8 threads)
-- **GPU:** Intel Iris Xe Graphics
-- **RAM:** 15.56 GB | **Free Storage:** ~235 GB on `C:`
-- **Installed Tools:** Git `2.56.1`, GitHub CLI `2.106.1`, Visual Studio 18 BuildTools (`csc.exe`), Python `3.14`
-- **Missing Tools (Required to Build & Run):** Unity Hub, Unity 6 LTS Editor (`6000.0.x`), Unity Windows Build Support, Unity Android Build Support (SDK/NDK/OpenJDK).
+- **Windows x64:** Extract `Builds/ProjectFreedom-Windows-x64.zip` (keep `ProjectFreedom_Data/`, `UnityPlayer.dll`, `MonoBleedingEdge/`, and `D3D12/` alongside `ProjectFreedom.exe`) and launch `ProjectFreedom.exe`.
+- **Android ARM64 (Android 7.1+ / API 25+):** Transfer `Builds/Android/ProjectFreedom.apk` to your phone and install, or run:
+  ```powershell
+  & "C:\Program Files\Unity\Hub\Editor\6000.3.30f1\Editor\Data\PlaybackEngines\AndroidPlayer\SDK\platform-tools\adb.exe" install -r .\Builds\Android\ProjectFreedom.apk
+  ```
 
-## Quick Start (Once Unity 6 LTS Is Installed)
+## Quick Start for Developers
 
-1. Install **Unity Hub** (`winget install Unity.UnityHub`), sign in to activate a free Unity Personal license, and install **Unity 6 LTS** (`6000.0.40f1` or newer `6000.0.x` LTS) with **Windows Build Support** and **Android Build Support (SDK/NDK/OpenJDK)**.
-2. Generate scenes, prefabs, materials, URP assets, and build settings automatically:
-   ```powershell
-   .\BuildScripts\Setup.ps1
-   ```
-   Or open the folder in Unity Hub and click **`Tools > Project Freedom > Validate & Generate All Content`**.
-3. Run automated EditMode & PlayMode tests:
-   ```powershell
-   .\BuildScripts\Test-Unity.ps1
-   ```
-4. Build Windows x64 (`Builds/ProjectFreedom-Windows-x64.zip`) and Android (`Builds/Android/ProjectFreedom.apk`):
-   ```powershell
-   .\BuildScripts\Build-All.ps1 -IncludeAndroid
-   ```
+> Ensure **Unity Hub** is open (so the MSIX licensing client provides `UnityEntitlementLicense.xml`) before invoking `-batchmode` scripts.
+
+```powershell
+# 1. Regenerate scenes, prefabs, materials, and URP assets
+powershell -ExecutionPolicy Bypass -File .\BuildScripts\Setup.ps1 -UnityPath "C:\Program Files\Unity\Hub\Editor\6000.3.30f1\Editor\Unity.exe"
+
+# 2. Run all EditMode & PlayMode tests
+powershell -ExecutionPolicy Bypass -File .\BuildScripts\Test-Unity.ps1 -UnityPath "C:\Program Files\Unity\Hub\Editor\6000.3.30f1\Editor\Unity.exe" -Mode All
+
+# 3. Build Windows x64 & Android ARM64
+powershell -ExecutionPolicy Bypass -File .\BuildScripts\Build-All.ps1 -UnityPath "C:\Program Files\Unity\Hub\Editor\6000.3.30f1\Editor\Unity.exe" -IncludeAndroid
+```
 
 ## Controls Summary
 
@@ -55,10 +53,10 @@
 
 ## Documentation Index
 
-- `Docs/DEVELOPMENT_STATUS.md` — Current milestone status, verification evidence, blockers, and continuation instructions
-- `Docs/GAME_DESIGN.md` — Core loop, world districts, vehicles, racing, combat, and all 14 mission definitions
-- `Docs/ARCHITECTURE.md` — Assemblies, scripts, scenes, save schema, and extension points
+- `Docs/DEVELOPMENT_STATUS.md` — Verified milestone status, build hashes, and next steps
+- `Docs/GAME_DESIGN.md` — Core loop, districts, vehicles, racing, combat, and 14 missions
+- `Docs/ARCHITECTURE.md` — Assemblies, scenes, save schema, and extension points
 - `Docs/BUILD_GUIDE.md` — Prerequisites, CLI scripts, Windows/Android/macOS/iOS build & signing steps
 - `Docs/TESTING_GUIDE.md` — Automated Domain/EditMode/PlayMode tests and manual QA checklists
-- `Docs/PERFORMANCE_REPORT.md` — Hardware baseline and measurement log (populated only with genuine measurements)
+- `Docs/PERFORMANCE_REPORT.md` — Hardware baseline and real measurement log
 - `KNOWN_ISSUES.md`, `CHANGELOG.md`, `THIRD_PARTY_NOTICES.md`, `AGENTS.md`
