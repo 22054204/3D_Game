@@ -27,6 +27,7 @@ namespace ProjectFreedom.UI
         private GameObject _crosshair;
         private GameObject _pausePanel;
         private GameObject _resultsPanel;
+        private Text _resultsTitle;
         private Text _resultsBody;
         private GameObject _fullMapPanel;
         private GameObject _touchRoot;
@@ -291,9 +292,9 @@ namespace ProjectFreedom.UI
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-230f, -180f), new Vector2(230f, 180f));
             UIBuilderHelper.AddVerticalLayout(box, 12f, 20);
 
-            UIBuilderHelper.CreateText(box, "Title", "ACTIVITY COMPLETE", 24, TextAnchor.MiddleCenter,
-                new Color(0.95f, 0.84f, 0.28f), Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero)
-                .gameObject.AddComponent<LayoutElement>().preferredHeight = 36f;
+            _resultsTitle = UIBuilderHelper.CreateText(box, "Title", "ACTIVITY COMPLETE", 24, TextAnchor.MiddleCenter,
+                new Color(0.95f, 0.84f, 0.28f), Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            _resultsTitle.gameObject.AddComponent<LayoutElement>().preferredHeight = 36f;
 
             _resultsBody = UIBuilderHelper.CreateText(box, "Body", "", 17, TextAnchor.MiddleCenter,
                 Color.white, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
@@ -356,12 +357,20 @@ namespace ProjectFreedom.UI
                 var pr = _raceManager.Tracker?.GetRacer("player");
                 int pos = _raceManager.Tracker != null ? _raceManager.Tracker.GetRacerPosition("player") : 1;
                 int lap = pr != null ? pr.CurrentLap : 1;
-                _objectiveText.text = $"Race Pos: {pos}  |  Lap {lap}/{_raceManager.ActiveTrack?.totalLaps ?? 1}  |  Time: {_raceManager.RaceElapsedSeconds:F1}s";
+                string time = _raceManager.Challenge == null
+                    ? $"{_raceManager.RaceElapsedSeconds:F1}s" : $"{_raceManager.SecondsLeft:F1}s left";
+                int next = Mathf.Min((pr?.NextCheckpointIndex ?? 0) + 1, _raceManager.Tracker.CheckpointCount);
+                _objectiveText.text = $"Position {pos}   Lap {lap}/{_raceManager.Tracker.TotalLaps}   {time}\n" +
+                    $"Gate {next}/{_raceManager.Tracker.CheckpointCount}   {(pr != null && pr.DistanceToNextCheckpoint < 10000f ? $"{pr.DistanceToNextCheckpoint:F0} m" : _raceManager.Challenge?.Definition.title)}";
                 _countdownBanner.text = _raceManager.WrongDirectionAlert ? "WRONG WAY!" : _raceManager.CountdownText;
             }
             else if (_combatManager != null)
             {
-                _objectiveText.text = $"{_combatManager.ActiveMode} | Score: {_combatManager.Score}/{_combatManager.TargetGoal} | Wave {_combatManager.CurrentWave} | Time: {_combatManager.TimeRemaining:F0}s";
+                string goal = _combatManager.ActiveMode == CombatModeType.Survival
+                    ? $"Wave {_combatManager.CurrentWave}/{_combatManager.MaxWaves}   {_combatManager.AliveBotsCount} left"
+                    : $"Score {_combatManager.Score}/{_combatManager.TargetGoal}";
+                string title = _combatManager.Challenge?.Definition.title ?? _combatManager.ActiveMode.ToString();
+                _objectiveText.text = $"{title}\n{goal}   {_combatManager.TimeRemaining:F0}s";
                 _countdownBanner.text = "";
             }
             else if (MissionManager.Instance?.ActiveMission != null && MissionManager.Instance.ActiveMission.Status == MissionStatus.Active)
@@ -387,7 +396,7 @@ namespace ProjectFreedom.UI
             else if (_raceManager != null)
             {
                 _crosshair.SetActive(false);
-                var playerVeh = FindFirstObjectByType<VehicleController>();
+                var playerVeh = _raceManager.PlayerVehicle;
                 float kmh = playerVeh != null ? playerVeh.CurrentSpeedKmh : 0f;
                 _bottomRightStats.text = $"{kmh:F0} KM/H\n[V] Cam | [R] Reset";
                 _contextCenterText.text = "";
@@ -422,12 +431,23 @@ namespace ProjectFreedom.UI
         private void PopulateResults()
         {
             if (_resultsBody == null) return;
+            var mission = _raceManager != null ? _raceManager.Challenge : _combatManager?.Challenge;
+            if (mission != null)
+            {
+                bool completed = mission.Status == MissionStatus.Completed;
+                _resultsTitle.text = completed ? "CHALLENGE COMPLETE" : "CHALLENGE FAILED";
+                string result = completed ? "Progress saved" :
+                    mission.ElapsedSeconds >= mission.Definition.timeLimitSeconds ? "Time expired" : "Defeated";
+                _resultsBody.text = $"{mission.Definition.title}\n{result}   {mission.ElapsedSeconds:F1}s\n" +
+                    (completed ? $"Balance   {GameManager.Instance.CurrentSave.progression.credits} CR" : "Retry for another attempt");
+                return;
+            }
             if (_raceManager != null)
             {
                 _resultsBody.text =
                     $"Finished Position: #{_raceManager.LastPlayerPosition}\n" +
                     $"Total Time: {_raceManager.RaceElapsedSeconds:F2}s\n" +
-                    $"Time Trial Medal: {_raceManager.LastMedal}\n" +
+                    (GameManager.Instance.SelectedRaceMode == RaceModeType.TimeTrial ? $"Medal: {_raceManager.LastMedal}\n" : "") +
                     $"Progress Saved Automatically!";
             }
             else if (_combatManager != null)

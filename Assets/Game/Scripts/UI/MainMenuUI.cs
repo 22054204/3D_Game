@@ -212,10 +212,11 @@ namespace ProjectFreedom.UI
                 string tag = done ? "[DONE] " : "";
                 Color btnCol = done ? new Color(0.18f, 0.45f, 0.30f) : new Color(0.22f, 0.30f, 0.46f);
                 string missionId = m.id;
+                float rate = done ? MissionInstanceState.ReplayRate : 1f;
                 UIBuilderHelper.CreateButton(content, m.id,
-                    $"{tag}{m.title} ({m.districtName}) — {m.rewardCredits} CR / {m.rewardXp} XP",
+                    $"{tag}{m.title} ({m.districtName}) — {(int)(m.rewardCredits * rate)} CR / {(int)(m.rewardXp * rate)} XP",
                     btnCol,
-                    () => GameManager.Instance?.EnterFreeRoam(missionId), 40f, 14);
+                    () => GameManager.Instance?.EnterChallenge(missionId), 40f, 14);
             }
         }
 

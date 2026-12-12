@@ -5,7 +5,7 @@
   "repositoryVisibility": "PRIVATE",
   "workspacePath": "C:\\Users\\KIIT\\Downloads\\3D_Game",
   "branch": "main",
-  "lastPushedCommit": "7e382a3",
+  "lastPushedCommit": "374174f",
   "unityVersion": "6000.3.30f1",
   "unityExecutable": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.3.30f1\\Editor\\Unity.exe",
   "renderPipeline": "URP 17.3.0",
@@ -110,10 +110,10 @@
       "note": "Previous run. Domain code and EditMode tests unchanged."
     },
     "unityPlayMode": {
-      "passed": 15,
+      "passed": 17,
       "failed": 0,
       "skipped": 0,
-      "durationSec": 21.192,
+      "durationSec": 56.453,
       "xml": "TestResults/PlayMode-results.xml",
       "missingScripts": 0
     },
@@ -166,7 +166,7 @@
   ],
   "nextPendingTask": {
     "step": 1,
-    "action": "Resolve KI-009. Route the five arena challenges consistently from menu and beacons and verify saved mission credit, retry and ordinary standalone activities. Continue the 14-challenge playthrough. Group improvements before rebuilding both players."
+    "action": "Test range and combined objectives, then improve mission navigation, driving, AI and mobile usability. Group player builds after gameplay changes."
   },
   "revisionNote": "lastPushedCommit records the base before this checkpoint. Use git log -1 and git rev-parse origin/main for current revisions.",
   "sourceArchive": {
@@ -179,5 +179,5 @@
     "commit": "7e382a3",
     "sha256": "5B8910511AE74A91B7D1EA9AC8F3A5C3D8E1BB266136DD86210516E5AE19779F"
   },
-  "postReleaseChanges": "OpenWorld retry, gate requirements and shard replay are tested in source. Archived players predate these changes."
+  "postReleaseChanges": "OpenWorld retries, arena routing and saved challenge rewards are newer than the archived v0.2 players."
 }

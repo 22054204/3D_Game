@@ -313,6 +313,213 @@ namespace ProjectFreedom.Tests.PlayMode
             }
         }
 
+        private static IEnumerator WaitForActivity(string scene)
+        {
+            var gm = GameManager.Instance;
+            float deadline = Time.realtimeSinceStartup + 25f;
+            while (gm.SceneLoader.IsLoading && Time.realtimeSinceStartup < deadline) yield return null;
+            yield return null;
+            Assert.IsFalse(gm.SceneLoader.IsLoading);
+            Assert.AreEqual(scene, SceneManager.GetActiveScene().name);
+        }
+
+        private static void Click(string name)
+        {
+            var go = GameObject.Find(name);
+            Assert.IsNotNull(go, name);
+            go.GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+        }
+
+        private static IEnumerator StartRace(RaceManager race)
+        {
+            Assert.IsTrue(race.IsCountdownActive);
+            Assert.IsFalse(race.PlayerVehicle.CanDrive);
+            float deadline = Time.realtimeSinceStartup + 12f;
+            try
+            {
+                Time.timeScale = 5f;
+                while (!race.IsRaceRunning && Time.realtimeSinceStartup < deadline) yield return null;
+            }
+            finally { Time.timeScale = 1f; }
+            Assert.IsTrue(race.IsRaceRunning);
+        }
+
+        private static void FinishTrack(RaceManager race)
+        {
+            var racer = race.Tracker.GetRacer("player");
+            int count = race.Tracker.TotalLaps * race.Tracker.CheckpointCount;
+            for (int i = 0; i < count && !racer.Finished; i++)
+                race.HandleCheckpointEntered(race.PlayerVehicle, racer.NextCheckpointIndex);
+            Assert.IsTrue(race.IsRaceFinished);
+            race.HandleCheckpointEntered(race.PlayerVehicle, 0);
+        }
+
+        private static CombatActor PlayerActor()
+        {
+            return System.Array.Find(Object.FindObjectsByType<CombatActor>(FindObjectsSortMode.None), a => a.IsPlayer);
+        }
+
+        private static void ClearGroup(CombatArenaManager arena)
+        {
+            var player = PlayerActor();
+            Assert.IsNotNull(player);
+            var bots = System.Array.FindAll(Object.FindObjectsByType<CombatActor>(FindObjectsSortMode.None), a => !a.IsPlayer);
+            Assert.AreEqual(arena.AliveBotsCount, bots.Length);
+            foreach (var bot in bots) bot.ReceiveDamage(1000f, player);
+        }
+
+        [UnityTest]
+        public IEnumerator ArenaChallenges_MenuAndBeaconPayOnlyCatalogRewardAndPersist()
+        {
+            var gm = GameManager.Instance;
+            string[] ids = { "mis_02_city_circuit", "mis_03_highway_sprint", "mis_04_offroad_rally",
+                "mis_10_combat_arena", "mis_11_robot_survival" };
+            var modes = new[] { RaceModeType.Circuit, RaceModeType.Sprint, RaceModeType.OffRoad };
+            for (int index = 0; index < ids.Length; index++)
+            {
+                string id = ids[index];
+                var def = MissionCatalog.CreateDefaultMissions().Find(m => m.id == id);
+                for (int pass = 0; pass < 2; pass++)
+                {
+                    if (pass == 0)
+                    {
+                        gm.EnterMainMenu();
+                        yield return WaitForActivity("MainMenu");
+                        Click("BtnChallenges");
+                        Click(id);
+                    }
+                    else
+                    {
+                        gm.EnterFreeRoam();
+                        yield return WaitForActivity("OpenWorld");
+                        var probe = CreateTriggerProbe();
+                        probe.position = GameObject.Find("MissionBeacon_" + id).transform.position;
+                        yield return new WaitForFixedUpdate();
+                        yield return null;
+                    }
+
+                    yield return WaitForActivity(index < 3 ? "RacingArena" : "CombatArena");
+                    var attempt = gm.ArenaMission;
+                    Assert.IsNotNull(attempt, id);
+                    Assert.AreEqual(id, attempt.Definition.id);
+                    Assert.AreEqual(MissionStatus.Active, attempt.Status);
+                    Assert.AreEqual(def.difficulty, gm.SelectedDifficulty);
+                    var progress = gm.CurrentSave.progression;
+                    int credits = progress.credits;
+                    var expected = new ProgressionState { level = progress.level, xp = progress.xp };
+                    float rate = progress.completedMissions.Contains(id) ? 0.35f : 1f;
+                    ProgressionCalculator.AddExperience(expected, (int)(def.rewardXp * rate));
+                    if (index < 3)
+                    {
+                        var race = Object.FindFirstObjectByType<RaceManager>();
+                        Assert.AreSame(attempt, race.Challenge);
+                        Assert.AreEqual(index, gm.SelectedTrackIndex);
+                        Assert.AreEqual(modes[index], race.ActiveTrack.defaultMode);
+                        Assert.AreEqual(modes[index], gm.SelectedRaceMode);
+                        Assert.AreEqual(index == 0 ? 2 : 1, race.Tracker.TotalLaps);
+                        yield return StartRace(race);
+                        FinishTrack(race);
+                    }
+                    else
+                    {
+                        var arena = Object.FindFirstObjectByType<CombatArenaManager>();
+                        Assert.AreSame(attempt, arena.Challenge);
+                        Assert.AreEqual(index == 3 ? CombatModeType.ArenaChallenge : CombatModeType.Survival, arena.ActiveMode);
+                        Assert.AreEqual(def.timeLimitSeconds, arena.TimeRemaining, 2f);
+                        for (int wave = 0; wave < (index == 3 ? 1 : 3); wave++)
+                        {
+                            if (index == 4) Assert.AreEqual(wave, attempt.CurrentCount);
+                            ClearGroup(arena);
+                        }
+                        Assert.IsTrue(arena.PlayerWon);
+                    }
+                    Assert.AreEqual(MissionStatus.Completed, attempt.Status);
+                    Assert.AreEqual(GameState.Results, gm.State);
+                    Assert.IsTrue(attempt.RewardGranted);
+                    Assert.IsFalse(attempt.TryClaimReward(progress));
+                    var saved = gm.SaveService.LoadOrCreate().progression;
+                    Assert.AreEqual(credits + (int)(def.rewardCredits * rate), saved.credits, id);
+                    Assert.AreEqual(expected.xp, saved.xp);
+                    Assert.AreEqual(expected.level, saved.level);
+                    Assert.AreEqual(1, saved.completedMissions.FindAll(x => x == id).Count);
+                    Assert.AreEqual(1, saved.claimedRewardEvents.FindAll(x => x == "mission_" + id).Count);
+                    Assert.IsTrue(ProgressionCalculator.IsUnlocked(saved, def.unlockItemId), def.unlockItemId);
+                }
+            }
+            gm.EnterMainMenu();
+            yield return WaitForActivity("MainMenu");
+        }
+
+        [UnityTest]
+        public IEnumerator ArenaChallenges_FailureRestartAbandonAndStandaloneIsolation()
+        {
+            var gm = GameManager.Instance;
+            int credits = gm.CurrentSave.progression.credits;
+            gm.EnterChallenge("mis_03_highway_sprint");
+            yield return WaitForActivity("RacingArena");
+            var race = Object.FindFirstObjectByType<RaceManager>();
+            var attempt = race.Challenge;
+            yield return StartRace(race);
+            attempt.Tick(attempt.Definition.timeLimitSeconds);
+            yield return null;
+            Assert.IsTrue(race.IsRaceFinished);
+            Assert.AreEqual(MissionStatus.Failed, attempt.Status);
+            Click("Retry");
+            Assert.AreEqual(0, race.Challenge.CurrentCount);
+            Assert.AreEqual(0f, race.Challenge.ElapsedSeconds);
+            Assert.IsTrue(race.IsCountdownActive);
+            attempt = race.Challenge;
+            gm.PauseGame();
+            Click("Restart");
+            Assert.AreEqual(MissionStatus.Abandoned, attempt.Status);
+            attempt = race.Challenge;
+            gm.PauseGame();
+            Click("FreeRoam");
+            Assert.AreEqual(MissionStatus.Abandoned, attempt.Status);
+            yield return WaitForActivity("OpenWorld");
+            Assert.IsNull(gm.ArenaMission);
+            Assert.IsNull(MissionManager.Instance.ActiveMission);
+
+            gm.EnterChallenge("mis_10_combat_arena");
+            yield return WaitForActivity("CombatArena");
+            var arena = Object.FindFirstObjectByType<CombatArenaManager>();
+            attempt = arena.Challenge;
+            PlayerActor().ReceiveDamage(1000f, null);
+            Assert.AreEqual(MissionStatus.Failed, attempt.Status);
+            Assert.IsFalse(arena.PlayerWon);
+            Click("Retry");
+            Assert.IsFalse(PlayerActor().Health.IsDefeated);
+            Assert.AreEqual(6, arena.AliveBotsCount);
+            attempt = arena.Challenge;
+            attempt.Tick(attempt.Definition.timeLimitSeconds);
+            yield return null;
+            Assert.AreEqual(GameState.Results, gm.State);
+            Click("Retry");
+            attempt = arena.Challenge;
+            gm.EnterMainMenu();
+            Assert.AreEqual(MissionStatus.Abandoned, attempt.Status);
+            yield return WaitForActivity("MainMenu");
+            Assert.AreEqual(credits, gm.CurrentSave.progression.credits);
+
+            int completed = gm.CurrentSave.progression.completedMissions.Count;
+            gm.EnterCombat(CombatModeType.ArenaChallenge, DifficultyLevel.Easy);
+            yield return WaitForActivity("CombatArena");
+            arena = Object.FindFirstObjectByType<CombatArenaManager>();
+            Assert.IsNull(arena.Challenge);
+            ClearGroup(arena);
+            Assert.IsTrue(arena.PlayerWon);
+            gm.EnterRacing(RaceModeType.TimeTrial, 1, DifficultyLevel.Medium);
+            yield return WaitForActivity("RacingArena");
+            race = Object.FindFirstObjectByType<RaceManager>();
+            Assert.IsNull(race.Challenge);
+            yield return StartRace(race);
+            FinishTrack(race);
+            Assert.AreEqual(completed, gm.SaveService.LoadOrCreate().progression.completedMissions.Count);
+            Assert.Greater(gm.CurrentSave.progression.credits, credits);
+            gm.EnterMainMenu();
+            yield return WaitForActivity("MainMenu");
+        }
+
         private static Rigidbody CreateTriggerProbe()
         {
             var probe = new GameObject("Mission trigger probe");

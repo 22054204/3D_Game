@@ -12,7 +12,7 @@ powershell -ExecutionPolicy Bypass -File .\BuildScripts\Test-Unity.ps1 -UnityPat
 ```
 **Latest Verified Results:**
 - `TestResults\EditMode-results.xml`: `7 passed, 0 failed, 0 skipped` (`0.278s`).
-- `TestResults\PlayMode-results.xml` passed 15/15 with no skips in 21.192s after the mission fixes. EditMode results are from the previous run.
+- `TestResults\PlayMode-results.xml` passed 17/17 with no skips in 56.453s. EditMode XML remains from the earlier run.
 - CLI PlayMode runs use a new temporary save directory under `Application.temporaryCachePath`. The new physics tests exercise the training gates, all driving and agility gates, saved completion, duplicate entry, restart from pause, timeout, replay, and collecting all six shards after a free-roam pickup. For manual checks, use the actual pause menu and verify the same rewards after relaunch.
 
 ## 3. Standalone Windows Smoke & Offline Checklist

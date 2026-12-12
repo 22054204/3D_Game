@@ -6,7 +6,8 @@
     "UnityEditor.TestRunner",
     "ProjectFreedom.Domain",
     "ProjectFreedom.Runtime",
-    "Unity.InputSystem"
+    "Unity.InputSystem",
+    "UnityEngine.UI"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],

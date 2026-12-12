@@ -13,7 +13,7 @@ Local packages are in `Builds/Archive/v0.2/`. The earlier `v0.1-alpha` archive i
 
 Use the APK at the root of the v0.2 archive. The original in `pre-fix-2919947/` still requests INTERNET. See the [build guide](Docs/BUILD_GUIDE.md) for the automated APK checks.
 
-The latest source also fixes OpenWorld mission restarts and shard replay. These changes passed 15 PlayMode tests and await the next grouped player builds.
+The latest source passed 17 PlayMode tests. OpenWorld retries, arena routing and saved challenge rewards are newer than the archived v0.2 players.
 
 ## Features
 
@@ -22,7 +22,7 @@ The latest source also fixes OpenWorld mission restarts and shard replay. These 
 - **Character & Camera:** Third-person movement (walk, run, sprint, crouch, jump, coyote time, procedural rig animation, out-of-bounds recovery) + orbit/aim/wall-avoiding camera + seamless vehicle camera views (chase, hood, first-person).
 - **Arcade Vehicles & Racing (`RacingArena.unity`):** 3 vehicles (`Horizon GT-4`, `Vortex Apex`, `Dune Striker X`) with upgrade tiers, boost, brake lights, upright reset, safe exit checks, 4 race modes (Circuit, Sprint, Time Trial with Bronze/Silver/Gold medals, Off-Road), 3 isolated tracks, ordered checkpoint validation, and AI racing opponents.
 - **Stylized Blaster Combat (`CombatArena.unity`):** 3 blasters (`Arc Carbine`, `Pulse Repeater`, `Vector Rail`), shield + health, reload/cooldown, stationary & moving target dummies, FSM combat bots with line-of-sight & team/FFA rules, and 4 modes (Target Challenge, Free-for-All, Survival waves, Arena Challenge).
-- **14 challenge definitions** include driving, exploration and arena activities. Five arena entries still need consistent routing and saved mission credit. See [known issues](KNOWN_ISSUES.md).
+- **14 challenge definitions** include driving, exploration and arena activities. The five arena challenges share the same rules from menu and world beacons.
 - **Garage & Progression (`Garage.unity`):** XP, levels, credits, achievements, personal bests, vehicle/paint/outfit/weapon unlocks, and atomic JSON save/load with `.bak` corruption recovery.
 - **Desktop & Mobile Touch Controls:** Keyboard/mouse + gamepad + responsive safe-area virtual joystick, drag-look pad, touch buttons, and optional gyro/tilt sensors with touch fallback.
 - **Functional Quality Presets:** Low (default for Intel Iris Xe), Medium, and High URP presets, plus synthesized offline procedural audio (`ProceduralAudioBank`).

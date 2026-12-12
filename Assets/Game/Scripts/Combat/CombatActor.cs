@@ -40,11 +40,20 @@ namespace ProjectFreedom.Combat
         private void Awake()
         {
             Health = new HealthModel(maxHealth, maxShield);
+            ResetForMatch();
+            SetupTracer();
+        }
+
+        public void ResetForMatch()
+        {
+            Health.Reset();
+            _shieldRegenDelay = 0f;
+            _tracerTimer = 0f;
+            if (_tracer != null) _tracer.enabled = false;
             _weapons[0] = new WeaponState(WeaponStats.CreateDefault(WeaponCategory.StandardBlaster));
             _weapons[1] = new WeaponState(WeaponStats.CreateDefault(WeaponCategory.RapidBlaster));
             _weapons[2] = new WeaponState(WeaponStats.CreateDefault(WeaponCategory.PrecisionBlaster));
-            ActiveWeapon = _weapons[0];
-            SetupTracer();
+            ActiveWeapon = _weapons[ActiveWeaponIndex];
         }
 
         private void SetupTracer()

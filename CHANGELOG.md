@@ -4,6 +4,9 @@ All notable changes to **Project Freedom (`3D_Game`)** are documented in this fi
 
 ## Unreleased · 2026-12-12
 
+- Routed all five arena missions through one menu and beacon path. Added challenge timers, saved mission credit and unlocks, separate standalone rewards, reliable retry and clear failure results.
+- Added PlayMode checks of both entry paths, reward amounts, saved progression, replay and failure handling.
+
 - Fixed Restart Activity for active, failed and completed OpenWorld missions. Used gates return on the next attempt. Driving gates now require a player-driven vehicle and agility gates require the player on foot.
 - Restored all six shards for each challenge attempt while keeping first-collection rewards and counts unique across saves.
 - Isolated command-line PlayMode saves and added three physics regression tests. Movement tests now reuse an existing audio listener when available. All 15 PlayMode tests passed.

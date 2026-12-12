@@ -32,6 +32,9 @@ namespace ProjectFreedom.Combat
 
         private readonly List<CombatActor> _bots = new List<CombatActor>();
         private float _respawnTimer;
+        public MissionInstanceState Challenge { get; private set; }
+        private bool CanScore => !MatchEnded && (Challenge == null || Challenge.Status == MissionStatus.Active)
+            && (GameManager.Instance == null || GameManager.Instance.State == GameState.Playing);
 
         private void Start()
         {
@@ -46,6 +49,8 @@ namespace ProjectFreedom.Combat
             ActiveMode = gm != null ? gm.SelectedCombatMode : CombatModeType.TargetChallenge;
             DifficultyLevel diff = gm != null ? gm.SelectedDifficulty : DifficultyLevel.Medium;
 
+            Challenge = gm?.BeginArenaAttempt();
+            _respawnTimer = 0f;
             Score = 0;
             CurrentWave = 1;
             MatchEnded = false;
@@ -59,7 +64,7 @@ namespace ProjectFreedom.Combat
             if (playerCombat != null)
             {
                 playerCombat.TeamId = ActiveMode == CombatModeType.FreeForAll ? -1 : 0;
-                playerCombat.Health.Reset();
+                playerCombat.ResetForMatch();
                 playerCombat.OnDefeated -= HandlePlayerDefeated;
                 playerCombat.OnDefeated += HandlePlayerDefeated;
             }
@@ -83,15 +88,15 @@ namespace ProjectFreedom.Combat
             }
             else if (ActiveMode == CombatModeType.Survival)
             {
-                MaxWaves = 3;
-                TimeRemaining = 240f;
+                MaxWaves = Challenge?.Definition.targetCount ?? 3;
+                TimeRemaining = Challenge?.Definition.timeLimitSeconds ?? 240f;
                 SpawnBotGroup(3, diff);
             }
             else
             {
-                TargetGoal = 6;
-                TimeRemaining = 150f;
-                SpawnBotGroup(diff == DifficultyLevel.Easy ? 4 : 6, diff);
+                TargetGoal = Challenge?.Definition.targetCount ?? (diff == DifficultyLevel.Easy ? 4 : 6);
+                TimeRemaining = Challenge?.Definition.timeLimitSeconds ?? 150f;
+                SpawnBotGroup(TargetGoal, diff);
             }
         }
 
@@ -113,7 +118,7 @@ namespace ProjectFreedom.Combat
 
         private void HandleDummyHit(TargetDummy dummy)
         {
-            if (MatchEnded || ActiveMode != CombatModeType.TargetChallenge) return;
+            if (!CanScore || ActiveMode != CombatModeType.TargetChallenge) return;
             Score++;
             if (GameManager.Instance != null) GameManager.Instance.CurrentSave.progression.totalTargetsHit++;
             if (Score >= TargetGoal)
@@ -144,11 +149,13 @@ namespace ProjectFreedom.Combat
 
         private void HandleBotDefeated(CombatActor bot, CombatActor attacker)
         {
-            if (MatchEnded) return;
+            if (!CanScore) return;
+            if (!_bots.Contains(bot)) return;
             AliveBotsCount = Mathf.Max(0, AliveBotsCount - 1);
             if (attacker == playerCombat)
             {
                 Score++;
+                if (ActiveMode == CombatModeType.ArenaChallenge) Challenge?.AdvanceProgress();
                 if (GameManager.Instance != null) GameManager.Instance.CurrentSave.progression.totalBotsDefeated++;
             }
 
@@ -167,13 +174,14 @@ namespace ProjectFreedom.Combat
                 bot.gameObject.SetActive(false);
                 if (AliveBotsCount == 0)
                 {
+                    Challenge?.AdvanceProgress();
+                    if (GameManager.Instance != null)
+                    {
+                        var progress = GameManager.Instance.CurrentSave.progression;
+                        progress.highestSurvivalWave = Mathf.Max(progress.highestSurvivalWave, CurrentWave);
+                    }
                     if (CurrentWave >= MaxWaves)
                     {
-                        if (GameManager.Instance != null)
-                        {
-                            GameManager.Instance.CurrentSave.progression.highestSurvivalWave = Mathf.Max(
-                                GameManager.Instance.CurrentSave.progression.highestSurvivalWave, CurrentWave);
-                        }
                         EndCombat(won: true);
                     }
                     else
@@ -192,14 +200,14 @@ namespace ProjectFreedom.Combat
                 bot.gameObject.SetActive(false);
                 if (AliveBotsCount == 0 || Score >= TargetGoal)
                 {
-                    EndCombat(won: true);
+                    EndCombat(Score >= TargetGoal);
                 }
             }
         }
 
         private void HandlePlayerDefeated(CombatActor actor, CombatActor attacker)
         {
-            if (MatchEnded) return;
+            if (!CanScore) return;
             if (ActiveMode == CombatModeType.FreeForAll)
             {
                 _respawnTimer = 2.0f;
@@ -213,7 +221,7 @@ namespace ProjectFreedom.Combat
 
         private void Update()
         {
-            if (MatchEnded) return;
+            if (MatchEnded || Challenge?.Status == MissionStatus.Abandoned) return;
             if (GameManager.Instance != null && GameManager.Instance.State != GameState.Playing) return;
 
             if (_respawnTimer > 0f)
@@ -226,7 +234,13 @@ namespace ProjectFreedom.Combat
                 }
             }
 
-            if (TimeRemaining > 0f)
+            if (Challenge != null)
+            {
+                Challenge.Tick(Time.deltaTime);
+                TimeRemaining = Mathf.Max(0f, Challenge.Definition.timeLimitSeconds - Challenge.ElapsedSeconds);
+                if (Challenge.Status == MissionStatus.Failed) EndCombat(false);
+            }
+            else if (TimeRemaining > 0f)
             {
                 TimeRemaining -= Time.deltaTime;
                 if (TimeRemaining <= 0f)
@@ -240,6 +254,12 @@ namespace ProjectFreedom.Combat
 
         private void EndCombat(bool won)
         {
+            if (MatchEnded || Challenge?.Status == MissionStatus.Abandoned) return;
+            if (Challenge != null)
+            {
+                won = won && Challenge.Status == MissionStatus.Completed;
+                if (!won) Challenge.Fail();
+            }
             MatchEnded = true;
             PlayerWon = won;
             var gm = GameManager.Instance;
@@ -247,14 +267,18 @@ namespace ProjectFreedom.Combat
             {
                 if (won)
                 {
-                    int credits = ActiveMode == CombatModeType.Survival ? 450 : 250;
-                    int xp = ActiveMode == CombatModeType.Survival ? 280 : 150;
-                    ProgressionCalculator.GrantEventReward(
-                        gm.CurrentSave.progression,
-                        $"combat_{ActiveMode}_{gm.SelectedDifficulty}",
-                        new RewardGrant(credits, xp),
-                        allowReplayReward: true,
-                        replayMultiplier: 0.5f);
+                    if (Challenge != null) Challenge.TryClaimReward(gm.CurrentSave.progression);
+                    else
+                    {
+                        int credits = ActiveMode == CombatModeType.Survival ? 450 : 250;
+                        int xp = ActiveMode == CombatModeType.Survival ? 280 : 150;
+                        ProgressionCalculator.GrantEventReward(
+                            gm.CurrentSave.progression,
+                            $"combat_{ActiveMode}_{gm.SelectedDifficulty}",
+                            new RewardGrant(credits, xp),
+                            allowReplayReward: true,
+                            replayMultiplier: 0.5f);
+                    }
                     gm.GraphicsAndAudio.PlaySfx("victory");
                 }
                 gm.NotifyProgressionChanged();
@@ -264,7 +288,7 @@ namespace ProjectFreedom.Combat
 
         public void RestartCombat()
         {
-            GameManager.Instance?.SetState(GameState.Playing);
+            if (Challenge?.Status == MissionStatus.Abandoned) return;
             StartConfiguredCombat();
         }
 
@@ -272,9 +296,13 @@ namespace ProjectFreedom.Combat
         {
             for (int i = 0; i < _bots.Count; i++)
             {
-                if (_bots[i] != null) Destroy(_bots[i].gameObject);
+                if (_bots[i] == null) continue;
+                _bots[i].OnDefeated -= HandleBotDefeated;
+                _bots[i].gameObject.SetActive(false);
+                Destroy(_bots[i].gameObject);
             }
             _bots.Clear();
+            AliveBotsCount = 0;
         }
     }
 }

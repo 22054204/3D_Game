@@ -22,6 +22,7 @@ namespace ProjectFreedom.Domain
 
     public class MissionInstanceState
     {
+        public const float ReplayRate = 0.35f;
         public MissionDefinition Definition { get; }
         public MissionStatus Status { get; private set; } = MissionStatus.NotStarted;
         public int CurrentCount { get; private set; } = 0;
@@ -91,7 +92,7 @@ namespace ProjectFreedom.Domain
                 Definition.rewardXp,
                 Definition.unlockItemId,
                 string.Empty);
-            ProgressionCalculator.GrantEventReward(progression, $"mission_{Definition.id}", grant, allowReplayReward: true, replayMultiplier: 0.35f);
+            ProgressionCalculator.GrantEventReward(progression, $"mission_{Definition.id}", grant, allowReplayReward: true, replayMultiplier: ReplayRate);
             ProgressionCalculator.EvaluateMilestoneAchievements(progression);
             return true;
         }

@@ -1,6 +1,7 @@
 using System;
 using ProjectFreedom.Domain;
 using ProjectFreedom.Persistence;
+using ProjectFreedom.Missions;
 using ProjectFreedom.Settings;
 using UnityEngine;
 
@@ -110,46 +111,90 @@ namespace ProjectFreedom.Core
             EnterFreeRoam();
         }
 
-        public void EnterMainMenu()
+        private MissionDefinition _pendingArena;
+        public MissionInstanceState ArenaMission { get; private set; }
+
+        // Both menu buttons and physical beacons use the catalog's rules.
+        public void EnterChallenge(string id)
         {
-            SetState(GameState.MainMenu);
-            PendingMissionId = string.Empty;
-            SceneLoader.LoadSceneAsync(SceneMainMenu);
+            if (SceneLoader.IsLoading) return;
+            var def = MissionCatalog.CreateDefaultMissions().Find(m => m.id == id);
+            if (def == null) return;
+
+            switch (id)
+            {
+                case "mis_02_city_circuit": LoadRace(RaceModeType.Circuit, 0, def.difficulty, def); break;
+                case "mis_03_highway_sprint": LoadRace(RaceModeType.Sprint, 1, def.difficulty, def); break;
+                case "mis_04_offroad_rally": LoadRace(RaceModeType.OffRoad, 2, def.difficulty, def); break;
+                case "mis_10_combat_arena": LoadCombat(CombatModeType.ArenaChallenge, def.difficulty, def); break;
+                case "mis_11_robot_survival": LoadCombat(CombatModeType.Survival, def.difficulty, def); break;
+                default:
+                    if (MissionManager.Instance != null)
+                    {
+                        MissionManager.Instance.StartMission(id);
+                        ActiveMode = GameMode.Mission;
+                    }
+                    else LoadActivity(SceneOpenWorld, GameMode.Mission, def);
+                    break;
+            }
         }
+
+        private void LoadActivity(string scene, GameMode mode, MissionDefinition mission = null)
+        {
+            if (SceneLoader.IsLoading) return;
+            if (MissionManager.Instance != null) MissionManager.Instance.AbandonActiveMission();
+            ArenaMission?.Abandon();
+            ArenaMission = null;
+            _pendingArena = scene == SceneOpenWorld ? null : mission;
+            PendingMissionId = scene == SceneOpenWorld ? mission?.id ?? string.Empty : string.Empty;
+            ActiveMode = mission == null ? mode : GameMode.Mission;
+            SetState(scene == SceneMainMenu ? GameState.MainMenu : GameState.Playing);
+            SceneLoader.LoadSceneAsync(scene);
+        }
+
+        public MissionInstanceState BeginArenaAttempt()
+        {
+            var definition = _pendingArena ?? ArenaMission?.Definition;
+            if (definition == null) return null;
+            _pendingArena = null;
+            ArenaMission?.Abandon();
+            ArenaMission = new MissionInstanceState(definition);
+            ArenaMission.Start();
+            return ArenaMission;
+        }
+
+        public void EnterMainMenu() => LoadActivity(SceneMainMenu, GameMode.FreeRoam);
 
         public void EnterFreeRoam(string missionId = "")
         {
-            ActiveMode = string.IsNullOrEmpty(missionId) ? GameMode.FreeRoam : GameMode.Mission;
-            PendingMissionId = missionId ?? string.Empty;
-            SetState(GameState.Playing);
-            SceneLoader.LoadSceneAsync(SceneOpenWorld);
+            if (string.IsNullOrEmpty(missionId)) LoadActivity(SceneOpenWorld, GameMode.FreeRoam);
+            else EnterChallenge(missionId);
         }
 
         public void EnterRacing(RaceModeType mode, int trackIndex, DifficultyLevel difficulty)
+            => LoadRace(mode, trackIndex, difficulty, null);
+
+        private void LoadRace(RaceModeType mode, int trackIndex, DifficultyLevel difficulty, MissionDefinition mission)
         {
+            if (SceneLoader.IsLoading) return;
             SelectedRaceMode = mode;
             SelectedTrackIndex = Mathf.Max(0, trackIndex);
             SelectedDifficulty = difficulty;
-            ActiveMode = GameMode.Race;
-            SetState(GameState.Playing);
-            SceneLoader.LoadSceneAsync(SceneRacingArena);
+            LoadActivity(SceneRacingArena, GameMode.Race, mission);
         }
 
         public void EnterCombat(CombatModeType mode, DifficultyLevel difficulty)
+            => LoadCombat(mode, difficulty, null);
+
+        private void LoadCombat(CombatModeType mode, DifficultyLevel difficulty, MissionDefinition mission)
         {
+            if (SceneLoader.IsLoading) return;
             SelectedCombatMode = mode;
             SelectedDifficulty = difficulty;
-            ActiveMode = GameMode.Combat;
-            SetState(GameState.Playing);
-            SceneLoader.LoadSceneAsync(SceneCombatArena);
+            LoadActivity(SceneCombatArena, GameMode.Combat, mission);
         }
 
-        public void EnterGarage()
-        {
-            ActiveMode = GameMode.Garage;
-            SetState(GameState.Playing);
-            SceneLoader.LoadSceneAsync(SceneGarage);
-        }
+        public void EnterGarage() => LoadActivity(SceneGarage, GameMode.Garage);
 
         public void PauseGame()
         {

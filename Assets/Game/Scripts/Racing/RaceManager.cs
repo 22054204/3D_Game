@@ -31,6 +31,10 @@ namespace ProjectFreedom.Racing
         private readonly Dictionary<VehicleController, string> _racerIds = new Dictionary<VehicleController, string>();
         private readonly List<VehicleController> _spawnedVehicles = new List<VehicleController>();
         private VehicleController _playerVehicle;
+        public VehicleController PlayerVehicle => _playerVehicle;
+        public MissionInstanceState Challenge { get; private set; }
+        public float SecondsLeft => Challenge == null ? 0f :
+            Mathf.Max(0f, Challenge.Definition.timeLimitSeconds - Challenge.ElapsedSeconds);
 
         private void Start()
         {
@@ -39,9 +43,14 @@ namespace ProjectFreedom.Racing
 
         public void StartConfiguredRace()
         {
+            StopAllCoroutines();
             CleanupRace();
+            LastMedal = MedalTier.None;
+            LastPlayerPosition = 0;
+            WrongDirectionAlert = false;
             var gm = GameManager.Instance;
             if (gm != null && gm.State != GameState.Playing) gm.SetState(GameState.Playing);
+            Challenge = gm?.BeginArenaAttempt();
             int trackIdx = gm != null ? Mathf.Clamp(gm.SelectedTrackIndex, 0, tracks.Length - 1) : 0;
             for (int i = 0; i < tracks.Length; i++)
             {
@@ -148,7 +157,15 @@ namespace ProjectFreedom.Racing
             if (!IsRaceRunning || IsRaceFinished) return;
             if (GameManager.Instance != null && GameManager.Instance.State != GameState.Playing) return;
 
+            if (Challenge?.Status == MissionStatus.Abandoned) return;
             RaceElapsedSeconds += Time.deltaTime;
+            Challenge?.Tick(Time.deltaTime);
+            if (Challenge?.Status == MissionStatus.Failed)
+            {
+                FinishDriving();
+                GameManager.Instance.ShowResultsState();
+                return;
+            }
 
             foreach (var kv in _racerIds)
             {
@@ -170,6 +187,8 @@ namespace ProjectFreedom.Racing
 
         public void HandleCheckpointEntered(VehicleController vehicle, int checkpointIndex)
         {
+            if (GameManager.Instance != null && GameManager.Instance.State != GameState.Playing) return;
+            if (Challenge != null && Challenge.Status != MissionStatus.Active) return;
             if (!IsRaceRunning || !_racerIds.TryGetValue(vehicle, out string racerId)) return;
 
             var result = Tracker.PassCheckpoint(racerId, checkpointIndex, RaceElapsedSeconds);
@@ -185,15 +204,24 @@ namespace ProjectFreedom.Racing
             }
         }
 
-        private void CompleteRaceForPlayer()
+        private void FinishDriving()
         {
             IsRaceFinished = true;
             IsRaceRunning = false;
             WrongDirectionAlert = false;
 
+            CountdownText = "";
+            foreach (var vehicle in _spawnedVehicles)
+                if (vehicle != null) vehicle.CanDrive = false;
+        }
+
+        private void CompleteRaceForPlayer()
+        {
+            FinishDriving();
             var playerRacer = Tracker.GetRacer("player");
             LastPlayerPosition = playerRacer != null ? playerRacer.FinalRank : 1;
-            LastMedal = TimeTrialEvaluator.Evaluate(
+            if (GameManager.Instance?.SelectedRaceMode == RaceModeType.TimeTrial)
+                LastMedal = TimeTrialEvaluator.Evaluate(
                 RaceElapsedSeconds,
                 ActiveTrack.goldTimeSeconds,
                 ActiveTrack.silverTimeSeconds,
@@ -207,14 +235,22 @@ namespace ProjectFreedom.Racing
                 if (LastPlayerPosition == 1) prog.totalRacesWon++;
                 ProgressionCalculator.UpdatePersonalBestTime(prog, ActiveTrack.trackId, RaceElapsedSeconds);
 
-                int baseCredits = LastPlayerPosition == 1 ? 300 : (LastPlayerPosition == 2 ? 200 : 120);
-                int baseXp = LastPlayerPosition == 1 ? 180 : 110;
-                ProgressionCalculator.GrantEventReward(
-                    prog,
-                    $"race_first_{ActiveTrack.trackId}",
-                    new RewardGrant(baseCredits, baseXp),
-                    allowReplayReward: true,
-                    replayMultiplier: 0.6f);
+                if (Challenge != null)
+                {
+                    Challenge.AdvanceProgress();
+                    Challenge.TryClaimReward(prog);
+                }
+                else
+                {
+                    int baseCredits = LastPlayerPosition == 1 ? 300 : (LastPlayerPosition == 2 ? 200 : 120);
+                    int baseXp = LastPlayerPosition == 1 ? 180 : 110;
+                    ProgressionCalculator.GrantEventReward(
+                        prog,
+                        $"race_first_{ActiveTrack.trackId}",
+                        new RewardGrant(baseCredits, baseXp),
+                        allowReplayReward: true,
+                        replayMultiplier: 0.6f);
+                }
 
                 gm.NotifyProgressionChanged();
                 gm.GraphicsAndAudio.PlaySfx("victory");
@@ -224,8 +260,7 @@ namespace ProjectFreedom.Racing
 
         public void RestartRace()
         {
-            StopAllCoroutines();
-            GameManager.Instance?.SetState(GameState.Playing);
+            if (Challenge?.Status == MissionStatus.Abandoned) return;
             StartConfiguredRace();
         }
 
@@ -233,7 +268,9 @@ namespace ProjectFreedom.Racing
         {
             for (int i = 0; i < _spawnedVehicles.Count; i++)
             {
-                if (_spawnedVehicles[i] != null) Destroy(_spawnedVehicles[i].gameObject);
+                if (_spawnedVehicles[i] == null) continue;
+                _spawnedVehicles[i].gameObject.SetActive(false);
+                Destroy(_spawnedVehicles[i].gameObject);
             }
             _spawnedVehicles.Clear();
             _racerIds.Clear();
