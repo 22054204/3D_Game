@@ -5,7 +5,7 @@
   "repositoryVisibility": "PRIVATE",
   "workspacePath": "C:\\Users\\KIIT\\Downloads\\3D_Game",
   "branch": "main",
-  "lastPushedCommit": "e9f3ab4",
+  "lastPushedCommit": "87fbb2c",
   "unityVersion": "6000.3.30f1",
   "unityExecutable": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.3.30f1\\Editor\\Unity.exe",
   "renderPipeline": "URP 17.3.0",
@@ -14,13 +14,17 @@
     "android": "IL2CPP (arm64-v8a, minSdk 25, targetSdk 36)"
   },
   "currentVersion": "0.9.0",
-  "releaseClassification": "Playable Offline Alpha (v0.1-alpha preserved; v0.2 Windows x64 ZIP built & 5-scene smoke-audited; v0.2 Android APK currently building)",
-  "activeBackgroundProcess": {
-    "description": "Build-Android.ps1 building v0.2 Android ARM64 IL2CPP APK (1110/1120 C++ objects done, linking libil2cpp.so)",
-    "unityPid": 27100,
-    "childPids": { "bee_backend": 28876, "clang++": 5452, "Unity.ILPP.Runner": 25900, "UnityHub": 10408 },
+  "releaseClassification": "Playable Offline Alpha (v0.1-alpha preserved; v0.2 Windows x64 built & 5-scene smoke-audited; v0.2 Android APK built & awaiting aapt2/apksigner check)",
+  "activeBackgroundProcess": null,
+  "v02AndroidApk": {
+    "path": "Builds/Android/ProjectFreedom.apk",
+    "sizeLabel": "31.93 MB",
+    "sha256": "73E5C7C8BC4B36C268A2B5221A8071750F6EBAA0C32AE4E52E0233AD5CECC9F5",
     "logPath": "Logs/build-android.log",
-    "targetArtifact": "Builds/Android/ProjectFreedom.apk"
+    "exitCode": 0,
+    "duration": "19m21s",
+    "aapt2Verified": false,
+    "physicalDeviceTested": false
   },
   "v02WindowsPackage": {
     "path": "Builds/ProjectFreedom-Windows-x64.zip",
@@ -88,6 +92,6 @@
   ],
   "nextPendingTask": {
     "step": 1,
-    "action": "Inspect Unity.exe PID 27100 and Logs/build-android.log for v0.2 APK completion; verify Builds/Android/ProjectFreedom.apk with aapt2 (confirm INTERNET permission removed) and apksigner; archive verified v0.2 Windows ZIP + Android APK to Builds/Archive/v0.2/, update Docs/PERFORMANCE_REPORT.md, and group future gameplay/visual improvements before rebuilding both platforms."
+    "action": "Verify completed v0.2 Builds/Android/ProjectFreedom.apk (31.93 MB, SHA256 73E5C7C8BC4B36C268A2B5221A8071750F6EBAA0C32AE4E52E0233AD5CECC9F5) with aapt2 (confirm INTERNET permission removed) and apksigner; archive verified v0.2 Windows ZIP + Android APK to Builds/Archive/v0.2/, update Docs/PERFORMANCE_REPORT.md, and group future gameplay/visual improvements before rebuilding both platforms."
   }
 }
