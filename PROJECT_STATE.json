@@ -5,7 +5,7 @@
   "repositoryVisibility": "PRIVATE",
   "workspacePath": "C:\\Users\\KIIT\\Downloads\\3D_Game",
   "branch": "main",
-  "lastPushedCommit": "7ad2bcd",
+  "lastPushedCommit": "e9f3ab4",
   "unityVersion": "6000.3.30f1",
   "unityExecutable": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.3.30f1\\Editor\\Unity.exe",
   "renderPipeline": "URP 17.3.0",
@@ -14,14 +14,44 @@
     "android": "IL2CPP (arm64-v8a, minSdk 25, targetSdk 36)"
   },
   "currentVersion": "0.9.0",
-  "releaseClassification": "Playable Offline Alpha (v0.1-alpha preserved; v0.2 polish compiled & building)",
+  "releaseClassification": "Playable Offline Alpha (v0.1-alpha preserved; v0.2 Windows x64 ZIP built & 5-scene smoke-audited; v0.2 Android APK currently building)",
   "activeBackgroundProcess": {
-    "description": "Build-Windows.ps1 v0.2 build launched before handover pause",
-    "unityPid": 25136,
-    "powershellPid": 28016,
+    "description": "Build-Android.ps1 building v0.2 Android ARM64 IL2CPP APK (1110/1120 C++ objects done, linking libil2cpp.so)",
+    "unityPid": 27100,
+    "childPids": { "bee_backend": 28876, "clang++": 5452, "Unity.ILPP.Runner": 25900, "UnityHub": 10408 },
+    "logPath": "Logs/build-android.log",
+    "targetArtifact": "Builds/Android/ProjectFreedom.apk"
+  },
+  "v02WindowsPackage": {
+    "path": "Builds/ProjectFreedom-Windows-x64.zip",
+    "sizeLabel": "35.52 MB",
+    "sha256": "3031579C64E378AB632CF9C5236A0A4A8A97D4F1910266A8E93320B7707B3DA1",
+    "previousPreUiFixSha256": "3D5F17A5055CAF4DDB64D2D8850CAD8F4FD875D6A64281EC475E2F2663306FE1",
     "logPath": "Logs/build-windows.log",
-    "expectedOutputZip": "Builds/ProjectFreedom-Windows-x64.zip",
-    "note": "Do not terminate; inspect completion before starting any new Unity process."
+    "smokeTested": true,
+    "smokeAudit": {
+      "resolution": "1280x720",
+      "preset": "Low",
+      "gpu": "Intel(R) Iris(R) Xe Graphics",
+      "metricsPath": "TestResults/SmokeAudit/smoke_metrics.txt",
+      "playerLogPath": "Logs/player-v0.2-smoke.log",
+      "playerLogErrors": 0,
+      "saveExists": true,
+      "screenshots": [
+        "TestResults/SmokeAudit/MainMenu.png",
+        "TestResults/SmokeAudit/OpenWorld.png",
+        "TestResults/SmokeAudit/RacingArena.png",
+        "TestResults/SmokeAudit/CombatArena.png",
+        "TestResults/SmokeAudit/Garage.png"
+      ],
+      "scenes": {
+        "MainMenu": { "avgFps": 29.9, "avgFrameMs": 33.39, "worstFrameMs": 35.64, "allocatedMemMB": 66.4 },
+        "OpenWorld": { "avgFps": 30.0, "avgFrameMs": 33.35, "worstFrameMs": 33.86, "allocatedMemMB": 68.2 },
+        "RacingArena": { "avgFps": 27.6, "avgFrameMs": 36.22, "worstFrameMs": 125.09, "allocatedMemMB": 68.2 },
+        "CombatArena": { "avgFps": 28.7, "avgFrameMs": 34.88, "worstFrameMs": 123.27, "allocatedMemMB": 68.0 },
+        "Garage": { "avgFps": 29.9, "avgFrameMs": 33.40, "worstFrameMs": 34.35, "allocatedMemMB": 68.1 }
+      }
+    }
   },
   "verifiedTests": {
     "roslynDomainTests": { "passed": 7, "failed": 0, "script": "BuildScripts/Run-DomainTests.ps1" },
@@ -58,6 +88,6 @@
   ],
   "nextPendingTask": {
     "step": 1,
-    "action": "Verify completion of v0.2 Build-Windows.ps1 (PID 25136), run ProjectFreedom.exe -pf-smoke-audit to capture screenshots and real Iris Xe FPS/memory, then run Build-Android.ps1 for v0.2 APK without INTERNET permission."
+    "action": "Inspect Unity.exe PID 27100 and Logs/build-android.log for v0.2 APK completion; verify Builds/Android/ProjectFreedom.apk with aapt2 (confirm INTERNET permission removed) and apksigner; archive verified v0.2 Windows ZIP + Android APK to Builds/Archive/v0.2/, update Docs/PERFORMANCE_REPORT.md, and group future gameplay/visual improvements before rebuilding both platforms."
   }
 }

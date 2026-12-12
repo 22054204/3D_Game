@@ -15,9 +15,9 @@
 | **M4 — Open-World Integration** | 500×500m 5-district scene, 14 missions, shards, GaragePortal, minimap | **Compiled & PlayMode Tested** | `OpenWorld_MissionLifecycleAndGarageSceneLoad` & `Scenes_LoadAllGeneratedScenesCleanly` passed (`0` missing scripts). |
 | **M5 — Progression & Persistence** | XP/levels, credits, Garage, unlocks, atomic JSON save + `.bak` recovery | **Compiled, Smoke-Tested & Tested** | `SaveService_UnityJsonRoundTripAndBackupRecovery` passed; standalone `ProjectFreedom.exe` wrote real JSON save on exit. |
 | **M6 — Mobile & Cross-Platform** | SafeArea, touch joystick/look pad, sensor fallback, Android ARM64 APK | **v0.1 APK Packaged (Uninstalled)** | `Builds/Archive/v0.1-alpha/ProjectFreedom.apk` (`31.88 MB`, `arm64-v8a`, `apksigner` v2 verified); `unitywebrequest` removed for v0.2 APK. |
-| **M7 — Optimization & Polish** | Visual/animation upgrades, fog, `RuntimeSmokeAuditor`, v0.2 Windows build | **In Progress (v0.2 Win Building)** | v0.2 code compiled & passed `7/7` EditMode + `12/12` PlayMode; `Build-Windows.ps1` (`Unity.exe` PID `25136`) running in background; live FPS audit next. |
+| **M7 — Optimization & Polish** | Visual/animation upgrades, fog, `RuntimeSmokeAuditor`, v0.2 Windows build | **v0.2 Windows Packaged** | v0.2 code compiled & passed `7/7` EditMode + `12/12` PlayMode; `Builds/ProjectFreedom-Windows-x64.zip` (`35.52 MB`, SHA256 `3D5F17A5...6FE1`) completed with exit code 0; live `-pf-smoke-audit` next. |
 | **M8 — Optional LAN Multiplayer** | Isolated local Wi-Fi arena | **Deferred (P2)** | Hidden from UI until offline gameplay QA & v0.2 release pass finish. |
-| **M9 — Release QA** | Interactive gameplay audit, `-pf-smoke-audit`, v0.2 Android APK | **Pending** | Awaits completion of v0.2 Windows build (`PID 25136`). |
+| **M9 — Release QA** | Interactive gameplay audit, `-pf-smoke-audit`, v0.2 Android APK | **Pending** | Run `-pf-smoke-audit` on v0.2 Windows ZIP and rebuild v0.2 Android APK. |
 
 ## 2. Verified Artifacts & Tests
 - **Preserved v0.1-alpha Builds:** `Builds/Archive/v0.1-alpha/ProjectFreedom-Windows-x64.zip` (`35.51 MB`, SHA256 `1BD10059E2FD2EB456507AF49D99BFA377842095F8F1CF80F86A1F8DBB1E5281`) and `Builds/Archive/v0.1-alpha/ProjectFreedom.apk` (`31.88 MB`, SHA256 `66D4D6A5C784DA9CB5336F9E9B73AA2456CEA1A9BD141699D5F898EB5BDB4060`).

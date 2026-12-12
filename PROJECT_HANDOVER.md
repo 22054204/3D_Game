@@ -11,10 +11,10 @@
 - **Dedicated Private GitHub Repository:** `https://github.com/22054204/3D_Game.git` (keep **PRIVATE**; never change visibility or force-push)
 - **Local Workspace Root:** `C:\Users\KIIT\Downloads\3D_Game` (Unity project lives directly in repo root)
 - **Current Git Branch:** `main`
-- **Latest Committed & Pushed Revision (`origin/main`):** `7ad2bcd` (`Milestone 1.2 checkpoint: document verified v0.1-alpha Windows ZIP and Android APK builds`)
-- **Local Uncommitted Work Preserved in Workspace:** All v0.2 source, visual/animation/AI/HUD upgrades, `RuntimeSmokeAuditor.cs`, `Packages/manifest.json` (WebRequest removed), `.gitignore` (`.utmp/` added), and regenerated scenes/prefabs (compiled & verified via `Setup.ps1` + `7/7` EditMode + `12/12` PlayMode tests; **awaiting handover commit**).
-- **Current Version:** `0.9.0` in `PlayerSettings.bundleVersion` / `0.1.0-alpha` (archived builds) / `0.2.0-alpha-wip` (current workspace)
-- **Current Release Classification:** **Playable Offline Alpha (v0.1-alpha Built & Preserved for Windows x64 + Android ARM64; v0.2 Polish Compiled & Building)**
+- **Latest Committed & Pushed Revision (`origin/main` before this handover update):** `e9f3ab4` (`Handover checkpoint: v0.2 polish (7/7 EditMode, 12/12 PlayMode), PROJECT_HANDOVER.md, and PROJECT_STATE.json`)
+- **Work Since `e9f3ab4`:** Fixed `VerticalLayoutGroup.childControlHeight = true` in `Assets/Game/Scripts/UI/UIBuilderHelper.cs`, regenerated scenes/prefabs, rebuilt & packaged Windows x64 `v0.2` (`35.52 MB`), completed 5-scene standalone smoke audit (`0` log errors, ~27.6–30.0 FPS at 1280×720 Low on Intel Iris Xe), visually verified fixed UI screenshots, and launched `BuildScripts\Build-Android.ps1` (currently linking `libil2cpp.so`).
+- **Current Version:** `0.9.0` in `PlayerSettings.bundleVersion` / `0.1.0-alpha` (archived builds) / `0.2.0-alpha` (Windows ZIP built & audited; Android APK building)
+- **Current Release Classification:** **Playable Offline Alpha (`v0.1-alpha` preserved; `v0.2` Windows x64 built & 5-scene audited; `v0.2` Android APK linking)**
 - **Engine & Pipeline:** Unity 6.3 LTS (`6000.3.30f1`), C#, Universal Render Pipeline (`URP 17.3.0`), Unity Input System (`1.20.1`), AI Navigation (`2.0.17`), uGUI (`2.0.0`), Unity Test Framework (`1.6.0`)
 - **Target Platforms:** Windows x64 (priority 1, built & smoke-tested), Android ARM64 (priority 2, APK built & v2-signed), macOS & iOS (source/scripts ready; unbuilt/unverified — requires Mac + Xcode)
 
@@ -76,7 +76,8 @@ Project Freedom is an original, family-friendly, **100% offline-first** stylized
 | `5fad33a` | Fixed `ProjectFreedomProjectGenerator` (`using ProjectFreedom.AI`, `AndroidApiLevel25`, `URP_Renderer.asset` persistence, `ReadOnlySpan.Length`), split `MissionBeacon`/`CollectibleShard`/`ObjectiveGate` out of `WorldDistrictDirector.cs`, synced `GameManager` state on direct scene loads, added `GaragePortalTrigger.cs`, fixed PlayMode `Physics.SyncTransforms()`, passed `7/7` EditMode + `8/8` PlayMode, expanded to `11` PlayMode tests. |
 | `42317b6` | Regenerated all 6 scenes/6 prefabs/14 materials/URP assets cleanly, passed `7/7` EditMode + `11/11` PlayMode (`0` missing scripts), built & smoke-tested Windows x64 `v0.1-alpha` ZIP (`35.51 MB`, `0` errors), archived to `Builds/Archive/v0.1-alpha/`. |
 | `7ad2bcd` | Built & verified Android ARM64 `v0.1-alpha` APK (`31.88 MB`, `arm64-v8a`, `apksigner` v2 verified, `0` errors), archived to `Builds/Archive/v0.1-alpha/`, updated all docs, pushed `main` to `origin/main`. |
-| *(Uncommitted WIP)* | v0.2 polish: removed `unitywebrequest` module, added URP linear distance fog, enhanced `PlayerController` procedural animations, added `VehicleController` collision SFX, added `RacingAIController` next-waypoint corner anticipation, added `MainMenuUI` semi-transparent menu + `GameplayHUD` touch overlay toggle, upgraded `ProjectFreedomProjectGenerator` vehicle/character/bot/road/landmark geometry, added `RuntimeSmokeAuditor.cs` + 12th PlayMode test; `Setup.ps1` + `7/7` EditMode + `12/12` PlayMode **passed**; `Build-Windows.ps1` v0.2 **currently running in background** (`Unity.exe` PID `25136`). |
+| `e9f3ab4` | Handover checkpoint: committed v0.2 polish (`unitywebrequest` removed, URP fog, `PlayerController` procedural animations, `VehicleController` collision SFX, `RacingAIController` corner braking, `RuntimeSmokeAuditor.cs`, 12th PlayMode test), `7/7` EditMode + `12/12` PlayMode, initial `PROJECT_HANDOVER.md` + `PROJECT_STATE.json`; pushed to `origin/main`. |
+| *(Current Handover)* | Fixed `UIBuilderHelper.cs` (`vlg.childControlHeight = true;` resolving MainMenu & Garage header/stats/button overlap), rebuilt Windows x64 `v0.2` ZIP (`35.52 MB`, SHA256 `3031579C64E378AB632CF9C5236A0A4A8A97D4F1910266A8E93320B7707B3DA1`), passed 5-scene standalone `-pf-smoke-audit` (`27.6–30.0 FPS` at 1280×720 Low on Intel Iris Xe, `0` log errors, 5 clean screenshots inspected), started `Build-Android.ps1` (`Unity.exe` PID `27100`, linking `libil2cpp.so`). |
 
 ---
 
@@ -133,8 +134,8 @@ Project Freedom is an original, family-friendly, **100% offline-first** stylized
 | **Combat** | 3 Blasters, Health/Shield, Target Dummies, FSM Bots, 4 Modes | P0 | **IMPLEMENTED BUT NOT FULLY VERIFIED** | `Combat_ActorAndDummyRespondToRaycastFire` & `CombatArena_StartsMatchCleanly` passed; extended Survival wave / Arena interactive play pending. |
 | **Missions** | 14 Challenges (Menu + World Beacons + Gates + Shards + Rewards) | P0 | **IMPLEMENTED BUT NOT FULLY VERIFIED** | `MissionCatalog` (14) + `OpenWorld_MissionLifecycleAndGarageSceneLoad` passed; manual end-to-end completion of all 14 missions pending. |
 | **Graphics/Audio** | Low/Med/High URP Presets, Fog, Procedural Audio | P0 | **COMPLETED AND VERIFIED** (presets) / **IMPLEMENTED BUT NOT FULLY VERIFIED** (audio) | `URP_Renderer.asset` + 3 URP assets verified; `ProceduralAudioBank` compiled; speaker audio check pending. |
-| **Platforms** | Windows x64 Standalone Build | P0 | **COMPLETED AND VERIFIED** (v0.1-alpha) / **CURRENTLY IN DEVELOPMENT** (v0.2) | v0.1-alpha built, archived, extracted, launched (`99.97 MB` WorkingSet, `0` log errors); v0.2 build currently running in background (`PID 25136`). |
-| **Platforms** | Android ARM64 APK Build | P0 | **IMPLEMENTED BUT NOT FULLY VERIFIED** | v0.1-alpha APK (`31.88 MB`, `arm64-v8a`, v2 signed) built & verified with `aapt2`/`apksigner`; physical Android device install & touch testing unverified (`adb devices` empty). |
+| **Platforms** | Windows x64 Standalone Build | P0 | **COMPLETED AND VERIFIED** (`v0.1-alpha` & `v0.2`) | `v0.2` built (`Builds/ProjectFreedom-Windows-x64.zip`, `35.52 MB`, SHA256 `3031579C64E378AB632CF9C5236A0A4A8A97D4F1910266A8E93320B7707B3DA1`) & 5-scene `-pf-smoke-audit` passed (`27.6–30.0 FPS`, `66.4–68.2 MB` allocated, `0` log errors, all 5 PNGs visually verified). |
+| **Platforms** | Android ARM64 APK Build | P0 | **CURRENTLY IN DEVELOPMENT** (`v0.2` linking) / **IMPLEMENTED BUT NOT FULLY VERIFIED** (`v0.1-alpha`) | `v0.1-alpha` APK (`31.88 MB`, v2 signed) preserved; `v0.2` `Build-Android.ps1` actively linking `libil2cpp.so` (`Unity.exe` PID `27100`, `Logs/build-android.log`). Physical device testing unverified (`adb devices` empty). |
 | **Input** | Desktop KB/Mouse/Gamepad + Mobile Touch Overlay | P0 | **IMPLEMENTED BUT NOT FULLY VERIFIED** | `Player_MovesWithTouchInput` passed; manual touch/gamepad testing pending. |
 | **Input** | Optional Gyro Aim & Tilt Steering (w/ Touch Fallback) | P1 | **IMPLEMENTED BUT NOT FULLY VERIFIED** | Coded in `InputManager.cs` with calibration & deadzone; untested on physical phone sensors. |
 | **Platforms** | macOS `.app` & iOS Xcode Export | P1 | **BLOCKED** | Build scripts & `PlayerSettings` ready; blocked on lack of Mac + Xcode + Apple Developer signing. |
@@ -144,29 +145,32 @@ Project Freedom is an original, family-friendly, **100% offline-first** stylized
 
 ## 7. CURRENTLY IN PROGRESS — EXACT STOPPING POINT
 
-- **Current Milestone:** Moving from **v0.1-alpha** to **v0.2** (Visual/Animation/AI Polish + Live Runtime Audit & Performance Profiling).
-- **Exact Active Background Process at Handover:**
-  - `powershell` (`PID 28016`) -> `BuildScripts\Build-Windows.ps1` -> `Unity.exe` (`PID 25136`, started `15:50:43`) building the updated **v0.2 Windows x64** package into `Builds\Windows\ProjectFreedom.exe` and `Builds\ProjectFreedom-Windows-x64.zip`.
-  - **Log Path:** `C:\Users\KIIT\Downloads\3D_Game\Logs\build-windows.log`
-  - **Do NOT kill `PID 25136` or launch a competing Unity process** until it exits! Note that `Builds\Archive\v0.1-alpha\ProjectFreedom-Windows-x64.zip` is safe and untouched.
-- **Uncommitted Code/Asset Changes Included in v0.2 (Just Compiled & Passed 7/7 EditMode + 12/12 PlayMode):**
-  1. `Packages/manifest.json` & `Packages/packages-lock.json`: Removed unused `com.unity.modules.unitywebrequest` to eliminate `INTERNET` permission from Android APK.
-  2. `.gitignore`: Added `/.utmp/`.
-  3. `Assets/Game/Scripts/Core/RuntimeSmokeAuditor.cs` + `GameManager.cs` hook: Added optional `-pf-smoke-audit <outDir>` standalone benchmark & screenshot runner.
-  4. `Assets/Game/Scripts/GraphicsAndAudioManager.cs`: Added URP linear distance fog scaled to preset `viewDistance`.
-  5. `Assets/Game/Scripts/Player/PlayerController.cs`: Added idle breathing bob, jump pose, landing squash-and-stretch, sprint forward lean.
-  6. `Assets/Game/Scripts/Vehicles/VehicleController.cs`: Added throttled `OnCollisionEnter` impact SFX.
-  7. `Assets/Game/Scripts/AI/RacingAIController.cs`: Added next-waypoint corner-sharpness lookahead braking.
-  8. `Assets/Game/Scripts/UI/MainMenuUI.cs` & `GameplayHUD.cs`: Semi-transparent menu backdrop to reveal 3D showcase car; added Pause Menu `"Toggle Mobile Touch Overlay"` button.
-  9. `Assets/Game/Editor/ProjectFreedomProjectGenerator.cs` + regenerated Prefabs/Scenes: Added player visor/backpack, bot chest/shoulders, vehicle headlights/wing/lightbar, MainMenu showcase pad, OpenWorld road stripes & 4 district landmark towers.
-  10. `Assets/Game/Tests/PlayMode/GameplayPlayModeTests.cs`: Added 12th test `OpenWorld_MissionLifecycleAndGarageSceneLoad`.
-- **Exact Next Action for Next Agent:**
-  1. Check if `Unity.exe` (`PID 25136`) / `Build-Windows.ps1` finished cleanly (inspect `Logs\build-windows.log` & `Builds\ProjectFreedom-Windows-x64.zip`).
-  2. Extract `Builds\ProjectFreedom-Windows-x64.zip` to a temp dir and run:
-     `.\ProjectFreedom.exe -screen-width 1280 -screen-height 720 -screen-fullscreen 0 -pf-smoke-audit "C:\Users\KIIT\Downloads\3D_Game\TestResults\SmokeAudit" -logFile "C:\Users\KIIT\Downloads\3D_Game\Logs\player-v0.2-smoke.log"`
-     Inspect `TestResults\SmokeAudit\smoke_metrics.txt` + generated screenshots (`MainMenu.png`, `OpenWorld.png`, `RacingArena.png`, `CombatArena.png`, `Garage.png`) + `player-v0.2-smoke.log`.
-  3. Run `BuildScripts\Build-Android.ps1` to produce v0.2 `Builds\Android\ProjectFreedom.apk` (verifying `android.permission.INTERNET` is now gone via `aapt2`).
-  4. Archive verified v0.2 builds in `Builds\Archive\v0.2\`, update `Docs\PERFORMANCE_REPORT.md` with genuine measured FPS/memory, refresh `ProjectFreedom-Source.zip`, and commit/push.
+- **Current Milestone:** `v0.2` Windows x64 verification **COMPLETE**; `v0.2` Android ARM64 APK build **CURRENTLY RUNNING** in background.
+- **Completed Since `e9f3ab4`:**
+  1. Visual screenshot audit of the first `v0.2` Windows ZIP (`SHA256 3D5F17A5055CAF4DDB64D2D8850CAD8F4FD875D6A64281EC475E2F2663306FE1`) spotted header/stats text overlap in `MainMenu.png` and `Garage.png`.
+  2. **UI Fix (`Assets/Game/Scripts/UI/UIBuilderHelper.cs`):** Changed `vlg.childControlHeight = false;` -> `vlg.childControlHeight = true;` in `AddVerticalLayout()`, fixing all `MainMenu`, `Garage`, and `GameplayHUD` vertical layout sizing. *(Note: UI layout fix was validated via clean Windows rebuild + 5-scene standalone smoke audit & visual PNG inspection; `Test-Unity.ps1` EditMode/PlayMode has not been re-run after that 1-line UI change per user instruction.)*
+  3. **Verified Windows `v0.2` Build:** `Builds\ProjectFreedom-Windows-x64.zip` (`35.52 MB`, SHA256 `3031579C64E378AB632CF9C5236A0A4A8A97D4F1910266A8E93320B7707B3DA1`, `Logs\build-windows.log`, `0` errors).
+  4. **Verified 5-Scene Standalone Smoke Audit (`1280×720`, `Low` preset on `Intel(R) Iris(R) Xe Graphics`, Direct3D 11):**
+     - `MainMenu`: `AvgFPS=29.9 | AvgFrameMs=33.39 | WorstFrameMs=35.64 | AllocatedMemMB=66.4`
+     - `OpenWorld`: `AvgFPS=30.0 | AvgFrameMs=33.35 | WorstFrameMs=33.86 | AllocatedMemMB=68.2`
+     - `RacingArena`: `AvgFPS=27.6 | AvgFrameMs=36.22 | WorstFrameMs=125.09 | AllocatedMemMB=68.2`
+     - `CombatArena`: `AvgFPS=28.7 | AvgFrameMs=34.88 | WorstFrameMs=123.27 | AllocatedMemMB=68.0`
+     - `Garage`: `AvgFPS=29.9 | AvgFrameMs=33.40 | WorstFrameMs=34.35 | AllocatedMemMB=68.1`
+     - `PresetSwitch`: `Low(0) -> Medium(1) -> High(2) -> Low(0)`, `SaveExists=True`, `PlayerLogErrorHits=0`.
+     - **Outputs:** `TestResults\SmokeAudit\smoke_metrics.txt`, `Logs\player-v0.2-smoke.log`, and verified screenshots `TestResults\SmokeAudit\{MainMenu,OpenWorld,RacingArena,CombatArena,Garage}.png`.
+- **Exact Active Background Process at Handover (DO NOT KILL OR DUPLICATE):**
+  - `BuildScripts\Build-Android.ps1` -> `Unity.exe` (`PID 27100`) with `bee_backend.exe` (`PID 28876`), `clang++.exe` (`PID 5452`), `Unity.ILPP.Runner.exe` (`PID 25900`), and `Unity Hub` (`PID 10408`).
+  - **Last Observed Stage (`Logs\build-android.log`):** `[1110/1120]` ARM64 C++ object compilation completed; actively running `Link_Android_arm64 Library/Bee/artifacts/Android/d8kzr/libil2cpp.so` (`[BUSY 36s]`) prior to Gradle `assembleRelease`.
+  - **Important Note:** `Builds\Android\ProjectFreedom.apk` currently on disk (`33,431,920` bytes, `12/12/2026 14:18:10`) is still the **old `v0.1-alpha` file** until Gradle finishes packaging and overwrites it.
+- **Modified Files Since `e9f3ab4`:** `Assets/Game/Scripts/UI/UIBuilderHelper.cs`, regenerated `Assets/Game/Scenes/*.unity` & `Assets/Game/Prefabs/**/*.prefab`, `Docs/DEVELOPMENT_STATUS.md`, `PROJECT_HANDOVER.md`, `PROJECT_STATE.json`.
+- **Remaining Unverified Functionality:**
+  1. `v0.2` Android APK completion + `aapt2`/`apksigner` inspection (verifying `android.permission.INTERNET` removal) + physical Android phone install/touch/gyro/tilt runtime testing.
+  2. Interactive human playthrough across all 14 missions, 3 racing tracks × 4 race modes, 4 combat modes, Garage upgrades/customization, audio balance, gamepad controls, and extended soak test.
+  3. macOS/iOS builds (blocked without Mac + Xcode + Apple signing); optional local Wi-Fi multiplayer (`P2`, deferred).
+- **Exact Next Unfinished Development Task:**
+  1. Check `Get-Process Unity -ErrorAction SilentlyContinue` and `Logs\build-android.log` to see if `Unity.exe` (`PID 27100`) finished producing `v0.2` `Builds\Android\ProjectFreedom.apk` (if still running, wait for it cleanly once rather than polling).
+  2. Verify the finished `v0.2` `Builds\Android\ProjectFreedom.apk` with `aapt2 dump permissions/badging` and `apksigner verify --print-certs`.
+  3. Archive verified `v0.2` builds into `Builds\Archive\v0.2\`, update `Docs\PERFORMANCE_REPORT.md` & `Builds\ProjectFreedom-Source.zip`, and **group future gameplay/visual improvements together before rebuilding Windows and Android** (avoid rebuilding both platforms after minor single fixes).
 
 ---
 
@@ -220,13 +224,13 @@ Project Freedom is an original, family-friendly, **100% offline-first** stylized
 ### Known Unresolved Issues
 - **Medium (`KI-003`):** Physical Android device runtime (`ProjectFreedom.apk`) unverified (`adb devices` had 0 phones connected).
 - **Medium (`KI-006`):** Live in-game FPS/memory across `OpenWorld`, `RacingArena`, and `CombatArena` + full interactive playthrough of all 14 missions / 3 races / 4 combat modes still pending (`RuntimeSmokeAuditor` ready for v0.2 EXE).
-- **Low (`KI-004`):** `v0.1-alpha` APK had `android.permission.INTERNET` due to `unitywebrequest` module; removed in v0.2 `manifest.json` (needs v0.2 APK rebuild to verify gone).
+- **Low (`KI-004`):** `v0.1-alpha` APK had `android.permission.INTERNET` due to `unitywebrequest` module; removed in `manifest.json` (`e9f3ab4`), awaiting completion of running `v0.2` Android build (`PID 27100`) to verify via `aapt2`.
 - **Info (`KI-005`):** Gyro aim & tilt steering untested on physical mobile sensors (kept off by default; touch fallback works).
 - **Info (`KI-002`):** macOS `.app` & iOS `.ipa` blocked on Windows host (no Mac/Xcode).
 
 ### Remaining Roadmap
-- **P0:** Wait for active v0.2 `Build-Windows.ps1` (`PID 25136`), run `-pf-smoke-audit` for genuine multi-scene FPS/memory + screenshots, rebuild v0.2 Android APK (`Builds/Android/ProjectFreedom.apk`), verify all 14 missions / 3 tracks / 4 combat modes / save-load, update `Docs/PERFORMANCE_REPORT.md` & `ProjectFreedom-Source.zip`.
-- **P1:** Additional visual polish, audio balance, gamepad pass, physical Android APK test (if phone attached), 30-min soak test.
+- **P0:** Inspect running `v0.2` Android build (`PID 27100` / `Logs/build-android.log`), verify `Builds/Android/ProjectFreedom.apk` (`aapt2` + `apksigner`), archive `v0.2` Windows ZIP + Android APK to `Builds/Archive/v0.2/`, verify all 14 missions / 3 tracks / 4 combat modes / save-load interactively, update `Docs/PERFORMANCE_REPORT.md` & `ProjectFreedom-Source.zip`.
+- **P1:** Group remaining visual, audio balance, gamepad, and gameplay polish improvements together before generating future Windows + Android builds; physical Android APK test (if phone attached), 30-min soak test.
 - **P2:** Optional isolated LAN multiplayer (only if offline game is 100% solid).
 
 ---
@@ -234,16 +238,15 @@ Project Freedom is an original, family-friendly, **100% offline-first** stylized
 ## 12. AI Quota Conservation & Design Decisions
 
 - **Architecture Rationale:** Pure C# `Domain` enables 1-second unit tests via `csc.exe` without booting Unity; programmatic `ProjectFreedomProjectGenerator` keeps scenes/prefabs reproducible in Git; 2D UI `MinimapController` avoids secondary render cameras on Intel Iris Xe; `UnityEngine.UI.Text` avoids TMP Essential Resources modal dialogs in headless CLI runs.
-- **Quota Conservation Rules:** Do NOT re-scan unchanged files, do NOT re-run `Setup.ps1` or `Test-Unity.ps1` unless code/assets changed, keep `Library/Bee` and IL2CPP caches intact (never delete `Library/`), monitor long Unity/Gradle builds with a single `WaitForExit()` script instead of polling every 15 seconds, and commit/push after every milestone.
+- **Quota Conservation Rules:** Group related gameplay/UI/visual improvements together before running Windows + Android builds (avoid rebuilding both platforms after every minor change), do NOT re-scan unchanged files, do NOT re-run `Setup.ps1` or `Test-Unity.ps1` unless code/assets changed, keep `Library/Bee` and IL2CPP caches intact (never delete `Library/`), monitor long Unity/Gradle builds cleanly instead of polling frequently, and commit/push after every milestone.
 
 ---
 
 ## NEXT AGENT — START HERE
 
-1. **DO NOT start from scratch, reinstall tools, or discard uncommitted files.**
-2. Check if the background Windows build process (`Unity.exe` PID `25136` / `Build-Windows.ps1`) has finished:
-   - Inspect `Get-Process Unity -ErrorAction SilentlyContinue`, `Logs\build-windows.log`, and `Builds\ProjectFreedom-Windows-x64.zip`.
-3. Once `Builds\ProjectFreedom-Windows-x64.zip` (v0.2) completes:
-   - Extract it to a temp directory and launch `ProjectFreedom.exe -screen-width 1280 -screen-height 720 -screen-fullscreen 0 -pf-smoke-audit "C:\Users\KIIT\Downloads\3D_Game\TestResults\SmokeAudit" -logFile "C:\Users\KIIT\Downloads\3D_Game\Logs\player-v0.2-smoke.log"` to capture real screenshots (`MainMenu.png`, `OpenWorld.png`, `RacingArena.png`, `CombatArena.png`, `Garage.png`) and real Iris Xe FPS/memory metrics.
-4. Ensure Unity Hub is running, then run `powershell -ExecutionPolicy Bypass -File .\BuildScripts\Build-Android.ps1 -UnityPath "C:\Program Files\Unity\Hub\Editor\6000.3.30f1\Editor\Unity.exe"` to produce the v0.2 `ProjectFreedom.apk` (confirming `INTERNET` permission was dropped via `aapt2`).
-5. Archive verified v0.2 artifacts in `Builds\Archive\v0.2\`, update `Docs\PERFORMANCE_REPORT.md`, `Docs\DEVELOPMENT_STATUS.md`, `KNOWN_ISSUES.md`, `README.md`, refresh `Builds\ProjectFreedom-Source.zip`, and commit/push to `https://github.com/22054204/3D_Game.git` (`main`).
+1. **DO NOT start from scratch, reinstall tools, kill running `Unity.exe` (`PID 27100`), or discard local files.**
+2. Check if the background Android build (`Unity.exe` PID `27100` / `Build-Android.ps1`) has finished:
+   - Inspect `Get-Process Unity -ErrorAction SilentlyContinue`, `Logs\build-android.log`, and `Builds\Android\ProjectFreedom.apk` (confirm size/timestamp updated beyond `v0.1-alpha`'s `33,431,920` bytes from `14:18:10`).
+3. Verify the finished `v0.2` APK with `aapt2` (confirming `android.permission.INTERNET` is absent) and `apksigner`, then archive verified `v0.2` artifacts (`ProjectFreedom-Windows-x64.zip` + `ProjectFreedom.apk`) into `Builds\Archive\v0.2\`.
+4. Update `Docs\PERFORMANCE_REPORT.md` (with the `TestResults\SmokeAudit\smoke_metrics.txt` numbers), `Docs\DEVELOPMENT_STATUS.md`, `KNOWN_ISSUES.md`, `README.md`, and refresh `Builds\ProjectFreedom-Source.zip`.
+5. For future iterations, **batch related gameplay/visual fixes together** before invoking `Build-Windows.ps1` and `Build-Android.ps1`, and commit/push verified checkpoints to `https://github.com/22054204/3D_Game.git` (`main`).

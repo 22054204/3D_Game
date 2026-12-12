@@ -129,7 +129,7 @@ namespace ProjectFreedom.UI
             vlg.spacing = spacing;
             vlg.padding = new RectOffset(padding, padding, padding, padding);
             vlg.childControlWidth = true;
-            vlg.childControlHeight = false;
+            vlg.childControlHeight = true;
             vlg.childForceExpandWidth = true;
             vlg.childForceExpandHeight = false;
             return vlg;
