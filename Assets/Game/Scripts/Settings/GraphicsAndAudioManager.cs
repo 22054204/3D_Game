@@ -94,6 +94,12 @@ namespace ProjectFreedom.Settings
                 }
             }
 
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.Linear;
+            RenderSettings.fogColor = new Color(0.68f, 0.80f, 0.92f);
+            RenderSettings.fogStartDistance = settings.viewDistance * 0.55f;
+            RenderSettings.fogEndDistance = settings.viewDistance * 0.96f;
+
             AudioListener.volume = settings.muted ? 0f : settings.masterVolume;
             if (_musicSource != null) _musicSource.volume = settings.musicVolume * 0.45f;
             if (_ambienceSource != null) _ambienceSource.volume = settings.ambienceVolume * 0.5f;

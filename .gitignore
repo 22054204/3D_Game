@@ -9,6 +9,7 @@
 /[Mm]emory[Cc]aptures/
 /[Rr]ecordings/
 /[Tt]est[Rr]esults/
+/.utmp/
 
 # Asset Store / Package cache / Addressables
 /[Aa]ssets/AssetStoreTools*

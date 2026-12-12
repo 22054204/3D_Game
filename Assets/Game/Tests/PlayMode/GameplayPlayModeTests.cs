@@ -311,5 +311,26 @@ namespace ProjectFreedom.Tests.PlayMode
                 if (System.IO.Directory.Exists(dir)) System.IO.Directory.Delete(dir, true);
             }
         }
+
+        [UnityTest]
+        public IEnumerator OpenWorld_MissionLifecycleAndGarageSceneLoad()
+        {
+            var op = SceneManager.LoadSceneAsync("OpenWorld");
+            while (!op.isDone) yield return null;
+            yield return null;
+
+            var mm = Object.FindFirstObjectByType<MissionManager>();
+            Assert.IsNotNull(mm);
+            int startCredits = GameManager.Instance.CurrentSave.progression.credits;
+            Assert.IsTrue(mm.StartMission("mis_01_drive_tutorial"));
+            for (int i = 0; i < 4; i++) mm.AdvanceActiveObjective(1);
+            Assert.AreEqual(MissionStatus.Completed, mm.ActiveMission.Status);
+            Assert.Greater(GameManager.Instance.CurrentSave.progression.credits, startCredits);
+
+            var opGarage = SceneManager.LoadSceneAsync("Garage");
+            while (!opGarage.isDone) yield return null;
+            yield return null;
+            Assert.IsNotNull(Object.FindFirstObjectByType<GarageUI>());
+        }
     }
 }

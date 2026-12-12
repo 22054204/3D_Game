@@ -1,0 +1,63 @@
+{
+  "projectName": "Project Freedom",
+  "repositoryName": "3D_Game",
+  "repositoryUrl": "https://github.com/22054204/3D_Game.git",
+  "repositoryVisibility": "PRIVATE",
+  "workspacePath": "C:\\Users\\KIIT\\Downloads\\3D_Game",
+  "branch": "main",
+  "lastPushedCommit": "7ad2bcd",
+  "unityVersion": "6000.3.30f1",
+  "unityExecutable": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.3.30f1\\Editor\\Unity.exe",
+  "renderPipeline": "URP 17.3.0",
+  "scriptingBackends": {
+    "windowsStandalone": "Mono2x",
+    "android": "IL2CPP (arm64-v8a, minSdk 25, targetSdk 36)"
+  },
+  "currentVersion": "0.9.0",
+  "releaseClassification": "Playable Offline Alpha (v0.1-alpha preserved; v0.2 polish compiled & building)",
+  "activeBackgroundProcess": {
+    "description": "Build-Windows.ps1 v0.2 build launched before handover pause",
+    "unityPid": 25136,
+    "powershellPid": 28016,
+    "logPath": "Logs/build-windows.log",
+    "expectedOutputZip": "Builds/ProjectFreedom-Windows-x64.zip",
+    "note": "Do not terminate; inspect completion before starting any new Unity process."
+  },
+  "verifiedTests": {
+    "roslynDomainTests": { "passed": 7, "failed": 0, "script": "BuildScripts/Run-DomainTests.ps1" },
+    "unityEditMode": { "passed": 7, "failed": 0, "skipped": 0, "durationSec": 0.278, "xml": "TestResults/EditMode-results.xml" },
+    "unityPlayMode": { "passed": 12, "failed": 0, "skipped": 0, "durationSec": 23.093, "xml": "TestResults/PlayMode-results.xml", "missingScripts": 0 },
+    "windowsV01SmokeTest": { "resolution": "1280x720", "workingSetMB": 99.97, "privateMemMB": 169.82, "playerLogErrors": 0, "saveWritten": true }
+  },
+  "preservedArtifacts": {
+    "windowsAlphaZip": {
+      "path": "Builds/Archive/v0.1-alpha/ProjectFreedom-Windows-x64.zip",
+      "sizeBytes": 37232429,
+      "sha256": "1BD10059E2FD2EB456507AF49D99BFA377842095F8F1CF80F86A1F8DBB1E5281",
+      "commit": "42317b6"
+    },
+    "androidAlphaApk": {
+      "path": "Builds/Archive/v0.1-alpha/ProjectFreedom.apk",
+      "sizeBytes": 33431920,
+      "sha256": "66D4D6A5C784DA9CB5336F9E9B73AA2456CEA1A9BD141699D5F898EB5BDB4060",
+      "commit": "7ad2bcd",
+      "apksignerV2": true,
+      "physicalDeviceTested": false
+    },
+    "sourceArchive": {
+      "path": "Builds/ProjectFreedom-Source.zip",
+      "sizeBytes": 107646,
+      "sha256": "B5BDB83C287C870EB9A61878187910C32E122588456991BBC8C1C6B1B2A8FA8A",
+      "commit": "9e68c7c"
+    }
+  },
+  "blockers": [
+    "Unity Hub 4.0.3 MSIX must be running before Unity -batchmode commands (licensing client dependency).",
+    "No physical Android device connected via adb (Android runtime unverified on device).",
+    "macOS/iOS builds blocked on Windows host (requires Mac + Xcode + Apple signing)."
+  ],
+  "nextPendingTask": {
+    "step": 1,
+    "action": "Verify completion of v0.2 Build-Windows.ps1 (PID 25136), run ProjectFreedom.exe -pf-smoke-audit to capture screenshots and real Iris Xe FPS/memory, then run Build-Android.ps1 for v0.2 APK without INTERNET permission."
+  }
+}

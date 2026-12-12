@@ -58,6 +58,16 @@ namespace ProjectFreedom.Core
             GraphicsAndAudio.Initialize();
 
             LoadProfile();
+
+            string[] args = Environment.GetCommandLineArgs();
+            for (int i = 0; i < args.Length - 1; i++)
+            {
+                if (args[i] == "-pf-smoke-audit" && !string.IsNullOrWhiteSpace(args[i + 1]))
+                {
+                    gameObject.AddComponent<RuntimeSmokeAuditor>().Begin(args[i + 1]);
+                    break;
+                }
+            }
         }
 
         private void LoadProfile()

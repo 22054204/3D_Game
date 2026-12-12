@@ -65,6 +65,14 @@ namespace ProjectFreedom.AI
             Vector3 localDir = transform.InverseTransformDirection(toTarget.normalized);
             float desiredSteer = Mathf.Clamp(localDir.x * 2.1f, -1f, 1f);
 
+            // Lookahead to next waypoint for corner-speed braking anticipation
+            int nextIdx = (_currentWaypointIndex + 1) % _waypoints.Length;
+            Vector3 nextSeg = (_waypoints[nextIdx].position - targetPos);
+            nextSeg.y = 0f;
+            float upcomingBend = (toTarget.sqrMagnitude > 1f && nextSeg.sqrMagnitude > 1f)
+                ? 1f - Mathf.Clamp01(Vector3.Dot(toTarget.normalized, nextSeg.normalized))
+                : 0f;
+
             // Simple obstacle avoidance whiskers
             if (Physics.Raycast(transform.position + Vector3.up * 0.6f, transform.forward, out RaycastHit fwdHit, 7.5f, ~0, QueryTriggerInteraction.Ignore))
             {
@@ -77,7 +85,7 @@ namespace ProjectFreedom.AI
 
             _vehicle.SteerInput = Mathf.Lerp(_vehicle.SteerInput, desiredSteer, _reactionLerp * Time.deltaTime);
 
-            float cornerSharpness = Mathf.Abs(desiredSteer);
+            float cornerSharpness = Mathf.Max(Mathf.Abs(desiredSteer), upcomingBend * 0.85f);
             float targetMaxSpeed = _vehicle.Spec.maxSpeedKmh * _speedFactor * (cornerSharpness > 0.55f ? 0.62f : 1.0f);
 
             if (_vehicle.CurrentSpeedKmh > targetMaxSpeed)

@@ -254,6 +254,22 @@ namespace ProjectFreedom.Editor
             head.transform.localScale = new Vector3(0.32f, 0.34f, 0.32f);
             head.GetComponent<Renderer>().sharedMaterial = mats["PlayerAccent"];
 
+            var visor = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            visor.name = "Visor";
+            Object.DestroyImmediate(visor.GetComponent<Collider>());
+            visor.transform.SetParent(head.transform, false);
+            visor.transform.localPosition = new Vector3(0f, 0.08f, 0.42f);
+            visor.transform.localScale = new Vector3(0.68f, 0.24f, 0.32f);
+            visor.GetComponent<Renderer>().sharedMaterial = mats["Beacon"];
+
+            var pack = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            pack.name = "BackpackCore";
+            Object.DestroyImmediate(pack.GetComponent<Collider>());
+            pack.transform.SetParent(visual.transform, false);
+            pack.transform.localPosition = new Vector3(0f, 1.12f, -0.22f);
+            pack.transform.localScale = new Vector3(0.32f, 0.42f, 0.16f);
+            pack.GetComponent<Renderer>().sharedMaterial = mats["PlayerAccent"];
+
             GameObject MakeLimb(string name, Vector3 pos, Vector3 scale, Material m)
             {
                 var pivot = new GameObject(name);
@@ -328,6 +344,20 @@ namespace ProjectFreedom.Editor
             visor.transform.localPosition = new Vector3(0f, 1.48f, 0.35f);
             visor.transform.localScale = new Vector3(0.45f, 0.14f, 0.22f);
             visor.GetComponent<Renderer>().sharedMaterial = mats["Beacon"];
+
+            var chest = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            Object.DestroyImmediate(chest.GetComponent<Collider>());
+            chest.transform.SetParent(root.transform, false);
+            chest.transform.localPosition = new Vector3(0f, 1.10f, 0.04f);
+            chest.transform.localScale = new Vector3(0.62f, 0.52f, 0.44f);
+            chest.GetComponent<Renderer>().sharedMaterial = mats["Industrial"];
+
+            var shoulders = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            Object.DestroyImmediate(shoulders.GetComponent<Collider>());
+            shoulders.transform.SetParent(root.transform, false);
+            shoulders.transform.localPosition = new Vector3(0f, 1.32f, 0f);
+            shoulders.transform.localScale = new Vector3(0.92f, 0.18f, 0.36f);
+            shoulders.GetComponent<Renderer>().sharedMaterial = mats["Wheel"];
 
             root.AddComponent<CombatActor>();
             root.AddComponent<EnemyAIController>();
@@ -421,6 +451,26 @@ namespace ProjectFreedom.Editor
                 bl.transform.localPosition = new Vector3(i == 0 ? -0.68f : 0.68f, 0.68f, -2.06f);
                 bl.transform.localScale = new Vector3(0.32f, 0.14f, 0.08f);
                 brakeLights[i] = bl.GetComponent<Renderer>();
+
+                var hl = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                Object.DestroyImmediate(hl.GetComponent<Collider>());
+                hl.transform.SetParent(root.transform, false);
+                hl.transform.localPosition = new Vector3(i == 0 ? -0.68f : 0.68f, 0.66f, 2.04f);
+                hl.transform.localScale = new Vector3(0.28f, 0.14f, 0.08f);
+                hl.GetComponent<Renderer>().sharedMaterial = mats["Shard"];
+            }
+
+            if (archetype == VehicleArchetype.SportsCoupe)
+            {
+                var wing = MakeBlock(root.transform, "RearWing", Vector3.zero, new Vector3(1.85f, 0.10f, 0.42f), mats["Wheel"]);
+                Object.DestroyImmediate(wing.GetComponent<Collider>());
+                wing.transform.localPosition = new Vector3(0f, 1.18f, -1.88f);
+            }
+            else if (archetype == VehicleArchetype.OffroadBuggy)
+            {
+                var rack = MakeBlock(root.transform, "LightBar", Vector3.zero, new Vector3(1.30f, 0.14f, 0.24f), mats["Shard"]);
+                Object.DestroyImmediate(rack.GetComponent<Collider>());
+                rack.transform.localPosition = new Vector3(0f, 1.52f, 0.25f);
             }
 
             var vc = root.AddComponent<VehicleController>();
@@ -454,8 +504,13 @@ namespace ProjectFreedom.Editor
             new GameObject("InputManager").AddComponent<InputManager>();
             new GameObject("MainMenuUI").AddComponent<MainMenuUI>();
 
+            var pad = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            pad.name = "MenuShowcasePad";
+            pad.transform.position = new Vector3(2.8f, -0.05f, 6.5f);
+            pad.transform.localScale = new Vector3(5.6f, 0.12f, 5.6f);
+
             var showcase = (GameObject)PrefabUtility.InstantiatePrefab(displayVehiclePrefab);
-            showcase.transform.position = new Vector3(2.8f, 0.1f, 6.5f);
+            showcase.transform.position = new Vector3(2.8f, 0.12f, 6.5f);
             showcase.transform.rotation = Quaternion.Euler(0f, -145f, 0f);
             Object.DestroyImmediate(showcase.GetComponent<VehicleController>());
             Object.DestroyImmediate(showcase.GetComponent<Rigidbody>());
@@ -490,9 +545,23 @@ namespace ProjectFreedom.Editor
             MakeBlock(worldRoot.transform, "Wall_E", new Vector3(252f, 3f, 0f), new Vector3(4f, 8f, 508f), mats["Industrial"]);
             MakeBlock(worldRoot.transform, "Wall_W", new Vector3(-252f, 3f, 0f), new Vector3(4f, 8f, 508f), mats["Industrial"]);
 
-            // Main cross-valley road network
+            // Main cross-valley road network + dashed center stripes
             MakeBlock(worldRoot.transform, "Road_NS", new Vector3(0f, 0.02f, 0f), new Vector3(14f, 0.05f, 480f), mats["Road"]);
             MakeBlock(worldRoot.transform, "Road_EW", new Vector3(0f, 0.02f, 0f), new Vector3(480f, 0.05f, 14f), mats["Road"]);
+            for (int s = -220; s <= 220; s += 20)
+            {
+                if (Mathf.Abs(s) < 25) continue;
+                var stN = MakeBlock(worldRoot.transform, $"Stripe_NS_{s}", new Vector3(0f, 0.05f, s), new Vector3(0.4f, 0.02f, 8f), mats["Shard"]);
+                Object.DestroyImmediate(stN.GetComponent<Collider>());
+                var stE = MakeBlock(worldRoot.transform, $"Stripe_EW_{s}", new Vector3(s, 0.05f, 0f), new Vector3(8f, 0.02f, 0.4f), mats["Shard"]);
+                Object.DestroyImmediate(stE.GetComponent<Collider>());
+            }
+
+            // District Sky Landmarks
+            MakeBlock(worldRoot.transform, "Landmark_Urban", new Vector3(-130f, 16f, 120f), new Vector3(4f, 32f, 4f), mats["Beacon"]);
+            MakeBlock(worldRoot.transform, "Landmark_Industrial", new Vector3(130f, 14f, 120f), new Vector3(4f, 28f, 4f), mats["Target"]);
+            MakeBlock(worldRoot.transform, "Landmark_Countryside", new Vector3(-130f, 12f, -120f), new Vector3(4f, 24f, 4f), mats["Countryside"]);
+            MakeBlock(worldRoot.transform, "Landmark_Desert", new Vector3(130f, 14f, -120f), new Vector3(4f, 28f, 4f), mats["Shard"]);
 
             // 1. Recreational Hub (Center)
             MakeBlock(worldRoot.transform, "Hub_Pad", new Vector3(0f, 0.03f, 0f), new Vector3(54f, 0.06f, 54f), mats["Hub"]);

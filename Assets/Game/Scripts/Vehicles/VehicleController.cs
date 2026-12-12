@@ -33,6 +33,7 @@ namespace ProjectFreedom.Vehicles
         private AudioSource _engineAudio;
         private float _wheelSpinAngle;
         private float _flippedTimer;
+        private float _lastCollisionSfxTime;
         private bool _canDrive = true;
 
         public bool CanDrive
@@ -281,6 +282,16 @@ namespace ProjectFreedom.Vehicles
             if (_engineAudio == null || !_engineAudio.isPlaying) return;
             float speedRatio = Mathf.Clamp01(CurrentSpeedKmh / Mathf.Max(10f, Spec.maxSpeedKmh));
             _engineAudio.pitch = Mathf.Lerp(0.75f, 2.05f, speedRatio);
+        }
+
+        private void OnCollisionEnter(Collision collision)
+        {
+            if (!IsPlayerDriven || Time.unscaledTime - _lastCollisionSfxTime < 0.25f) return;
+            if (collision.relativeVelocity.magnitude > 4.5f)
+            {
+                _lastCollisionSfxTime = Time.unscaledTime;
+                GameManager.Instance?.GraphicsAndAudio.PlaySfx("hit_spark", 0.6f);
+            }
         }
     }
 }

@@ -33,6 +33,9 @@ namespace ProjectFreedom.Player
         private Vector3 _lastSafePosition;
         private float _coyoteTimer;
         private float _animTime;
+        private float _idleTime;
+        private float _landingSquash;
+        private bool _wasGrounded = true;
         private bool _controlsEnabled = true;
 
         public bool ControlsEnabled
@@ -138,6 +141,13 @@ namespace ProjectFreedom.Player
 
             _cc.Move((_horizontalVel + Vector3.up * _verticalVel) * Time.deltaTime);
 
+            if (_cc.isGrounded && !_wasGrounded && _verticalVel < -5f)
+            {
+                _landingSquash = 0.22f;
+            }
+            _wasGrounded = _cc.isGrounded;
+            if (_landingSquash > 0f) _landingSquash = Mathf.Max(0f, _landingSquash - Time.deltaTime * 1.4f);
+
             // Orientation
             if (aim)
             {
@@ -150,37 +160,55 @@ namespace ProjectFreedom.Player
                 transform.rotation = Quaternion.Slerp(transform.rotation, moveRot, 12f * Time.deltaTime);
             }
 
-            AnimateProceduralRig(crouch, aim);
+            AnimateProceduralRig(crouch, aim, sprint);
         }
 
-        private void AnimateProceduralRig(bool crouch, bool aim)
+        private void AnimateProceduralRig(bool crouch, bool aim, bool sprint)
         {
+            _idleTime += Time.deltaTime * 2.4f;
+            float speed = _horizontalVel.magnitude;
+
             if (visualRoot != null)
             {
-                float targetScaleY = crouch ? 0.72f : 1.0f;
+                float targetScaleY = (crouch ? 0.72f : 1.0f) - _landingSquash * 0.5f;
+                float targetScaleXZ = 1.0f + _landingSquash * 0.25f;
                 Vector3 s = visualRoot.localScale;
-                s.y = Mathf.Lerp(s.y, targetScaleY, 12f * Time.deltaTime);
+                s.x = Mathf.Lerp(s.x, targetScaleXZ, 14f * Time.deltaTime);
+                s.y = Mathf.Lerp(s.y, targetScaleY, 14f * Time.deltaTime);
+                s.z = Mathf.Lerp(s.z, targetScaleXZ, 14f * Time.deltaTime);
                 visualRoot.localScale = s;
+
+                float forwardLean = (speed > 0.5f && _cc.isGrounded) ? (sprint ? 11f : 5f) : 0f;
+                float breatheY = speed < 0.2f ? Mathf.Sin(_idleTime) * 0.02f : 0f;
+                visualRoot.localPosition = new Vector3(0f, breatheY, 0f);
+                visualRoot.localRotation = Quaternion.Slerp(visualRoot.localRotation, Quaternion.Euler(forwardLean, 0f, 0f), 10f * Time.deltaTime);
             }
 
-            float speed = _horizontalVel.magnitude;
-            if (speed > 0.25f && _cc.isGrounded)
+            if (!_cc.isGrounded)
+            {
+                if (leftLeg != null) leftLeg.localRotation = Quaternion.Lerp(leftLeg.localRotation, Quaternion.Euler(24f, 0f, 0f), 10f * Time.deltaTime);
+                if (rightLeg != null) rightLeg.localRotation = Quaternion.Lerp(rightLeg.localRotation, Quaternion.Euler(-18f, 0f, 0f), 10f * Time.deltaTime);
+                if (leftArm != null) leftArm.localRotation = Quaternion.Lerp(leftArm.localRotation, Quaternion.Euler(-30f, 0f, -12f), 10f * Time.deltaTime);
+                if (rightArm != null) rightArm.localRotation = Quaternion.Lerp(rightArm.localRotation, aim ? Quaternion.Euler(-85f, 0f, 0f) : Quaternion.Euler(-30f, 0f, 12f), 10f * Time.deltaTime);
+            }
+            else if (speed > 0.25f)
             {
                 _animTime += Time.deltaTime * (speed * 2.2f);
-                float swing = Mathf.Sin(_animTime) * 32f;
+                float swing = Mathf.Sin(_animTime) * (sprint ? 42f : 30f);
                 if (leftLeg != null) leftLeg.localRotation = Quaternion.Euler(swing, 0f, 0f);
                 if (rightLeg != null) rightLeg.localRotation = Quaternion.Euler(-swing, 0f, 0f);
-                if (leftArm != null) leftArm.localRotation = Quaternion.Euler(-swing * 0.7f, 0f, 0f);
-                if (rightArm != null) rightArm.localRotation = aim ? Quaternion.Euler(-82f, 0f, 0f) : Quaternion.Euler(swing * 0.7f, 0f, 0f);
+                if (leftArm != null) leftArm.localRotation = Quaternion.Euler(-swing * 0.75f, 0f, 0f);
+                if (rightArm != null) rightArm.localRotation = aim ? Quaternion.Euler(-82f, 0f, 0f) : Quaternion.Euler(swing * 0.75f, 0f, 0f);
             }
             else
             {
+                float idleArm = Mathf.Sin(_idleTime) * 2.5f;
                 if (leftLeg != null) leftLeg.localRotation = Quaternion.Lerp(leftLeg.localRotation, Quaternion.identity, 10f * Time.deltaTime);
                 if (rightLeg != null) rightLeg.localRotation = Quaternion.Lerp(rightLeg.localRotation, Quaternion.identity, 10f * Time.deltaTime);
-                if (leftArm != null) leftArm.localRotation = Quaternion.Lerp(leftArm.localRotation, Quaternion.identity, 10f * Time.deltaTime);
+                if (leftArm != null) leftArm.localRotation = Quaternion.Lerp(leftArm.localRotation, Quaternion.Euler(idleArm, 0f, -3f), 10f * Time.deltaTime);
                 if (rightArm != null)
                 {
-                    Quaternion targetArm = aim ? Quaternion.Euler(-85f, 0f, 0f) : Quaternion.identity;
+                    Quaternion targetArm = aim ? Quaternion.Euler(-85f, 0f, 0f) : Quaternion.Euler(-idleArm, 0f, 3f);
                     rightArm.localRotation = Quaternion.Lerp(rightArm.localRotation, targetArm, 12f * Time.deltaTime);
                 }
             }

@@ -269,6 +269,10 @@ namespace ProjectFreedom.UI
                     GameManager.Instance.SaveNow();
                 }
             });
+            UIBuilderHelper.CreateButton(box, "ToggleTouch", "Toggle Mobile Touch Overlay", new Color(0.28f, 0.36f, 0.48f), () =>
+            {
+                if (_touchRoot != null) _touchRoot.SetActive(!_touchRoot.activeSelf);
+            });
             UIBuilderHelper.CreateButton(box, "SaveExit", "Save & Return to Main Menu", new Color(0.52f, 0.24f, 0.24f), () =>
             {
                 GameManager.Instance?.SaveNow();

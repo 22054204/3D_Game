@@ -35,7 +35,7 @@ namespace ProjectFreedom.UI
         private void BuildUI()
         {
             var canvas = UIBuilderHelper.CreateOverlayCanvas("MainMenuCanvas", 10);
-            var root = UIBuilderHelper.CreateFullStretchPanel(canvas.transform, "Root", new Color(0.06f, 0.09f, 0.14f, 0.94f));
+            var root = UIBuilderHelper.CreateFullStretchPanel(canvas.transform, "Root", new Color(0.05f, 0.08f, 0.13f, 0.42f));
             root.gameObject.AddComponent<SafeAreaFitter>();
 
             // Left navigation column
