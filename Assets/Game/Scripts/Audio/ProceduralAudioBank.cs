@@ -18,6 +18,13 @@ namespace ProjectFreedom.Audio
 
             AudioClip created = id switch
             {
+                "city" or "mesa" or "mill" or "grove" or "breeze" => Landscape(id),
+                "step_road" or "step_soft" or "land" or "car_bump" => Footfall(id),
+                "car_start" => CreateSweep(id, 48, 132, .38f, .44f),
+                "car_stop" => CreateSweep(id, 121, 35, .32f, .34f),
+                "car_horn" => CreateTone(id, 336, 332, .32f, .33f, false),
+                "car_skid" => CreateNoiseBurst(id, .23f, .16f),
+                "car_shift" => CreateSweep(id, 180, 68, .15f, .34f),
                 "ui_click" => CreateTone("ui_click", 660f, 880f, 0.06f, 0.22f, false),
                 "blaster_std" => CreateSweep("blaster_std", 920f, 240f, 0.14f, 0.30f),
                 "blaster_rapid" => CreateSweep("blaster_rapid", 1180f, 380f, 0.09f, 0.24f),
@@ -36,6 +43,58 @@ namespace ProjectFreedom.Audio
             _clips[id] = created;
             return created;
         }
+
+        private static AudioClip Landscape(string name)
+        {
+            const int sr = 22050, n = sr*6;
+            var data = new float[n];
+            var random = new System.Random(763);
+            float low = 0, air = 0;
+            for (int i=0; i<n; i++)
+            {
+                float t = (float)i/sr;
+                float noise = (float)random.NextDouble()*2-1;
+                air += .105f*(noise-air);
+                low += .017f*(air-low);
+                float gust = .62f + .23f*Mathf.Sin(t*3.14159f) + .14f*Mathf.Sin(t*7.33f);
+                float s = (low*.5f + air*.085f)*gust;
+                if (name == "mill") s += .058f*Mathf.Sin(2*Mathf.PI*83*t)*(1+.3f*Mathf.Sin(2*Mathf.PI*5*t));
+                if (name == "city") s += .065f*gust*Mathf.Sin(2*Mathf.PI*107*t+28*Mathf.Sin(t*2.0944f));
+                if (name == "mesa") s += air*.17f*gust;
+                if (name == "grove")
+                {
+                    float chirp = t%2;
+                    if (chirp < .2f)
+                        s += .041f*Mathf.Sin(chirp*15.70796f)*Mathf.Sin(6.28318f*(1780*chirp+1400*chirp*chirp+70*t));
+                }
+                data[i] = s*Mathf.Clamp01(Mathf.Min(t,6-t)*12);
+            }
+            var clip = AudioClip.Create(name,n,1,sr,false);
+            clip.SetData(data,0);
+            return clip;
+        }
+
+        private static AudioClip Footfall(string name)
+        {
+            bool hard = name == "step_road";
+            bool land = name == "land" || name == "car_bump";
+            int n = land ? 6400 : 3550;
+            var data = new float[n];
+            float low = 0;
+            var random = new System.Random(29);
+            for(int i=0;i<n;i++)
+            {
+                float t=(float)i/22050;
+                float r=(float)random.NextDouble()*2-1;
+                low += (hard ? .32f : .10f)*(r-low);
+                data[i] = .34f * Mathf.Sin(t*(land?360:630)) * Mathf.Exp(-t*39)
+                    + .4f*low*Mathf.Exp(-t*(hard?47:16)) + (hard ? 0 : .08f*r*Mathf.Exp(-t*18));
+            }
+            var clip=AudioClip.Create(name,n,1,22050,false);
+            clip.SetData(data,0);
+            return clip;
+        }
+
 
         private static AudioClip CreateTone(string name, float f0, float f1, float duration, float amp, bool loop)
         {

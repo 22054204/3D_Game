@@ -96,8 +96,8 @@ namespace ProjectFreedom.Editor
             EditorSettings.serializationMode = SerializationMode.ForceText;
             PlayerSettings.companyName = "ProjectFreedomStudio";
             PlayerSettings.productName = "Project Freedom";
-            PlayerSettings.bundleVersion = "0.9.1";
-            PlayerSettings.Android.bundleVersionCode = 2;
+            PlayerSettings.bundleVersion = "0.10.0";
+            PlayerSettings.Android.bundleVersionCode = 3;
             PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.Standalone, "com.projectfreedom.game");
             PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.Android, "com.projectfreedom.game");
             PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.iOS, "com.projectfreedom.game");

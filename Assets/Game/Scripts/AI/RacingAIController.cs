@@ -27,7 +27,7 @@ namespace ProjectFreedom.AI
             _difficulty = difficulty;
             _personality = personality;
             _progress = progress;
-            _lane = Mathf.Sign(Vector3.Dot(transform.position - waypoints[0].position, transform.right)) * 3f;
+            _lane = Mathf.Clamp(Vector3.Dot(transform.position - waypoints[0].position, transform.right), -3, 3);
 
             _speedFactor = difficulty switch
             {
@@ -79,7 +79,7 @@ namespace ProjectFreedom.AI
                     (targetPos - _waypoints[(index + _waypoints.Length - 1) % _waypoints.Length].position).normalized;
             }
             Vector3 lateral = Vector3.Cross(Vector3.up, _approach);
-            float lane = _lastGate == 0 ? _lane : _lane * 0.48f;
+            float lane = _lastGate == 0 ? _lane : (_lane < 1 ? -1.5f : 1.5f);
             Vector3 toTarget = Vector3.ProjectOnPlane(targetPos + lateral * lane - transform.position, Vector3.up);
             float distance = toTarget.magnitude;
             if (distance < _closest - 0.75f)
@@ -120,7 +120,7 @@ namespace ProjectFreedom.AI
             float upcomingBend = Mathf.InverseLerp(5f, 68f, bend) * approach;
 
             // Simple obstacle avoidance whiskers
-            if (Physics.Raycast(transform.position + Vector3.up * 0.6f, transform.forward, out RaycastHit fwdHit, 7.5f, ~0, QueryTriggerInteraction.Ignore))
+            if (_lastGate != 0 && Physics.Raycast(transform.position + Vector3.up * 0.6f, transform.forward, out RaycastHit fwdHit, 7.5f, ~0, QueryTriggerInteraction.Ignore))
             {
                 if (!fwdHit.transform.IsChildOf(transform))
                 {

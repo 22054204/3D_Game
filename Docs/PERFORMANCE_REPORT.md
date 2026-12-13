@@ -1,5 +1,9 @@
 # Performance Report — Project Freedom
 
+## 0.10.0 / Audio and grid checkpoint
+
+Both music tracks use streaming Vorbis. Profile actual frame times and loading on the integrated players before drawing conclusions.
+
 ## 1. Verified Host Hardware
 - **Machine:** Windows Lenovo Laptop
 - **CPU:** 11th Gen Intel(R) Core(TM) i7-1165G7 @ 2.80 GHz (4 cores / 8 logical processors)

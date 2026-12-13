@@ -32,7 +32,8 @@ namespace ProjectFreedom.Vehicles
         private static PhysicsMaterial _tireContact;
         private Rigidbody _rb;
         private AudioSource _engineAudio;
-        private float _wheelSpinAngle;
+        private float _wheelSpinAngle, _nextSkid;
+        private int _gear;
         private float _flippedTimer;
         private float _lastCollisionSfxTime;
         private bool _canDrive = true;
@@ -109,6 +110,7 @@ namespace ProjectFreedom.Vehicles
 
         public void SetPlayerDriven(bool driven)
         {
+            if (driven != IsPlayerDriven) GameManager.Instance?.GraphicsAndAudio.PlaySfx(driven ? "car_start" : "car_stop");
             IsPlayerDriven = driven;
             if (!driven && !IsAiControlled)
             {
@@ -324,9 +326,24 @@ namespace ProjectFreedom.Vehicles
         {
             if (_engineAudio == null || !_engineAudio.isPlaying) return;
             float speedRatio = Mathf.Clamp01(CurrentSpeedKmh / Mathf.Max(10f, Spec.maxSpeedKmh));
-            float volume = GameManager.Instance?.CurrentSave?.settings?.sfxVolume ?? 1f;
-            _engineAudio.volume = volume * Mathf.Lerp(0.07f, 0.16f, speedRatio);
-            _engineAudio.pitch = Mathf.MoveTowards(_engineAudio.pitch, Mathf.Lerp(0.75f, 2.05f, speedRatio), 2.8f * Time.deltaTime);
+            var audio = GameManager.Instance.GraphicsAndAudio;
+            bool driving = GameManager.Instance.State == GameState.Playing;
+            if (driving && UnityEngine.InputSystem.Keyboard.current?.hKey.wasPressedThisFrame == true)
+                audio.PlaySfx("car_horn");
+            int old = _gear;
+            if (speedRatio > (_gear+1)*.2f && _gear<4) _gear++;
+            if (speedRatio < _gear*.2f-.055f && _gear>0) _gear--;
+            if (old < _gear) audio.PlaySfx("car_shift");
+            float slide = Mathf.Abs(Vector3.Dot(_rb.linearVelocity, transform.right));
+            if (IsGrounded && (slide > 4 || HandbrakeInput && CurrentSpeedKmh > 22) && Time.time > _nextSkid)
+            {
+                _nextSkid = Time.time+.19f;
+                audio.PlaySfx("car_skid");
+            }
+            float revs = speedRatio*3.1f - _gear*.38f + .33f*ThrottleInput;
+            _engineAudio.spatialBlend = .18f;
+            _engineAudio.volume = audio.VehicleGain * (driving ? .55f + .28f*ThrottleInput : .12f);
+            _engineAudio.pitch = Mathf.MoveTowards(_engineAudio.pitch, .78f+revs, 3.8f * Time.deltaTime);
         }
 
         private void OnCollisionEnter(Collision collision)
@@ -335,7 +352,7 @@ namespace ProjectFreedom.Vehicles
             if (collision.relativeVelocity.magnitude > 4.5f)
             {
                 _lastCollisionSfxTime = Time.unscaledTime;
-                GameManager.Instance?.GraphicsAndAudio.PlaySfx("hit_spark", 0.6f);
+                GameManager.Instance?.GraphicsAndAudio.PlaySfx("car_bump", Mathf.Clamp01(collision.relativeVelocity.magnitude/12));
             }
         }
     }

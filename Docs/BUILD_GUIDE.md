@@ -1,5 +1,9 @@
 # Build Guide — Project Freedom
 
+## 0.10.0 / Audio and grid checkpoint
+
+0.10.0 (3) in development from 34e517c. Previous playable packages remain in Builds/Archive/ui-input-fix. Keep the generated scenes. Include Resources/Score and StreamingAssets/MusicCredits.txt in both players.
+
 ## 1. Prerequisites
 - **Unity Hub** (`4.0.3` MSIX) — **must be running** before CLI `-batchmode` builds so `Unity.Licensing.Client` serves `UnityEntitlementLicense.xml`.
 - **Unity 6.3 LTS Editor** (`6000.3.30f1` pinned in `ProjectSettings/ProjectVersion.txt`).

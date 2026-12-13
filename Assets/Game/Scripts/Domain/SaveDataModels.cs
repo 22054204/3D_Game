@@ -8,7 +8,7 @@ namespace ProjectFreedom.Domain
     [Serializable]
     public class GameSettingsData
     {
-        public int schemaVersion = 1;
+        public int schemaVersion = 2;
         public QualityPresetLevel qualityPreset = QualityPresetLevel.Low;
         public float renderScale = 0.7f;
         public int targetFps = 30;
@@ -27,10 +27,20 @@ namespace ProjectFreedom.Domain
         public bool invertY = false;
         public float fov = 65f;
         public float cameraShakeStrength = 0.6f;
-        public float masterVolume = 0.85f;
-        public float musicVolume = 0.6f;
-        public float sfxVolume = 0.85f;
-        public float ambienceVolume = 0.7f;
+        public float masterVolume = 1f;
+        public float musicVolume = .5f;
+        public float sfxVolume = .5f;
+        public float ambienceVolume = .5f;
+        public float vehicleVolume = .5f;
+        public float combatVolume = .5f;
+        public bool learnedBasics;
+
+        public void ResetAudio()
+        {
+            masterVolume = 1;
+            musicVolume = sfxVolume = ambienceVolume = vehicleVolume = combatVolume = .5f;
+            muted = false;
+        }
         public bool muted = false;
         public bool hapticsEnabled = true;
         public float touchControlScale = 1.0f;
@@ -66,6 +76,13 @@ namespace ProjectFreedom.Domain
             cameraSensitivity = DomainMath.Clamp(cameraSensitivity, 0.2f, 3.0f);
             fov = DomainMath.Clamp(fov, 50f, 90f);
             cameraShakeStrength = reducedMotion ? 0f : DomainMath.Clamp(cameraShakeStrength, 0f, 1f);
+            if (schemaVersion < 2)
+            {
+                schemaVersion = 2;
+                vehicleVolume = combatVolume = .5f;
+            }
+            vehicleVolume = DomainMath.Clamp(vehicleVolume,0,1);
+            combatVolume = DomainMath.Clamp(combatVolume,0,1);
             masterVolume = DomainMath.Clamp(masterVolume, 0f, 1f);
             musicVolume = DomainMath.Clamp(musicVolume, 0f, 1f);
             sfxVolume = DomainMath.Clamp(sfxVolume, 0f, 1f);

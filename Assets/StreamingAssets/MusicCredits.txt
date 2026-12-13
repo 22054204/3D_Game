@@ -1,0 +1,14 @@
+Project Freedom | Music credits
+
+Electric Dreams by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au
+https://www.scottbuckley.com.au/library/electric-dreams/
+
+Twilight Echo by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au
+https://www.scottbuckley.com.au/library/twilight-echo/
+
+Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+
+Source recordings supplied by the project owner. The game transcodes the recordings
+to streaming Vorbis, loops them and applies runtime gain, fades and crossfades.
+No endorsement is implied.

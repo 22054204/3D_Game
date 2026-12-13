@@ -93,6 +93,7 @@ namespace ProjectFreedom.Player
         }
 
         private bool _loggedMovement;
+        private float _strideDistance;
 
         private void Update()
         {
@@ -152,6 +153,19 @@ namespace ProjectFreedom.Player
             if (_cc.isGrounded && !_wasGrounded && _verticalVel < -5f)
             {
                 _landingSquash = 0.22f;
+                GameManager.Instance?.GraphicsAndAudio.PlaySfx("land",.8f);
+                _strideDistance = 0;
+            }
+            if (_cc.isGrounded)
+            {
+                _strideDistance += Vector3.ProjectOnPlane(_cc.velocity,Vector3.up).magnitude*Time.deltaTime;
+                if (_strideDistance >= (sprint ? 1.92f : 1.48f))
+                {
+                    _strideDistance = 0;
+                    bool soft = Physics.Raycast(transform.position+Vector3.up*.35f,Vector3.down,out var hit,.9f,~0,QueryTriggerInteraction.Ignore)
+                        && (hit.collider.name.Contains("Ground") || hit.collider.name.Contains("Grass"));
+                    GameManager.Instance?.GraphicsAndAudio.PlaySfx(soft ? "step_soft" : "step_road",crouch ? .23f : sprint ? .8f : .52f);
+                }
             }
             _wasGrounded = _cc.isGrounded;
             if (_landingSquash > 0f) _landingSquash = Mathf.Max(0f, _landingSquash - Time.deltaTime * 1.4f);

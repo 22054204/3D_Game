@@ -1,5 +1,9 @@
 # Known Issues & Blockers
 
+## 0.10.0 / Audio and grid checkpoint
+
+Input guard retained. Idle-car regression moved from 99.03 m with three contacts to 0.00 m with zero in six seconds. Touch ammo overlap, integrated play and hardware checks still pending.
+
 | ID | Severity | Component | Description | Status / Workaround |
 |---|---|---|---|---|
 | KI-011 | **P0 release blocker** | Native input | 732d499 ignored clicks and taps. 0.9.1 accepted Windows clicks. Desktop key injection did not verify movement or Escape. | Manually verify physical keyboard and Android taps. Use middle click for Pause. See Docs/TESTING_GUIDE.md. |

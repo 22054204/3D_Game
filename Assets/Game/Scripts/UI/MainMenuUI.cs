@@ -19,6 +19,7 @@ namespace ProjectFreedom.UI
 
         private void LateUpdate()
         {
+            if (_saveAfter > 0 && Time.unscaledTime >= _saveAfter) FlushLevels();
             // uGUI moves keyboard focus to clipped rows without scrolling the viewport.
             if (_challenges == null || EventSystem.current == null) return;
             var selected = EventSystem.current.currentSelectedGameObject;
@@ -57,15 +58,15 @@ namespace ProjectFreedom.UI
         private void BuildUI()
         {
             var canvas = UIBuilderHelper.CreateOverlayCanvas("MainMenuCanvas", 10);
-            var root = UIBuilderHelper.CreateFullStretchPanel(canvas.transform, "Root", new Color(0.05f, 0.08f, 0.13f, 0.42f));
+            var root = UIBuilderHelper.CreateFullStretchPanel(canvas.transform, "Root", new Color(.035f,.05f,.075f));
             root.gameObject.AddComponent<SafeAreaFitter>();
 
             var menu = UIBuilderHelper.CreateFullStretchPanel(root, "Menu", Color.clear);
             _menu = menu.gameObject.AddComponent<CanvasGroup>();
             // Left navigation column
-            var nav = UIBuilderHelper.CreatePanel(menu, "NavColumn", new Color(0.08f, 0.12f, 0.18f, 0.95f),
-                new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(20f, 20f), new Vector2(320f, -20f));
-            UIBuilderHelper.AddVerticalLayout(nav, 8f, 14);
+            var nav = UIBuilderHelper.CreatePanel(menu, "NavColumn", new Color(.043f,.073f,.112f),
+                new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(0, 0), new Vector2(340f, 0));
+            UIBuilderHelper.AddVerticalLayout(nav, 6f, 18);
 
             UIBuilderHelper.CreateText(nav, "Logo", "PROJECT FREEDOM", 26, TextAnchor.MiddleCenter,
                 new Color(0.25f, 0.78f, 1f), Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero)
@@ -80,35 +81,42 @@ namespace ProjectFreedom.UI
             if (gm != null && gm.HasSavedProgress())
             {
                 UIBuilderHelper.CreateButton(nav, "BtnContinue", "Continue Game", new Color(0.14f, 0.56f, 0.34f),
-                    () => gm.ContinueGame(), 38f, 16);
+                    () => gm.ContinueGame(), 46f, 18);
             }
 
             _newGame = UIBuilderHelper.CreateButton(nav, "BtnNewGame", "New Game", new Color(0.18f, 0.42f, 0.72f),
-                OnNewGameClicked, 38f, 16);
+                OnNewGameClicked, 46f, 18);
             UIBuilderHelper.CreateButton(nav, "BtnFreeRoam", "Free Roam", new Color(0.18f, 0.42f, 0.72f),
-                () => gm?.EnterFreeRoam(), 38f, 16);
+                () => gm?.EnterFreeRoam(), 46f, 18);
             UIBuilderHelper.CreateButton(nav, "BtnRacing", "Racing Modes", new Color(0.20f, 0.36f, 0.62f),
-                () => ShowRacingPanel(menu), 38f, 16);
+                () => ShowRacingPanel(menu), 46f, 18);
             UIBuilderHelper.CreateButton(nav, "BtnCombat", "Combat Modes", new Color(0.58f, 0.24f, 0.22f),
-                () => ShowCombatPanel(menu), 38f, 16);
+                () => ShowCombatPanel(menu), 46f, 18);
             UIBuilderHelper.CreateButton(nav, "BtnChallenges", "Challenges (14)", new Color(0.32f, 0.38f, 0.62f),
-                () => ShowChallengesPanel(menu), 38f, 16);
+                () => ShowChallengesPanel(menu), 46f, 18);
             UIBuilderHelper.CreateButton(nav, "BtnGarage", "Garage & Customize", new Color(0.52f, 0.38f, 0.16f),
-                () => gm?.EnterGarage(), 38f, 16);
+                () => gm?.EnterGarage(), 46f, 18);
             UIBuilderHelper.CreateButton(nav, "BtnSettings", "Settings", new Color(0.24f, 0.28f, 0.35f),
-                () => ShowSettingsPanel(menu), 36f, 15);
+                () => ShowSettingsPanel(menu), 46f, 18);
             UIBuilderHelper.CreateButton(nav, "BtnStats", "Achievements & Stats", new Color(0.24f, 0.28f, 0.35f),
-                () => ShowStatsPanel(menu), 36f, 15);
+                () => ShowStatsPanel(menu), 46f, 18);
             UIBuilderHelper.CreateButton(nav, "BtnHelp", "How to Play & Credits", new Color(0.24f, 0.28f, 0.35f),
-                () => ShowHelpPanel(menu), 36f, 15);
+                () => ShowHelpPanel(menu), 46f, 18);
 
             if (!Application.isMobilePlatform)
             {
                 UIBuilderHelper.CreateButton(nav, "BtnExit", "Exit", new Color(0.38f, 0.16f, 0.16f),
-                    Application.Quit, 34f, 15);
+                    Application.Quit, 46f, 18);
             }
 
-            // Right content area default
+            foreach (var btn in nav.GetComponentsInChildren<Button>())
+            {
+                btn.image.color = btn.name == "BtnFreeRoam" ? new Color(.03f,.46f,.57f) : new Color(.09f,.154f,.215f);
+                Sign.Add(btn.transform,btn.name,28);
+                var text = btn.GetComponentInChildren<Text>();
+                text.alignment = TextAnchor.MiddleLeft;
+                text.rectTransform.offsetMin = new Vector2(58,2);
+            }
             ShowWelcomePanel(menu);
             BuildOverwriteDialog(root);
             UIBuilderHelper.Focus(nav);
@@ -125,7 +133,7 @@ namespace ProjectFreedom.UI
 
         private RectTransform CreateRightPanel(Transform root, string title)
         {
-            if (_activeSubPanel != null) Destroy(_activeSubPanel.gameObject);
+            if (_activeSubPanel != null) { _activeSubPanel.gameObject.SetActive(false); Destroy(_activeSubPanel.gameObject); }
             _activeSubPanel = UIBuilderHelper.CreatePanel(root, "RightPanel", new Color(0.10f, 0.14f, 0.21f, 0.95f),
                 new Vector2(0f, 0f), new Vector2(1f, 1f), new Vector2(340f, 20f), new Vector2(-20f, -20f));
             UIBuilderHelper.AddVerticalLayout(_activeSubPanel, 10f, 20);
@@ -138,17 +146,77 @@ namespace ProjectFreedom.UI
 
         private void ShowWelcomePanel(Transform root)
         {
-            var p = CreateRightPanel(root, "Horizon Sandbox — Offline Edition");
-            var body = UIBuilderHelper.CreateText(p, "Summary",
-                "Welcome to Project Freedom.\n\n" +
-                "- 500x500m Stylized Open World (Urban, Industrial, Countryside, Rocky Desert, Recreational Hub)\n" +
-                "- 3 Vehicles (Horizon GT-4, Vortex Apex, Dune Striker X) with Arcade Physics & Upgrades\n" +
-                "- 4 Race Modes across 3 Tracks against AI Rivals\n" +
-                "- 4 Stylized Blaster Combat Modes against FSM Bots\n" +
-                "- 14 Data-Driven Challenges & Local Atomic Save/Load\n" +
-                "- 100% Offline Single-Player (Desktop + Mobile Touch)",
-                17, TextAnchor.UpperLeft, Color.white, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-            body.gameObject.AddComponent<LayoutElement>().preferredHeight = 320f;
+            var p = UIBuilderHelper.CreatePanel(root,"Home",new Color(.035f,.05f,.075f),
+                Vector2.zero,Vector2.one,new Vector2(340,0),Vector2.zero);
+            _activeSubPanel = p;
+            var art = UIBuilderHelper.CreatePanel(p,"Vista",Color.clear,Vector2.zero,Vector2.one,new Vector2(0,180),Vector2.zero);
+            SunsetIntro.Landscape(art);
+            var strip = UIBuilderHelper.CreatePanel(p,"Footer",new Color(.055f,.093f,.141f),Vector2.zero,new Vector2(1,0),Vector2.zero,new Vector2(0,202));
+            UIBuilderHelper.CreatePanel(strip,"Line",new Color(.97f,.59f,.29f),new Vector2(0,1),Vector2.one,new Vector2(0,-3),Vector2.zero);
+            UIBuilderHelper.CreateText(strip,"Overline","FREE ROAM     /     05 DISTRICTS",16,TextAnchor.MiddleLeft,new Color(1,.71f,.43f),Vector2.zero,Vector2.one,new Vector2(36,123),new Vector2(-270,-32));
+            UIBuilderHelper.CreateText(strip,"Heading","Explore the valley",34,TextAnchor.MiddleLeft,Color.white,Vector2.zero,Vector2.one,new Vector2(36,63),new Vector2(-270,-68));
+            UIBuilderHelper.CreateText(strip,"Audio","Electric Dreams   /   Scott Buckley",16,TextAnchor.MiddleLeft,new Color(.64f,.77f,.85f),Vector2.zero,Vector2.one,new Vector2(36,16),new Vector2(-270,-135));
+            var play = UIBuilderHelper.CreateButton(strip,"PlayNow","PLAY   >",new Color(.04f,.48f,.61f),()=>GameManager.Instance.EnterFreeRoam(),68,24);
+            var rt = (RectTransform)play.transform;
+            rt.anchorMax = rt.anchorMin = new Vector2(1,.5f);
+            rt.anchoredPosition = new Vector2(-150,0);
+        }
+
+        private void ShowMixer(Transform root)
+        {
+            var panel = CreateRightPanel(root,"Sound levels");
+            var game = GameManager.Instance;
+            var s = game.CurrentSave.settings;
+            var teal = new Color(.06f,.55f,.67f);
+            void Row(string name, float current, System.Action<float> assign)
+            {
+                var row = UIBuilderHelper.CreateFullStretchPanel(panel,name+"Row",new Color(.066f,.105f,.16f));
+                Sign.Add(row,name);
+                row.gameObject.AddComponent<LayoutElement>().preferredHeight = 63;
+                UIBuilderHelper.CreateText(row,"Channel",name,19,TextAnchor.MiddleLeft,Color.white,Vector2.zero,new Vector2(0,1),new Vector2(47,0),new Vector2(173,0));
+                var label = UIBuilderHelper.CreateText(row,"Value",Mathf.RoundToInt(current*100)+"%",19,TextAnchor.MiddleRight,Color.white,new Vector2(1,0),Vector2.one,new Vector2(-90,0),new Vector2(-20,0));
+                var hit = UIBuilderHelper.CreatePanel(row,"Gain"+name,Color.clear,Vector2.zero,Vector2.one,new Vector2(175,0),new Vector2(-97,0));
+                var track = UIBuilderHelper.CreatePanel(hit,"Track",new Color(.16f,.25f,.34f),new Vector2(0,.5f),new Vector2(1,.5f),new Vector2(16,-6),new Vector2(-16,6));
+                var fill = UIBuilderHelper.CreateFullStretchPanel(track,"Level",teal);
+                var thumb = UIBuilderHelper.CreatePanel(track,"Thumb",Color.white,Vector2.zero,new Vector2(0,1),new Vector2(-14,-12),new Vector2(14,12));
+                var slider = hit.gameObject.AddComponent<Slider>();
+                slider.handleRect = thumb;
+                slider.fillRect = fill;
+                slider.targetGraphic = thumb.GetComponent<Image>();
+                slider.wholeNumbers = true;
+                slider.maxValue = 100;
+                slider.SetValueWithoutNotify(current*100);
+                slider.onValueChanged.AddListener(value =>
+                {
+                    assign(value*.01f);
+                    label.text = value+"%";
+                    game.GraphicsAndAudio.MixVolumes(s);
+                    _saveAfter = Time.unscaledTime + .25f;
+                });
+            }
+            Row("Master",s.masterVolume,v=>s.masterVolume=v);
+            Row("Music",s.musicVolume,v=>s.musicVolume=v);
+            Row("Effects",s.sfxVolume,v=>s.sfxVolume=v);
+            Row("Vehicle",s.vehicleVolume,v=>s.vehicleVolume=v);
+            Row("Environment",s.ambienceVolume,v=>s.ambienceVolume=v);
+            Row("Combat",s.combatVolume,v=>s.combatVolume=v);
+            void Refresh()
+            {
+                game.GraphicsAndAudio.MixVolumes(s);
+                game.SaveNow();
+                ShowMixer(root);
+            }
+            UIBuilderHelper.CreateButton(panel,"Silence",s.muted ? "Unmute" : "Mute all",teal,()=>{s.muted=!s.muted;Refresh();},46);
+            UIBuilderHelper.CreateButton(panel,"DefaultAudio","Restore audio defaults",new Color(.19f,.26f,.38f),()=>{s.ResetAudio();Refresh();},46);
+            UIBuilderHelper.CreateButton(panel,"ReturnSettings","Back to settings",new Color(.19f,.26f,.38f),()=>ShowSettingsPanel(root),46);
+        }
+
+        private float _saveAfter;
+        private void OnDisable() => FlushLevels();
+        private void FlushLevels()
+        {
+            if (_saveAfter > 0) GameManager.Instance?.SaveNow();
+            _saveAfter = 0;
         }
 
         private void ShowRacingPanel(Transform root)
@@ -241,7 +309,7 @@ namespace ProjectFreedom.UI
                 string missionId = m.id;
                 float rate = done ? MissionInstanceState.ReplayRate : 1f;
                 UIBuilderHelper.CreateButton(content, m.id,
-                    $"{tag}{m.title} ({m.districtName}) — {(int)(m.rewardCredits * rate)} CR / {(int)(m.rewardXp * rate)} XP",
+                    $"{tag}{m.title} ({m.districtName}) â€” {(int)(m.rewardCredits * rate)} CR / {(int)(m.rewardXp * rate)} XP",
                     btnCol,
                     () => GameManager.Instance?.EnterChallenge(missionId), 40f, 14);
             }
@@ -292,6 +360,7 @@ namespace ProjectFreedom.UI
                 GameManager.Instance.SaveNow();
                 RefreshText();
             });
+            UIBuilderHelper.CreateButton(p, "Mixer", "Audio levels", new Color(.05f,.44f,.55f), () => ShowMixer(root));
             UIBuilderHelper.CreateButton(p, "ToggleMute", "Toggle Audio Mute", new Color(0.25f, 0.32f, 0.44f), () =>
             {
                 s.muted = !s.muted;
@@ -345,13 +414,13 @@ namespace ProjectFreedom.UI
                 "  On Foot: WASD Move | Mouse Look | Shift Sprint | Space Jump | Ctrl/C Crouch\n" +
                 "           LMB Shoot | RMB Aim | R Reload | 1/2/3 Blasters | E Enter Vehicle | M Map | Esc or Middle Click Pause\n" +
                 "  Vehicle: W Throttle | S Brake/Reverse | A/D Steer | Space Handbrake | Shift Boost\n" +
-                "           V Cycle Camera (Chase/Hood/First-Person) | R Reset Upright | E Exit\n\n" +
+                "           H Horn | V Cycle Camera (Chase/Hood/First-Person) | R Reset Upright | E Exit\n\n" +
                 "MOBILE CONTROLS:\n" +
                 "  Left Virtual Joystick, Right Drag-Look Pad, Dedicated Fire/Aim/Reload/Jump/Interact buttons.\n" +
                 "  Optional Gyro Aim & Tilt Steering with touch fallback in Settings.\n\n" +
                 "CREDITS:\n" +
-                "  Project Freedom — Original Offline 3D Action & Racing Sandbox (Unity 6 LTS / URP).\n" +
-                "  All geometry, textures, and procedural audio synthesized locally with zero online dependencies.",
+                "  Project Freedom â€” Original Offline 3D Action & Racing Sandbox (Unity 6 LTS / URP).\n" +
+                "  Electric Dreams and Twilight Echo by Scott Buckley - released under CC BY 4.0.\n  www.scottbuckley.com.au   /   https://creativecommons.org/licenses/by/4.0/\n  Streaming conversion, looping and fades. Sunset artwork supplied by the project owner.",
                 15, TextAnchor.UpperLeft, Color.white, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             txt.gameObject.AddComponent<LayoutElement>().preferredHeight = 420f;
         }

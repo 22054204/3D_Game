@@ -1,3 +1,5 @@
+using ProjectFreedom.Core;
+using UnityEngine.SceneManagement;
 using ProjectFreedom.Audio;
 using ProjectFreedom.Domain;
 using UnityEngine;
@@ -10,44 +12,122 @@ namespace ProjectFreedom.Settings
     {
         private readonly ProceduralAudioBank _audioBank = new ProceduralAudioBank();
         private AudioSource _sfxSource;
-        private AudioSource _musicSource;
-        private AudioSource _ambienceSource;
+        private AudioSource _title, _drive, _combat, _vehicle, _ambience;
         private GameSettingsData _currentSettings;
+        private float _crossfade, _fadeIn, _duck = 1;
+        private string _district;
+        private float _nextZone;
+        private bool _world, _playing, _arena;
+        public AudioSource MenuMusic => _title;
+        public AudioSource WorldMusic => _drive;
+        public float VehicleGain => _currentSettings == null ? 0 : _currentSettings.vehicleVolume * _currentSettings.sfxVolume;
+
+        private AudioSource Channel(AudioClip clip = null)
+        {
+            var source = gameObject.AddComponent<AudioSource>();
+            source.playOnAwake = false;
+            source.spatialBlend = 0;
+            source.clip = clip;
+            source.loop = clip != null;
+            source.volume = 0;
+            return source;
+        }
 
         public void Initialize()
         {
-            if (_sfxSource == null)
+            if (_title != null) return;
+            _sfxSource = Channel();
+            _combat = Channel();
+            _vehicle = Channel();
+            _ambience = Channel();
+            _title = Channel(Resources.Load<AudioClip>("Score/ElectricDreams"));
+            _drive = Channel(Resources.Load<AudioClip>("Score/TwilightEcho"));
+            SceneManager.sceneLoaded += OnScene;
+            OnScene(SceneManager.GetActiveScene(), LoadSceneMode.Single);
+        }
+
+        private void OnDestroy() => SceneManager.sceneLoaded -= OnScene;
+
+        private void OnScene(Scene scene, LoadSceneMode mode)
+        {
+            _world = scene.name == GameManager.SceneOpenWorld;
+            _arena = scene.name == GameManager.SceneCombatArena;
+            _playing = _world || _arena || scene.name == GameManager.SceneRacingArena;
+            _nextZone = 0;
+            _district = null;
+            if (!_playing) _ambience.Stop();
+            if (_currentSettings != null) ApplySettings(_currentSettings);
+        }
+
+        private static void Mix(AudioSource source, float gain, bool required)
+        {
+            if (!source.clip) return;
+            if (required && !source.isPlaying)
             {
-                _sfxSource = gameObject.AddComponent<AudioSource>();
-                _sfxSource.playOnAwake = false;
-                _sfxSource.spatialBlend = 0f;
+                if (source.time > 0) source.UnPause();
+                if (!source.isPlaying) source.Play();
             }
-            if (_musicSource == null)
+            if (!required && source.isPlaying) source.Pause();
+            // Fade the original tails and attacks at the loop boundary.
+            float edge = Mathf.Min(source.time, source.clip.length - source.time);
+            source.volume = gain * Mathf.Clamp01(edge * 2.5f);
+        }
+
+        private void Update()
+        {
+            if (_currentSettings == null || _title == null) return;
+            var dt = Time.unscaledDeltaTime;
+            _fadeIn = Mathf.MoveTowards(_fadeIn,1,dt/1.45f);
+            _crossfade = Mathf.MoveTowards(_crossfade,_playing ? 1 : 0,dt/1.6f);
+            float level = GameManager.Instance?.State == GameState.Paused ? .33f : _arena ? .66f : 1;
+            _duck = Mathf.MoveTowards(_duck,level,dt*2);
+            float gain = _currentSettings.musicVolume * .72f * _fadeIn * _duck;
+            Mix(_title, gain * (1-_crossfade), _crossfade < 1);
+            Mix(_drive, gain * _crossfade, _crossfade > 0);
+            if (!_playing) return;
+            if (Time.unscaledTime >= _nextZone)
             {
-                _musicSource = gameObject.AddComponent<AudioSource>();
-                _musicSource.loop = true;
-                _musicSource.spatialBlend = 0f;
-                _musicSource.clip = _audioBank.GetClip("ambient_wind");
-                _musicSource.Play();
+                _nextZone = Time.unscaledTime + .6f;
+                var cam = UnityEngine.Camera.main;
+                var p = cam ? cam.transform.position : Vector3.zero;
+                string zone = _arena ? "mill" : !_world ? "breeze" :
+                    p.z > 62 ? (p.x < -55 ? "city" : p.x > 55 ? "mill" : "breeze") :
+                    p.z < -62 && p.x > 55 ? "mesa" : "grove";
+                if (_district != zone)
+                {
+                    _district = zone;
+                    _ambience.clip = GetClip(zone);
+                    _ambience.loop = true;
+                    _ambience.volume = 0;
+                    _ambience.Play();
+                }
             }
-            if (_ambienceSource == null)
-            {
-                _ambienceSource = gameObject.AddComponent<AudioSource>();
-                _ambienceSource.loop = true;
-                _ambienceSource.spatialBlend = 0f;
-            }
+            _ambience.volume = Mathf.MoveTowards(_ambience.volume,
+                _currentSettings.sfxVolume * _currentSettings.ambienceVolume * _duck, dt*.5f);
+        }
+
+        private void OnApplicationPause(bool paused)
+        {
+            AudioListener.pause = paused;
+        }
+
+        public void MixVolumes(GameSettingsData settings)
+        {
+            _currentSettings = settings;
+            AudioListener.volume = settings.muted ? 0 : settings.masterVolume;
+            _sfxSource.volume = settings.sfxVolume;
+            _combat.volume = settings.sfxVolume * settings.combatVolume;
+            _vehicle.volume = VehicleGain;
         }
 
         public AudioClip GetClip(string clipId) => _audioBank.GetClip(clipId);
 
         public void PlaySfx(string clipId, float volumeScale = 1f)
         {
-            if (_sfxSource == null || _currentSettings == null || _currentSettings.muted) return;
-            var clip = _audioBank.GetClip(clipId);
-            if (clip != null)
-            {
-                _sfxSource.PlayOneShot(clip, Mathf.Clamp01(_currentSettings.sfxVolume * volumeScale));
-            }
+            if (_currentSettings == null || _currentSettings.muted) return;
+            var source = clipId.StartsWith("blaster") || clipId == "reload" || clipId == "hit_spark" ? _combat :
+                clipId.StartsWith("car_") ? _vehicle : _sfxSource;
+            source.PlayOneShot(GetClip(clipId), Mathf.Clamp01(volumeScale));
         }
 
         public void ApplySettings(GameSettingsData settings, bool applyResolution = false)
@@ -100,9 +180,7 @@ namespace ProjectFreedom.Settings
             RenderSettings.fogStartDistance = settings.viewDistance * 0.55f;
             RenderSettings.fogEndDistance = settings.viewDistance * 0.96f;
 
-            AudioListener.volume = settings.muted ? 0f : settings.masterVolume;
-            if (_musicSource != null) _musicSource.volume = settings.musicVolume * 0.45f;
-            if (_ambienceSource != null) _ambienceSource.volume = settings.ambienceVolume * 0.5f;
+            MixVolumes(settings);
         }
     }
 }

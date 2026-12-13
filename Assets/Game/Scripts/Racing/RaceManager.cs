@@ -99,7 +99,8 @@ namespace ProjectFreedom.Racing
                 int spawnIndex = Mathf.Min(i + 1, ActiveTrack.gridSpawns.Length - 1);
                 Transform s = ActiveTrack.gridSpawns[spawnIndex];
                 string aiId = $"ai_{i + 1}";
-                var aiVeh = SpawnRacerVehicle(aiId, $"Rival {i + 1}", false, s.position, s.rotation, diff);
+                var aiVeh = SpawnRacerVehicle(aiId, $"Rival {i + 1}", false,
+                    s.position + (spawnIndex % 2 == 0 ? s.right * 3.1f : Vector3.zero), s.rotation, diff);
                 aiVeh.IsAiControlled = true;
                 aiVeh.CanDrive = false;
                 var aiCtrl = aiVeh.gameObject.AddComponent<RacingAIController>();

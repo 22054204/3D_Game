@@ -1,5 +1,15 @@
 # PROJECT HANDOVER — Project Freedom (`3D_Game`)
 
+## 0.10.0 / Audio and grid checkpoint
+
+The owner confirmed the 0.9.1 features they tried now work and resumed development. Earlier P0 holds below are historical. Added Sunset Valley startup, live scene progress, redesigned menu with icons, six mixer sliders, settings migration, district ambience, footsteps and vehicle cues. Electric Dreams and Twilight Echo stream locally with crossfades. See THIRD_PARTY_NOTICES.md for credits. Separated rival launch lanes.
+
+TestResults/Horizon-grid-2 passed 2/2 including 12 rival finishes. TestResults/Horizon-score passed 14/14 including simulated touch slider persistence, mute and restore, startup progress, streaming imports and existing interactions. Check actual sound on speakers separately.
+
+0.10.0 (3) in development from 34e517c. Previous playable packages remain in Builds/Archive/ui-input-fix. Keep the generated scenes. Include Resources/Score and StreamingAssets/MusicCredits.txt in both players.
+
+Next work. Build the vehicle, character, district and tutorial updates. Verify the integrated release and archive packages.
+
 > **READ THIS FIRST.** This document is a complete, self-contained technical handover for any AI coding agent (Codex, Antigravity, etc.) resuming **Project Freedom (`3D_Game`)**. You do not need any prior conversation history.
 
 ---

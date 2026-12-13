@@ -83,6 +83,35 @@ namespace ProjectFreedom.Tests.PlayMode
             Assert.IsTrue(module.point.action.enabled && module.leftClick.action.enabled);
         }
 
+        [UnityTest]
+        public IEnumerator MixersDragSaveAndRestore()
+        {
+            var gm = GameManager.Instance;
+            var s = gm.CurrentSave.settings;
+            yield return Press("BtnSettings");
+            yield return Press("Mixer",true);
+            yield return Press("DefaultAudio");
+            Assert.AreEqual(1,s.masterVolume);
+            foreach (string key in new[]{"Master","Music","Effects","Vehicle","Environment","Combat"}) Hit("Gain"+key);
+            var pos = Hit("GainMusic");
+            Finger(9,pos,TouchPhase.Began);
+            yield return null;
+            yield return null;
+            Finger(9,pos+Vector2.right*100,TouchPhase.Moved);
+            yield return null;
+            yield return null;
+            Finger(9,pos+Vector2.right*100,TouchPhase.Ended);
+            yield return new WaitForSecondsRealtime(.45f);
+            Assert.Greater(s.musicVolume,.54f);
+            Assert.AreEqual(s.musicVolume,gm.SaveService.LoadOrCreate().settings.musicVolume,.001f);
+            Assert.AreEqual(.25f,gm.GraphicsAndAudio.VehicleGain);
+            yield return Press("Silence");
+            Assert.AreEqual(0,AudioListener.volume);
+            yield return Press("DefaultAudio",true);
+            Assert.AreEqual(1,AudioListener.volume);
+            Assert.AreEqual(.5f,s.musicVolume);
+        }
+
         private static Vector2 Hit(string name)
         {
             Canvas.ForceUpdateCanvases();

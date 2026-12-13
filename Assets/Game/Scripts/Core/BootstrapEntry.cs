@@ -10,7 +10,7 @@ namespace ProjectFreedom.Core
             yield return null;
             if (GameManager.Instance != null)
             {
-                GameManager.Instance.EnterMainMenu();
+                ProjectFreedom.UI.SunsetIntro.Begin(GameManager.Instance);
             }
         }
     }

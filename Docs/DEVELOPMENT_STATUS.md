@@ -1,5 +1,13 @@
 # Development Status — Project Freedom (`3D_Game`)
 
+## 0.10.0 / Audio and grid checkpoint
+
+The owner confirmed the 0.9.1 features they tried now work and resumed development. Earlier P0 holds below are historical. Added Sunset Valley startup, live scene progress, redesigned menu with icons, six mixer sliders, settings migration, district ambience, footsteps and vehicle cues. Electric Dreams and Twilight Echo stream locally with crossfades. See THIRD_PARTY_NOTICES.md for credits. Separated rival launch lanes.
+
+TestResults/Horizon-grid-2 passed 2/2 including 12 rival finishes. TestResults/Horizon-score passed 14/14 including simulated touch slider persistence, mute and restore, startup progress, streaming imports and existing interactions. Check actual sound on speakers separately.
+
+Build the vehicle, character, district and tutorial updates. Verify the integrated release and archive packages.
+
 **Last Updated:** 2026-12-13 (P0 input incident)
 **Repository:** `https://github.com/22054204/3D_Game.git` (Private, branch `main`)
 **Unity Version:** `6000.3.30f1` (Unity 6.3 LTS)
