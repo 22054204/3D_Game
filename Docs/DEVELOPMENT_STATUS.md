@@ -4,13 +4,27 @@
 **Repository:** `https://github.com/22054204/3D_Game.git` (Private, branch `main`)
 **Unity Version:** `6000.3.30f1` (Unity 6.3 LTS)
 
+## 0.9.1 packages · ac898b3
+
+Use `Builds/Archive/ui-input-fix/` from Git `ac898b3fd265c8917739ccb79fcbc53b2ae88608`. Both players reuse the existing generated scenes. The package checks confirmed ARM64, Android 25/36, landscape, version 0.9.1 (2), no INTERNET permission and the same v2 debug signer as 732d499. The 21 targeted tests passed. Windows screenshots and logs are under `Windows-evidence/` in the release folder.
+
+| File in Builds/Archive/ui-input-fix/ | Built (India) | Bytes | SHA256 |
+|---|---|---:|---|
+| `ProjectFreedom-Windows-x64.zip` | 2026-12-13 21:56 | 37,252,729 | `1C52DD1978180212C0F9F0B704C9E23E842B503CED0D092A9F4D88131EF895C3` |
+| `ProjectFreedom.apk` | 2026-12-13 22:15 | 33,522,276 | `5517BD944B7D1AAD2E0920E12A5017D50F40234260F178B5760C26555D6CBCA6` |
+| `ProjectFreedom-Source.zip` | 2026-12-13 21:53 | 382,567 | `FBC74669B37E4F86A7EA8294CD2D19889EF2367B150EAE8F401BCAD2540E1A00` |
+
+Windows desktop automation launched the fresh ZIP extraction in TestResults/P0-Windows/Windows with no debug arguments. Clicks opened Settings, Racing, Combat, Challenges, Garage, Stats and Help. Next Vehicle changed the preview. New Game displayed the prompt and Cancel kept progress. Continue and Free Roam entered the world. A mouse action rotated the camera and changed ammo from 18 to 17. Middle click opened Pause, Resume returned to play, and the on-screen Jump, Pause and Map buttons responded with the touch overlay enabled. A waypoint appeared. Circuit selection, restart, combat deployment, Save & Return and Exit worked. The player log showed native devices and clean shutdown. Original Windows save and backup hashes matched after restoring the pre-test files.
+
+The Windows player detected a keyboard. Injected W, Escape and Down did not produce an observable response. Unity PlayMode keyboard tests passed. Hold WASD, press Space and Esc, and test arrow keys and Enter with a physical keyboard. Middle click opens Pause without a keyboard. The on-screen Jump button worked but ammo text appeared behind it. On the circuit, the idle car advanced with rivals behind it. Check rival contact and vehicle input manually. Neither desktop overlay clicks nor simulated multi-touch establish Android hardware support. No phone or emulator was available. Verify offline launch, multi-touch, sensors, safe areas and saves on the phone before closing KI-011.
+
 ## Input release gate
 
 The owner found that both 732d499 players rendered the menu and played audio but ignored every click or tap. Windows desktop automation reproduced this on Settings and Free Roam. The shared project selected legacy input only (activeInputHandler 0) through a3e2ff2. Both player compiler responses defined ENABLE_LEGACY_INPUT_MANAGER without ENABLE_INPUT_SYSTEM. The runtime reads Input System devices and uses InputSystemUIInputModule. The native device feed was missing upstream of uGUI. The baseline Settings raycast reached the intended button and its UI actions were enabled. The old smoke driver navigated directly, and earlier button tests invoked callbacks without a pointer.
 
 0.9.1 selects Input System Package (New) only (activeInputHandler 1). A pre-build guard rejects the legacy and mixed configurations. The runtime keeps the package defaults for mouse, keyboard and touch. The generator never set the backend and creates no competing UI module. Changes also cover focus in menus and dialogs, cursor capture and release, blocked background controls, scroll selection, wide displays, touch state and input update order.
 
-P0 release blocked. Verify 0.9.1 on a physical Android phone via Docs/TESTING_GUIDE.md. Keep nonessential roadmap work suspended until input passes.
+P0 remains open. Test 0.9.1 on a physical Windows keyboard and Android touchscreen using Docs/TESTING_GUIDE.md. Triage failures before resuming the roadmap.
 
 9/9 interaction tests and 11/11 affected gameplay regressions passed. Evidence is in TestResults/P0-interaction and TestResults/P0-gameplay. The first backend-only editor rerun passed the native guard but missed Settings. The final harness routes input into the unfocused batch Game view, separates mouse movement from button down and checks the click action and pointer. Production focus settings remain unchanged.
 
@@ -26,14 +40,14 @@ The first Windows candidate (9a81151) accepted the same desktop Settings and Fre
 | **M3 — Arena activities** | All four modes | **Automated results verified** | Controlled events tested score, waves, respawn, defeat and progression. Human play and tuning pending. |
 | **M4 — Open-world integration** | 14 missions and guidance | **Automated progression checks** | In source, the tutorial now follows the hub sedan through two gates under simulated inputs. Delivery pickup order, parking speed, ramp height and speed and the arena label received additional checks. |
 | **M5 — Progression** | Garage, upgrades, unlocks, persistence | **PlayMode verified** | Tested Garage buttons, saved tier, paint, outfit, loadout and restored selection. |
-| **M6 — Mobile** | Touch controls and ARM64 | **Package verified** | Gameplay build `732d499` (31.95 MiB) passed manifest and v2 signature checks. Physical testing pending. |
+| **M6 — Mobile** | Touch controls and ARM64 | **Package verified** | Simulated touches passed. Physical 0.9.1 retest pending. |
 | **M7 — Performance** | Windows standalone smoke | **Gameplay build audited** | Each short sample averaged 30.0 FPS. See [performance report](PERFORMANCE_REPORT.md). |
 | **M8 — Optional LAN Multiplayer** | Isolated local Wi-Fi arena | **Deferred (P2)** | Hidden from UI until offline gameplay QA & v0.2 release pass finish. |
 | **M9 — Release QA** | Package checks and interactive gameplay | **In progress** | Full challenge, track, mode, Garage, input and 30-minute soak checks remain. |
 
 ## 2. Verified Artifacts & Tests
 
-- **Source after packaging** — The later training route, map labeling and driving objectives are tested in PlayMode. Keep the archived players unchanged until the next grouped build.
+- **Prior evidence** — The following older reports are historical. The corrected players include the driving and tutorial changes.
 
 - **Gameplay build `732d499`** — `Builds/Archive/gameplay-732d499/` contains the Windows ZIP (SHA256 `BD29C06FE3EBD1635B5E9DD0958FADC57F5FA88D7A9DD3E857E333B057678F4B`), Android APK (SHA256 `3C8D8784CFF1C9FE7F8D65F0B46B7870180923C7F28EF519E19498DE551BF82B`), source ZIP and both build logs. Smoke output is under `TestResults/Smoke-20261212-182209-BD29C06F/`.
 

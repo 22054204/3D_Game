@@ -2,7 +2,9 @@
 
 | ID | Severity | Component | Description | Status / Workaround |
 |---|---|---|---|---|
-| KI-011 | **P0 release blocker** | Native input | Legacy-only input broke 732d499. The first Windows candidate accepted clicks, but automation did not verify keyboard input. | Retest the packaged follow-up on Windows and physical Android. |
+| KI-011 | **P0 release blocker** | Native input | 732d499 ignored clicks and taps. 0.9.1 accepted Windows clicks. Desktop key injection did not verify movement or Escape. | Manually verify physical keyboard and Android taps. Use middle click for Pause. See Docs/TESTING_GUIDE.md. |
+| KI-012 | Minor | Touch overlay | Stats text appeared behind Jump in Windows preview. Jump responded. | Recheck readability at phone resolution. |
+| KI-013 | QA | Circuit | An idle car moved down the track with rivals behind it. | Check launch contact and throttle on hardware. |
 | KI-001 | **Resolved** | Environment / Toolchain | Unity `6000.3.30f1`, Windows Build Support, Android Build Support (SDK/NDK/OpenJDK), and Visual Studio 2026 are installed and verified. | Keep Unity Hub running before invoking CLI `-batchmode` commands so the MSIX licensing client serves `UnityEntitlementLicense.xml` (`exit code 198` occurs if Hub is closed). |
 | KI-002 | **Blocker** | macOS / iOS Builds | Current host is Windows 11 x64. Compiling/signing macOS `.app` notarization or iOS `.ipa` requires a Mac with Xcode and Apple Developer provisioning. | `BuildScripts/build-macos.sh`, `BuildScripts/build-ios.sh`, and compatible `PlayerSettings` are provided for Mac execution; macOS/iOS runtime remains unverified. |
 | KI-003 | P0 | Android runtime | The owner confirmed 732d499 ignores taps. | Retest the corrected build on hardware. See KI-011. |

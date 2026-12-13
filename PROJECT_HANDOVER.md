@@ -4,13 +4,27 @@
 
 ---
 
+## 0.9.1 packages · ac898b3
+
+Use `Builds/Archive/ui-input-fix/` from Git `ac898b3fd265c8917739ccb79fcbc53b2ae88608`. Both players reuse the existing generated scenes. The package checks confirmed ARM64, Android 25/36, landscape, version 0.9.1 (2), no INTERNET permission and the same v2 debug signer as 732d499. The 21 targeted tests passed. Windows screenshots and logs are under `Windows-evidence/` in the release folder.
+
+| File in Builds/Archive/ui-input-fix/ | Built (India) | Bytes | SHA256 |
+|---|---|---:|---|
+| `ProjectFreedom-Windows-x64.zip` | 2026-12-13 21:56 | 37,252,729 | `1C52DD1978180212C0F9F0B704C9E23E842B503CED0D092A9F4D88131EF895C3` |
+| `ProjectFreedom.apk` | 2026-12-13 22:15 | 33,522,276 | `5517BD944B7D1AAD2E0920E12A5017D50F40234260F178B5760C26555D6CBCA6` |
+| `ProjectFreedom-Source.zip` | 2026-12-13 21:53 | 382,567 | `FBC74669B37E4F86A7EA8294CD2D19889EF2367B150EAE8F401BCAD2540E1A00` |
+
+Windows desktop automation launched the fresh ZIP extraction in TestResults/P0-Windows/Windows with no debug arguments. Clicks opened Settings, Racing, Combat, Challenges, Garage, Stats and Help. Next Vehicle changed the preview. New Game displayed the prompt and Cancel kept progress. Continue and Free Roam entered the world. A mouse action rotated the camera and changed ammo from 18 to 17. Middle click opened Pause, Resume returned to play, and the on-screen Jump, Pause and Map buttons responded with the touch overlay enabled. A waypoint appeared. Circuit selection, restart, combat deployment, Save & Return and Exit worked. The player log showed native devices and clean shutdown. Original Windows save and backup hashes matched after restoring the pre-test files.
+
+The Windows player detected a keyboard. Injected W, Escape and Down did not produce an observable response. Unity PlayMode keyboard tests passed. Hold WASD, press Space and Esc, and test arrow keys and Enter with a physical keyboard. Middle click opens Pause without a keyboard. The on-screen Jump button worked but ammo text appeared behind it. On the circuit, the idle car advanced with rivals behind it. Check rival contact and vehicle input manually. Neither desktop overlay clicks nor simulated multi-touch establish Android hardware support. No phone or emulator was available. Verify offline launch, multi-touch, sensors, safe areas and saves on the phone before closing KI-011.
+
 ## P0 input incident, 2026-12-13
 
 The owner found that both 732d499 players rendered the menu and played audio but ignored every click or tap. Windows desktop automation reproduced this on Settings and Free Roam. The shared project selected legacy input only (activeInputHandler 0) through a3e2ff2. Both player compiler responses defined ENABLE_LEGACY_INPUT_MANAGER without ENABLE_INPUT_SYSTEM. The runtime reads Input System devices and uses InputSystemUIInputModule. The native device feed was missing upstream of uGUI. The baseline Settings raycast reached the intended button and its UI actions were enabled. The old smoke driver navigated directly, and earlier button tests invoked callbacks without a pointer.
 
 0.9.1 selects Input System Package (New) only (activeInputHandler 1). A pre-build guard rejects the legacy and mixed configurations. The runtime keeps the package defaults for mouse, keyboard and touch. The generator never set the backend and creates no competing UI module. Changes also cover focus in menus and dialogs, cursor capture and release, blocked background controls, scroll selection, wide displays, touch state and input update order.
 
-P0 release blocked. Verify 0.9.1 on a physical Android phone via Docs/TESTING_GUIDE.md. Keep nonessential roadmap work suspended until input passes.
+P0 remains open. Test 0.9.1 on a physical Windows keyboard and Android touchscreen using Docs/TESTING_GUIDE.md. Triage failures before resuming the roadmap.
 
 9/9 interaction tests and 11/11 affected gameplay regressions passed. Evidence is in TestResults/P0-interaction and TestResults/P0-gameplay. The first backend-only editor rerun passed the native guard but missed Settings. The final harness routes input into the unfocused batch Game view, separates mouse movement from button down and checks the click action and pointer. Production focus settings remain unchanged.
 
@@ -145,8 +159,8 @@ Project Freedom is an original, family-friendly, **100% offline-first** stylized
 | **Combat** | 3 Blasters, Health/Shield, Target Dummies, FSM Bots, 4 Modes | P0 | **IMPLEMENTED BUT NOT FULLY VERIFIED** | `Combat_ActorAndDummyRespondToRaycastFire` & `CombatArena_StartsMatchCleanly` passed; extended Survival wave / Arena interactive play pending. |
 | **Missions** | 14 challenges | P0 | **Automated progression checked** | Manual traversal, game balance and device tests pending. |
 | **Graphics/Audio** | Low/Med/High URP Presets, Fog, Procedural Audio | P0 | **COMPLETED AND VERIFIED** (presets) / **IMPLEMENTED BUT NOT FULLY VERIFIED** (audio) | `URP_Renderer.asset` + 3 URP assets verified; `ProceduralAudioBank` compiled; speaker audio check pending. |
-| **Platforms** | Windows x64 | P0 | **Historical build failed** | 732d499 ignored desktop clicks. |
-| **Platforms** | Android ARM64 | P0 | **Historical build failed** | 732d499 ignored taps on the owner’s phone. |
+| **Platforms** | Windows x64 | P0 | **Desktop clicks verified** | ac898b3. Keyboard verification pending. |
+| **Platforms** | Android ARM64 | P0 | **Package verified** | ac898b3. Retest physical taps on 0.9.1. |
 | **Input** | Keyboard, mouse, gamepad and touch | P0 | **Device gate open** | See the input incident and Docs/TESTING_GUIDE.md. |
 | **Input** | Keyboard, mouse, gamepad and touch | P0 | **Device gate open** | See the input incident and Docs/TESTING_GUIDE.md. |
 | **Platforms** | macOS `.app` & iOS Xcode Export | P1 | **BLOCKED** | Build scripts & `PlayerSettings` ready; blocked on lack of Mac + Xcode + Apple Developer signing. |
@@ -154,7 +168,7 @@ Project Freedom is an original, family-friendly, **100% offline-first** stylized
 
 ---
 
-## 7. Current checkpoint · 2026-12-12
+## 7. Historical checkpoints through 2026-12-12
 
 ### Newer source after the 732d499 players
 
@@ -246,7 +260,7 @@ The release source snapshot is `Builds/Archive/v0.2/ProjectFreedom-Source.zip`.
 ## 11. Known Issues & Remaining Roadmap
 
 ### Known Unresolved Issues
-- **Medium (`KI-003`):** Physical Android device runtime (`ProjectFreedom.apk`) unverified (`adb devices` had 0 phones connected).
+- **P0 (KI-003, KI-011)** — Android hardware and Windows physical keyboard verification pending on ac898b3.
 - **Medium (`KI-006`)** — Windows smoke measurements are recorded. Full interactive play, profiling of racing and combat frame spikes, and a 30-minute soak remain.
 - **Info (`KI-005`):** Gyro aim & tilt steering untested on physical mobile sensors (kept off by default; touch fallback works).
 - **Info (`KI-002`):** macOS `.app` & iOS `.ipa` blocked on Windows host (no Mac/Xcode).
@@ -268,5 +282,5 @@ The release source snapshot is `Builds/Archive/v0.2/ProjectFreedom-Source.zip`.
 ## NEXT AGENT — START HERE
 
 1. Preserve the alpha archives, gameplay-732d499 and the compilation caches. Do not rebuild unchanged source.
-2. P0 release blocked. Verify 0.9.1 on a physical Android phone via Docs/TESTING_GUIDE.md. Keep nonessential roadmap work suspended until input passes.
+2. P0 remains open. Test 0.9.1 on a physical Windows keyboard and Android touchscreen using Docs/TESTING_GUIDE.md. Triage failures before resuming the roadmap.
 3. Resume the driving playthrough, gamepad QA and soak only after input acceptance.

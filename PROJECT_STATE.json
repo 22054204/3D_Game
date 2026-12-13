@@ -5,7 +5,7 @@
   "repositoryVisibility": "PRIVATE",
   "workspacePath": "C:\\Users\\KIIT\\Downloads\\3D_Game",
   "branch": "main",
-  "lastPushedCommit": "9a81151",
+  "lastPushedCommit": "ac898b3",
   "unityVersion": "6000.3.30f1",
   "unityExecutable": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.3.30f1\\Editor\\Unity.exe",
   "renderPipeline": "URP 17.3.0",
@@ -14,7 +14,7 @@
     "android": "IL2CPP (arm64-v8a, minSdk 25, targetSdk 36)"
   },
   "currentVersion": "0.9.1",
-  "releaseClassification": "P0 release blocked. Verify 0.9.1 on a physical Android phone via Docs/TESTING_GUIDE.md. Keep nonessential roadmap work suspended until input passes.",
+  "releaseClassification": "0.9.1 offline input candidate. P0 remains open. Test 0.9.1 on a physical Windows keyboard and Android touchscreen using Docs/TESTING_GUIDE.md. Triage failures before resuming the roadmap.",
   "activeBackgroundProcess": null,
   "v02AndroidApk": {
     "path": "Builds/Archive/v0.2/ProjectFreedom.apk",
@@ -212,16 +212,81 @@
       "apksignerV2": true,
       "requestsInternet": true
     },
-    "beforeUI": "Builds/Archive/before-ui-a3e2ff2/"
+    "beforeUI": "Builds/Archive/before-ui-a3e2ff2/",
+    "gameplay732d499": {
+      "sourceCommit": "732d499",
+      "windows": {
+        "path": "Builds/Archive/gameplay-732d499/ProjectFreedom-Windows-x64.zip",
+        "sizeBytes": 37248856,
+        "sha256": "BD29C06FE3EBD1635B5E9DD0958FADC57F5FA88D7A9DD3E857E333B057678F4B",
+        "smokeDirectory": "TestResults/Smoke-20261212-182209-BD29C06F",
+        "sceneSamples": {
+          "MainMenu": {
+            "avgFps": 30.0,
+            "avgMs": 33.34,
+            "worstMs": 33.4,
+            "allocatedMiB": 66.4
+          },
+          "OpenWorld": {
+            "avgFps": 30.0,
+            "avgMs": 33.34,
+            "worstMs": 33.43,
+            "allocatedMiB": 68.3
+          },
+          "RacingArena": {
+            "avgFps": 30.0,
+            "avgMs": 33.35,
+            "worstMs": 33.63,
+            "allocatedMiB": 68.2
+          },
+          "CombatArena": {
+            "avgFps": 30.0,
+            "avgMs": 33.34,
+            "worstMs": 33.51,
+            "allocatedMiB": 68.0
+          },
+          "Garage": {
+            "avgFps": 30.0,
+            "avgMs": 33.34,
+            "worstMs": 33.47,
+            "allocatedMiB": 68.0
+          }
+        },
+        "smokeMissions": [
+          "mis_02_city_circuit",
+          "mis_11_robot_survival"
+        ],
+        "ownerReport": "Menu ignores mouse clicks. Reproduced via desktop automation."
+      },
+      "android": {
+        "path": "Builds/Archive/gameplay-732d499/ProjectFreedom.apk",
+        "sizeBytes": 33507212,
+        "sha256": "3C8D8784CFF1C9FE7F8D65F0B46B7870180923C7F28EF519E19498DE551BF82B",
+        "package": "com.projectfreedom.game",
+        "abi": "arm64-v8a",
+        "minSdk": 25,
+        "targetSdk": 36,
+        "apksignerV2": true,
+        "requestsInternet": false,
+        "physicalDeviceTested": true,
+        "certificate": "Android Debug",
+        "ownerReport": "Menu ignores taps"
+      },
+      "source": {
+        "path": "Builds/Archive/gameplay-732d499/ProjectFreedom-Source.zip",
+        "sizeBytes": 364634,
+        "sha256": "22DB28E66D722C3B48CFA3C4540F08640EA6AAEC3540C88524DC1543B9619D30"
+      }
+    }
   },
   "blockers": [
     "Unity Hub 4.0.3 MSIX must be running before Unity -batchmode commands (licensing client dependency).",
-    "No physical Android device connected via adb (Android runtime unverified on device).",
-    "macOS/iOS builds blocked on Windows host (requires Mac + Xcode + Apple signing)."
+    "macOS/iOS builds blocked on Windows host (requires Mac + Xcode + Apple signing).",
+    "P0 remains open. Test 0.9.1 on a physical Windows keyboard and Android touchscreen using Docs/TESTING_GUIDE.md. Triage failures before resuming the roadmap."
   ],
   "nextPendingTask": {
     "step": 1,
-    "action": "P0 release blocked. Verify 0.9.1 on a physical Android phone via Docs/TESTING_GUIDE.md. Keep nonessential roadmap work suspended until input passes."
+    "action": "P0 remains open. Test 0.9.1 on a physical Windows keyboard and Android touchscreen using Docs/TESTING_GUIDE.md. Triage failures before resuming the roadmap."
   },
   "revisionNote": "lastPushedCommit records the base before this checkpoint. Use git log -1 and git rev-parse origin/main for current revisions.",
   "sourceArchive": {
@@ -234,70 +299,45 @@
     "commit": "7e382a3",
     "sha256": "5B8910511AE74A91B7D1EA9AC8F3A5C3D8E1BB266136DD86210516E5AE19779F"
   },
-  "postReleaseChanges": "The archived players use 732d499. Newer source adds a two-gate tutorial drive, corrected arena map, cargo pickup, parking and ramp rules.",
+  "postReleaseChanges": "Both players include the driving changes in a3e2ff2, native input and UI fixes, short press handling and middle-click pause.",
   "latestPlayerBuild": {
-    "sourceCommit": "732d499",
+    "sourceCommit": "ac898b3fd265c8917739ccb79fcbc53b2ae88608",
     "windows": {
-      "path": "Builds/Archive/gameplay-732d499/ProjectFreedom-Windows-x64.zip",
-      "sizeBytes": 37248856,
-      "sha256": "BD29C06FE3EBD1635B5E9DD0958FADC57F5FA88D7A9DD3E857E333B057678F4B",
-      "smokeDirectory": "TestResults/Smoke-20261212-182209-BD29C06F",
-      "sceneSamples": {
-        "MainMenu": {
-          "avgFps": 30.0,
-          "avgMs": 33.34,
-          "worstMs": 33.4,
-          "allocatedMiB": 66.4
-        },
-        "OpenWorld": {
-          "avgFps": 30.0,
-          "avgMs": 33.34,
-          "worstMs": 33.43,
-          "allocatedMiB": 68.3
-        },
-        "RacingArena": {
-          "avgFps": 30.0,
-          "avgMs": 33.35,
-          "worstMs": 33.63,
-          "allocatedMiB": 68.2
-        },
-        "CombatArena": {
-          "avgFps": 30.0,
-          "avgMs": 33.34,
-          "worstMs": 33.51,
-          "allocatedMiB": 68.0
-        },
-        "Garage": {
-          "avgFps": 30.0,
-          "avgMs": 33.34,
-          "worstMs": 33.47,
-          "allocatedMiB": 68.0
-        }
-      },
-      "smokeMissions": [
-        "mis_02_city_circuit",
-        "mis_11_robot_survival"
-      ],
-      "ownerReport": "Menu ignores mouse clicks. Reproduced via desktop automation."
+      "path": "Builds/Archive/ui-input-fix/ProjectFreedom-Windows-x64.zip",
+      "sizeBytes": 37252729,
+      "sha256": "1C52DD1978180212C0F9F0B704C9E23E842B503CED0D092A9F4D88131EF895C3",
+      "builtLocal": "2026-12-13T21:56:01+05:30",
+      "evidence": "Builds/Archive/ui-input-fix/Windows-evidence/index.html",
+      "log": "Builds/Archive/ui-input-fix/Windows-evidence/player.log",
+      "mouseNavigationVerified": true,
+      "keyboardDetected": true,
+      "keyboardMovementVerified": false,
+      "physicalKeyboardTestPending": true
     },
     "android": {
-      "path": "Builds/Archive/gameplay-732d499/ProjectFreedom.apk",
-      "sizeBytes": 33507212,
-      "sha256": "3C8D8784CFF1C9FE7F8D65F0B46B7870180923C7F28EF519E19498DE551BF82B",
+      "path": "Builds/Archive/ui-input-fix/ProjectFreedom.apk",
+      "sizeBytes": 33522276,
+      "sha256": "5517BD944B7D1AAD2E0920E12A5017D50F40234260F178B5760C26555D6CBCA6",
+      "builtLocal": "2026-12-13T22:15:38+05:30",
       "package": "com.projectfreedom.game",
+      "versionName": "0.9.1",
+      "versionCode": 2,
       "abi": "arm64-v8a",
       "minSdk": 25,
       "targetSdk": 36,
-      "apksignerV2": true,
+      "landscape": true,
       "requestsInternet": false,
-      "physicalDeviceTested": true,
+      "apksignerV2": true,
       "certificate": "Android Debug",
-      "ownerReport": "Menu ignores taps"
+      "matchesPreviousSigner": true,
+      "physicalDeviceTested": false,
+      "verification": "Builds/Archive/ui-input-fix/apk-check.txt"
     },
     "source": {
-      "path": "Builds/Archive/gameplay-732d499/ProjectFreedom-Source.zip",
-      "sizeBytes": 364634,
-      "sha256": "22DB28E66D722C3B48CFA3C4540F08640EA6AAEC3540C88524DC1543B9619D30"
+      "path": "Builds/Archive/ui-input-fix/ProjectFreedom-Source.zip",
+      "sizeBytes": 382567,
+      "sha256": "FBC74669B37E4F86A7EA8294CD2D19889EF2367B150EAE8F401BCAD2540E1A00",
+      "builtLocal": "2026-12-13T21:53:31+05:30"
     }
   },
   "inputIncident": {
@@ -306,6 +346,8 @@
     "baselineXml": "TestResults/P0-baseline/results.xml",
     "baselineScreenshots": "TestResults/P0-before",
     "androidAcceptancePending": true,
-    "firstWindowsCandidate": "The 9a81151 ZIP restored Settings, mute, Free Roam and camera rotation under desktop automation. Keyboard injection did not establish movement or pause. Preserved in Builds/Archive/ui-input-fix/windows-candidate-9a81151."
+    "firstWindowsCandidate": "The 9a81151 ZIP restored Settings, mute, Free Roam and camera rotation under desktop automation. Keyboard injection did not establish movement or pause. Preserved in Builds/Archive/ui-input-fix/windows-candidate-9a81151.",
+    "windowsResults": "Windows desktop automation launched the fresh ZIP extraction in TestResults/P0-Windows/Windows with no debug arguments. Clicks opened Settings, Racing, Combat, Challenges, Garage, Stats and Help. Next Vehicle changed the preview. New Game displayed the prompt and Cancel kept progress. Continue and Free Roam entered the world. A mouse action rotated the camera and changed ammo from 18 to 17. Middle click opened Pause, Resume returned to play, and the on-screen Jump, Pause and Map buttons responded with the touch overlay enabled. A waypoint appeared. Circuit selection, restart, combat deployment, Save & Return and Exit worked. The player log showed native devices and clean shutdown. Original Windows save and backup hashes matched after restoring the pre-test files.",
+    "limitations": "The Windows player detected a keyboard. Injected W, Escape and Down did not produce an observable response. Unity PlayMode keyboard tests passed. Hold WASD, press Space and Esc, and test arrow keys and Enter with a physical keyboard. Middle click opens Pause without a keyboard. The on-screen Jump button worked but ammo text appeared behind it. On the circuit, the idle car advanced with rivals behind it. Check rival contact and vehicle input manually. Neither desktop overlay clicks nor simulated multi-touch establish Android hardware support. No phone or emulator was available. Verify offline launch, multi-touch, sensors, safe areas and saves on the phone before closing KI-011."
   }
 }

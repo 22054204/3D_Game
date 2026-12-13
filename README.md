@@ -6,18 +6,15 @@
 
 The 732d499 packages failed real mouse and touchscreen input checks. Keep older archives for reference only. Follow [the input testing guide](Docs/TESTING_GUIDE.md).
 
-### Historical packages with broken input
+Use `Builds/Archive/ui-input-fix/` from Git `ac898b3fd265c8917739ccb79fcbc53b2ae88608`. Both players reuse the existing generated scenes. The package checks confirmed ARM64, Android 25/36, landscape, version 0.9.1 (2), no INTERNET permission and the same v2 debug signer as 732d499. The 21 targeted tests passed. Windows screenshots and logs are under `Windows-evidence/` in the release folder.
 
-Local packages are in `Builds/Archive/gameplay-732d499/`. The v0.1-alpha and v0.2 archives are preserved. Unity’s internal version remains `0.9.0`.
+| File in Builds/Archive/ui-input-fix/ | Built (India) | Bytes | SHA256 |
+|---|---|---:|---|
+| `ProjectFreedom-Windows-x64.zip` | 2026-12-13 21:56 | 37,252,729 | `1C52DD1978180212C0F9F0B704C9E23E842B503CED0D092A9F4D88131EF895C3` |
+| `ProjectFreedom.apk` | 2026-12-13 22:15 | 33,522,276 | `5517BD944B7D1AAD2E0920E12A5017D50F40234260F178B5760C26555D6CBCA6` |
+| `ProjectFreedom-Source.zip` | 2026-12-13 21:53 | 382,567 | `FBC74669B37E4F86A7EA8294CD2D19889EF2367B150EAE8F401BCAD2540E1A00` |
 
-| Package | SHA256 | Verification |
-|---|---|---|
-| Windows x64 ZIP (35.52 MiB) | `BD29C06FE3EBD1635B5E9DD0958FADC57F5FA88D7A9DD3E857E333B057678F4B` | 30.0 FPS in each short scene sample. [Performance report](Docs/PERFORMANCE_REPORT.md) |
-| Android ARM64 APK (31.95 MiB) | `3C8D8784CFF1C9FE7F8D65F0B46B7870180923C7F28EF519E19498DE551BF82B` | Minimum SDK 25, target SDK 36, v2 debug signature, no INTERNET permission. Physical testing pending. |
-
-See the [build guide](Docs/BUILD_GUIDE.md) for automated package checks and the [handover](PROJECT_HANDOVER.md) for current QA priorities.
-
-The 0.9.1 source includes the two-gate tutorial drive, corrected arena map, cargo pickup, parking and ramp rules.
+P0 remains open. Test 0.9.1 on a physical Windows keyboard and Android touchscreen using Docs/TESTING_GUIDE.md. Triage failures before resuming the roadmap.
 
 ## Features
 
