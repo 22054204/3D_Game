@@ -8,6 +8,8 @@ All notable changes to **Project Freedom (`3D_Game`)** are documented in this fi
 
 The 732d499 players failed manual testing on Windows and Android. New PlayMode coverage sends mouse, touch and keyboard state through the Input System and checks raycast targets and downstream outcomes. Use the testing guide for packaged acceptance.
 
+The first Windows candidate (9a81151) accepted the same desktop Settings and Free Roam clicks that failed in 732d499. Audio status changed and the camera turned. Synthetic keys were inconclusive. A brief fire click could finish between frames. The follow-up consumes the fire press alongside held input and adds middle-click pause alongside Escape and gamepad Start. The combined regression run passed 21/21 including same-frame press and release (TestResults/P0-final/results.xml).
+
 ## Unreleased · 2026-12-12
 
 - Made the tutorial drive the nearest sedan through training gates. Driving challenges highlight a vehicle first. Fixed the combat map's district name and scale.

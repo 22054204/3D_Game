@@ -5,7 +5,7 @@
   "repositoryVisibility": "PRIVATE",
   "workspacePath": "C:\\Users\\KIIT\\Downloads\\3D_Game",
   "branch": "main",
-  "lastPushedCommit": "a3e2ff2",
+  "lastPushedCommit": "9a81151",
   "unityVersion": "6000.3.30f1",
   "unityExecutable": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.3.30f1\\Editor\\Unity.exe",
   "renderPipeline": "URP 17.3.0",
@@ -170,6 +170,13 @@
       "skipped": 0,
       "durationSec": 45.6509181,
       "xml": "TestResults/P0-gameplay/results.xml"
+    },
+    "inputRelease": {
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0,
+      "durationSec": 105.7130617,
+      "xml": "TestResults/P0-final/results.xml"
     }
   },
   "preservedArtifacts": {
@@ -298,6 +305,7 @@
     "change": "0.9.1 selects Input System Package (New) only (activeInputHandler 1). A pre-build guard rejects the legacy and mixed configurations. The runtime keeps the package defaults for mouse, keyboard and touch. The generator never set the backend and creates no competing UI module. Changes also cover focus in menus and dialogs, cursor capture and release, blocked background controls, scroll selection, wide displays, touch state and input update order.",
     "baselineXml": "TestResults/P0-baseline/results.xml",
     "baselineScreenshots": "TestResults/P0-before",
-    "androidAcceptancePending": true
+    "androidAcceptancePending": true,
+    "firstWindowsCandidate": "The 9a81151 ZIP restored Settings, mute, Free Roam and camera rotation under desktop automation. Keyboard injection did not establish movement or pause. Preserved in Builds/Archive/ui-input-fix/windows-candidate-9a81151."
   }
 }

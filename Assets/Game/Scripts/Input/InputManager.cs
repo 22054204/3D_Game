@@ -62,6 +62,9 @@ namespace ProjectFreedom.Input
         private float _touchBrake;
         private Vector3 _calibratedAccel = new Vector3(0f, -0.5f, -0.86f);
 
+        private InputAction _pause;
+        private InputAction _mouseFire;
+
         private void Awake()
         {
             if (Instance != null && Instance != this)
@@ -70,10 +73,29 @@ namespace ProjectFreedom.Input
                 return;
             }
             Instance = this;
+            // Track edges even when down and up arrive in one render frame.
+            _pause = new InputAction("Pause", InputActionType.Button, "<Keyboard>/escape");
+            _pause.AddBinding("<Gamepad>/start");
+            _pause.AddBinding("<Mouse>/middleButton");
+            _mouseFire = new InputAction("Fire", InputActionType.Button, "<Mouse>/leftButton");
+        }
+
+        private void OnEnable()
+        {
+            _pause?.Enable();
+            _mouseFire?.Enable();
+        }
+
+        private void OnDisable()
+        {
+            _pause?.Disable();
+            _mouseFire?.Disable();
         }
 
         private void OnDestroy()
         {
+            _pause?.Dispose();
+            _mouseFire?.Dispose();
             if (Instance == this) Instance = null;
         }
 
@@ -92,6 +114,7 @@ namespace ProjectFreedom.Input
         {
             if (CurrentMap == mode) { UpdateCursorLock(); return; }
             CurrentMap = mode;
+            Debug.Log($"[Input] {mode} keyboard={Keyboard.current != null} mouse={Mouse.current != null} touch={Touchscreen.current != null}");
             ClearTransientInputs();
             UpdateCursorLock();
         }
@@ -147,8 +170,7 @@ namespace ProjectFreedom.Input
             var pad = Gamepad.current;
             var settings = GameManager.Instance != null ? GameManager.Instance.CurrentSave?.settings : null;
 
-            PausePressed = (kb != null && kb.escapeKey.wasPressedThisFrame)
-                || (pad != null && pad.startButton.wasPressedThisFrame);
+            PausePressed = _pause.WasPressedThisFrame();
             MapTogglePressed = kb != null && kb.mKey.wasPressedThisFrame;
 
             if (_mapOpen || CurrentMap == InputActionMapMode.UI ||
@@ -253,7 +275,7 @@ namespace ProjectFreedom.Input
                 || (pad != null && pad.rightTrigger.ReadValue() > 0.4f);
 
             FirePressed = _touchFireDown
-                || (mouse != null && mouse.leftButton.wasPressedThisFrame);
+                || (mouse != null && _mouseFire.WasPressedThisFrame());
 
             AimHeld = _touchAim
                 || (mouse != null && mouse.rightButton.isPressed)

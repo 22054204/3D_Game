@@ -25,6 +25,8 @@ namespace ProjectFreedom.UI
         private int _fpsFrames;
         private string _fpsDisplay = "FPS: --";
         private GameObject _crosshair;
+        private Button _pauseButton;
+        private Button _mapButton;
         private GameObject _pausePanel;
         private GameObject _resultsPanel;
         private Text _resultsTitle;
@@ -103,11 +105,14 @@ namespace ProjectFreedom.UI
 
             _minimap = mapPanel.gameObject.AddComponent<MinimapController>();
             _minimap.Configure(mapPanel, arrow, wp, distTxt);
-            UIBuilderHelper.CreateButton(safeRoot, "BtnPause", "Pause", new Color(0.22f, 0.28f, 0.38f, 0.85f), TogglePause, 32f, 13)
-                .GetComponent<RectTransform>().SetAnchorAndOffset(new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-265f, -48f), new Vector2(-188f, -14f));
+            _pauseButton = UIBuilderHelper.CreateButton(safeRoot, "BtnPause", "Pause", new Color(0.22f, 0.28f, 0.38f, 0.85f), TogglePause, 32f, 13);
+            _pauseButton.GetComponent<RectTransform>().SetAnchorAndOffset(new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-265f, -48f), new Vector2(-188f, -14f));
             if (_raceManager == null && _combatManager == null)
-                UIBuilderHelper.CreateButton(safeRoot, "BtnMap", "Map", new Color(0.22f, 0.34f, 0.44f, 0.85f), ToggleFullMap, 32f, 13)
-                .GetComponent<RectTransform>().SetAnchorAndOffset(new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-265f, -86f), new Vector2(-188f, -52f));
+            {
+                _mapButton = UIBuilderHelper.CreateButton(safeRoot, "BtnMap", "Map", new Color(0.22f, 0.34f, 0.44f, 0.85f), ToggleFullMap, 32f, 13);
+                _mapButton.GetComponent<RectTransform>().SetAnchorAndOffset(new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-265f, -86f), new Vector2(-188f, -52f));
+
+            }
 
             // Center Crosshair & Prompt & Countdown
             _crosshair = UIBuilderHelper.CreatePanel(safeRoot, "Crosshair", new Color(0.3f, 0.95f, 1f, 0.85f),
@@ -210,8 +215,16 @@ namespace ProjectFreedom.UI
                 new Color(0.75f, 0.45f, 0.18f, 0.78f), p => { if (p) InputManager.Instance?.TriggerTouchInteract(); });
 
             _touchEnabled = Application.isMobilePlatform;
+            UpdateShortcutLabels();
             InputManager.Instance?.SetOverlayState(_touchEnabled, false);
             _touchRoot.SetActive(_touchEnabled);
+        }
+
+        private void UpdateShortcutLabels()
+        {
+            _pauseButton.GetComponentInChildren<Text>().text = _touchEnabled ? "Pause" : "Pause [Esc]";
+            if (_mapButton != null)
+                _mapButton.GetComponentInChildren<Text>().text = _touchEnabled ? "Map" : "Map [M]";
         }
 
         private static void CreateHoldTouchButton(Transform parent, string label, Vector2 anchor, Vector2 offsetMin, Vector2 offsetMax, Color col, System.Action<bool> onState)
@@ -294,6 +307,7 @@ namespace ProjectFreedom.UI
                 UIBuilderHelper.CreateButton(box, "ToggleTouch", "Toggle Mobile Touch Overlay", new Color(0.28f, 0.36f, 0.48f), () =>
                 {
                     _touchEnabled = !_touchEnabled;
+                    UpdateShortcutLabels();
                     InputManager.Instance?.SetOverlayState(_touchEnabled, false);
                     ClearTouch();
                 });

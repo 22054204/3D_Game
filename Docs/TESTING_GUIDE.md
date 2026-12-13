@@ -13,6 +13,8 @@ The owner reproduced a dead main menu on Windows and an Android phone with `732d
 
 9/9 interaction tests and 11/11 affected gameplay regressions passed. Evidence is in TestResults/P0-interaction and TestResults/P0-gameplay. The first backend-only editor rerun passed the native guard but missed Settings. The final harness routes input into the unfocused batch Game view, separates mouse movement from button down and checks the click action and pointer. Production focus settings remain unchanged.
 
+In desktop gameplay, use Escape or click the middle mouse button to open Pause. Verify one short click changes the ammo count and that aiming and holding fire still work. The latest targeted run passed 21/21 at TestResults/P0-final/results.xml.
+
 ## 1. Automated Pure-C# Domain Tests (No Unity Required)
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\BuildScripts\Run-DomainTests.ps1

@@ -152,6 +152,30 @@ namespace ProjectFreedom.Tests.PlayMode
             Assert.AreEqual(muted, GameManager.Instance.CurrentSave.settings.muted);
         }
 
+        [UnityTest]
+        public IEnumerator BriefDesktopPressFiresOnceAndMiddleClickPauses()
+        {
+            yield return Press("BtnCombat");
+            yield return Press("StartCombat");
+            yield return Arrive(GameManager.SceneCombatArena);
+            var actors = Object.FindObjectsByType<ProjectFreedom.Combat.CombatActor>(FindObjectsSortMode.None);
+            var actor = System.Array.Find(actors, a => a.IsPlayer);
+            var ammo = actor.ActiveWeapon.AmmoInClip;
+            InputSystem.QueueStateEvent(mouse, new MouseState().WithButton(MouseButton.Left));
+            InputSystem.QueueStateEvent(mouse, new MouseState());
+            yield return null;
+            yield return null;
+            Assert.AreEqual(ammo - 1, actor.ActiveWeapon.AmmoInClip);
+            InputSystem.QueueStateEvent(mouse, new MouseState().WithButton(MouseButton.Middle));
+            InputSystem.QueueStateEvent(mouse, new MouseState());
+            yield return null;
+            yield return null;
+            Assert.AreEqual(GameState.Paused, GameManager.Instance.State);
+            yield return Press("Resume");
+            Assert.AreEqual(GameState.Playing, GameManager.Instance.State);
+            Assert.AreEqual(ammo - 1, actor.ActiveWeapon.AmmoInClip);
+        }
+
         private IEnumerator KeyPress(Key key)
         {
             InputSystem.QueueStateEvent(keyboard, new KeyboardState(key));

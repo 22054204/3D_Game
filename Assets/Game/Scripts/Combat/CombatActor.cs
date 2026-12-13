@@ -135,7 +135,7 @@ namespace ProjectFreedom.Combat
             {
                 GameManager.Instance?.GraphicsAndAudio.PlaySfx("reload");
             }
-            if (input.FireHeld)
+            if (input.FireHeld || input.FirePressed)
             {
                 TryFireFromCamera();
             }

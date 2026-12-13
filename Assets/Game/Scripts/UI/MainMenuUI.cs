@@ -343,7 +343,7 @@ namespace ProjectFreedom.UI
             var txt = UIBuilderHelper.CreateText(p, "HelpBody",
                 "DESKTOP CONTROLS:\n" +
                 "  On Foot: WASD Move | Mouse Look | Shift Sprint | Space Jump | Ctrl/C Crouch\n" +
-                "           LMB Shoot | RMB Aim | R Reload | 1/2/3 Blasters | E Enter Vehicle | M Map | Esc Pause\n" +
+                "           LMB Shoot | RMB Aim | R Reload | 1/2/3 Blasters | E Enter Vehicle | M Map | Esc or Middle Click Pause\n" +
                 "  Vehicle: W Throttle | S Brake/Reverse | A/D Steer | Space Handbrake | Shift Boost\n" +
                 "           V Cycle Camera (Chase/Hood/First-Person) | R Reset Upright | E Exit\n\n" +
                 "MOBILE CONTROLS:\n" +
