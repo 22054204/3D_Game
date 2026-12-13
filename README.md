@@ -2,7 +2,11 @@
 
 **Project Freedom** is an original, offline-first 3D stylized open-world action and racing sandbox built on **Unity 6.3 LTS (`6000.3.30f1`)** using **C#**, **Universal Render Pipeline (URP 17.3.0)**, **Unity Input System (1.20.1)**, **AI Navigation (2.0.17)**, **uGUI (2.0.0)**, and **Unity Test Framework (1.6.0)**.
 
-## Playable offline alpha · gameplay snapshot 732d499
+## Input fix 0.9.1 · release validation
+
+The 732d499 packages failed real mouse and touchscreen input checks. Keep older archives for reference only. Follow [the input testing guide](Docs/TESTING_GUIDE.md).
+
+### Historical packages with broken input
 
 Local packages are in `Builds/Archive/gameplay-732d499/`. The v0.1-alpha and v0.2 archives are preserved. Unity’s internal version remains `0.9.0`.
 
@@ -13,7 +17,7 @@ Local packages are in `Builds/Archive/gameplay-732d499/`. The v0.1-alpha and v0.
 
 See the [build guide](Docs/BUILD_GUIDE.md) for automated package checks and the [handover](PROJECT_HANDOVER.md) for current QA priorities.
 
-The latest source passed 23 PlayMode tests. The archived players use 732d499. Newer source adds a two-gate tutorial drive, corrected arena map, cargo pickup, parking and ramp rules.
+The 0.9.1 source includes the two-gate tutorial drive, corrected arena map, cargo pickup, parking and ramp rules.
 
 ## Features
 

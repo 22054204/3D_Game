@@ -11,6 +11,7 @@ namespace ProjectFreedom.Input
         Vehicle
     }
 
+    [DefaultExecutionOrder(-100)]
     public class InputManager : MonoBehaviour
     {
         public static InputManager Instance { get; private set; }
@@ -76,9 +77,20 @@ namespace ProjectFreedom.Input
             if (Instance == this) Instance = null;
         }
 
+        private bool _touchOverlay;
+        private bool _mapOpen;
+
+        public void SetOverlayState(bool touchOverlay, bool mapOpen)
+        {
+            _touchOverlay = touchOverlay;
+            _mapOpen = mapOpen;
+            ClearTransientInputs();
+            UpdateCursorLock();
+        }
+
         public void SetActionMap(InputActionMapMode mode)
         {
-            if (CurrentMap == mode) return;
+            if (CurrentMap == mode) { UpdateCursorLock(); return; }
             CurrentMap = mode;
             ClearTransientInputs();
             UpdateCursorLock();
@@ -86,7 +98,7 @@ namespace ProjectFreedom.Input
 
         public void UpdateCursorLock()
         {
-            bool lockCursor = !Application.isMobilePlatform
+            bool lockCursor = !Application.isMobilePlatform && !_touchOverlay && !_mapOpen
                 && GameManager.Instance != null
                 && GameManager.Instance.State == ProjectFreedom.Domain.GameState.Playing
                 && CurrentMap != InputActionMapMode.UI;
@@ -139,7 +151,8 @@ namespace ProjectFreedom.Input
                 || (pad != null && pad.startButton.wasPressedThisFrame);
             MapTogglePressed = kb != null && kb.mKey.wasPressedThisFrame;
 
-            if (GameManager.Instance != null && GameManager.Instance.State != ProjectFreedom.Domain.GameState.Playing)
+            if (_mapOpen || CurrentMap == InputActionMapMode.UI ||
+                (GameManager.Instance != null && GameManager.Instance.State != ProjectFreedom.Domain.GameState.Playing))
             {
                 UpdateCursorLock();
                 _touchLookAccum = Vector2.zero;
@@ -187,7 +200,7 @@ namespace ProjectFreedom.Input
 
             if (CurrentMap == InputActionMapMode.OnFoot)
             {
-                ReadOnFoot(kb, mouse, pad);
+                ReadOnFoot(kb, _touchOverlay || Application.isMobilePlatform ? null : mouse, pad);
             }
             else if (CurrentMap == InputActionMapMode.Vehicle)
             {
@@ -207,8 +220,11 @@ namespace ProjectFreedom.Input
             Vector2 move = _touchMove;
             if (kb != null)
             {
-                float x = (kb.dKey.isPressed ? 1f : 0f) - (kb.aKey.isPressed ? 1f : 0f);
-                float y = (kb.wKey.isPressed ? 1f : 0f) - (kb.sKey.isPressed ? 1f : 0f);
+                // A quick tap can begin and end within one 30 Hz frame.
+                static float AxisKey(UnityEngine.InputSystem.Controls.KeyControl key) =>
+                    key.isPressed || key.wasPressedThisFrame ? 1f : 0f;
+                float x = AxisKey(kb.dKey) - AxisKey(kb.aKey);
+                float y = AxisKey(kb.wKey) - AxisKey(kb.sKey);
                 if (Mathf.Abs(x) > 0.01f || Mathf.Abs(y) > 0.01f)
                 {
                     move = new Vector2(x, y);

@@ -5,7 +5,7 @@
   "repositoryVisibility": "PRIVATE",
   "workspacePath": "C:\\Users\\KIIT\\Downloads\\3D_Game",
   "branch": "main",
-  "lastPushedCommit": "c72155c",
+  "lastPushedCommit": "a3e2ff2",
   "unityVersion": "6000.3.30f1",
   "unityExecutable": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.3.30f1\\Editor\\Unity.exe",
   "renderPipeline": "URP 17.3.0",
@@ -13,8 +13,8 @@
     "windowsStandalone": "Mono2x",
     "android": "IL2CPP (arm64-v8a, minSdk 25, targetSdk 36)"
   },
-  "currentVersion": "0.9.0",
-  "releaseClassification": "Offline alpha gameplay build 732d499. Windows smoke-audited and Android package verified. Physical Android testing pending.",
+  "currentVersion": "0.9.1",
+  "releaseClassification": "P0 release blocked. Verify 0.9.1 on a physical Android phone via Docs/TESTING_GUIDE.md. Keep nonessential roadmap work suspended until input passes.",
   "activeBackgroundProcess": null,
   "v02AndroidApk": {
     "path": "Builds/Archive/v0.2/ProjectFreedom.apk",
@@ -156,6 +156,20 @@
       "failed": 0,
       "xml": "TestResults/gameplay-732d499/PlayMode-results.xml",
       "log": "TestResults/gameplay-732d499/test-PlayMode.log"
+    },
+    "interaction": {
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "durationSec": 42.9618287,
+      "xml": "TestResults/P0-interaction/results.xml"
+    },
+    "inputGameplay": {
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "durationSec": 45.6509181,
+      "xml": "TestResults/P0-gameplay/results.xml"
     }
   },
   "preservedArtifacts": {
@@ -190,7 +204,8 @@
       "physicalDeviceTested": false,
       "apksignerV2": true,
       "requestsInternet": true
-    }
+    },
+    "beforeUI": "Builds/Archive/before-ui-a3e2ff2/"
   },
   "blockers": [
     "Unity Hub 4.0.3 MSIX must be running before Unity -batchmode commands (licensing client dependency).",
@@ -199,7 +214,7 @@
   ],
   "nextPendingTask": {
     "step": 1,
-    "action": "Continue with interactive gameplay QA and environment polish. Check delivery, parking and ramp routes using normal driving, then gamepad and touch navigation. Batch the next player builds. Complete the 30-minute soak and physical phone pass when available."
+    "action": "P0 release blocked. Verify 0.9.1 on a physical Android phone via Docs/TESTING_GUIDE.md. Keep nonessential roadmap work suspended until input passes."
   },
   "revisionNote": "lastPushedCommit records the base before this checkpoint. Use git log -1 and git rev-parse origin/main for current revisions.",
   "sourceArchive": {
@@ -255,7 +270,8 @@
       "smokeMissions": [
         "mis_02_city_circuit",
         "mis_11_robot_survival"
-      ]
+      ],
+      "ownerReport": "Menu ignores mouse clicks. Reproduced via desktop automation."
     },
     "android": {
       "path": "Builds/Archive/gameplay-732d499/ProjectFreedom.apk",
@@ -267,13 +283,21 @@
       "targetSdk": 36,
       "apksignerV2": true,
       "requestsInternet": false,
-      "physicalDeviceTested": false,
-      "certificate": "Android Debug"
+      "physicalDeviceTested": true,
+      "certificate": "Android Debug",
+      "ownerReport": "Menu ignores taps"
     },
     "source": {
       "path": "Builds/Archive/gameplay-732d499/ProjectFreedom-Source.zip",
       "sizeBytes": 364634,
       "sha256": "22DB28E66D722C3B48CFA3C4540F08640EA6AAEC3540C88524DC1543B9619D30"
     }
+  },
+  "inputIncident": {
+    "baseline": "The owner found that both 732d499 players rendered the menu and played audio but ignored every click or tap. Windows desktop automation reproduced this on Settings and Free Roam. The shared project selected legacy input only (activeInputHandler 0) through a3e2ff2. Both player compiler responses defined ENABLE_LEGACY_INPUT_MANAGER without ENABLE_INPUT_SYSTEM. The runtime reads Input System devices and uses InputSystemUIInputModule. The native device feed was missing upstream of uGUI. The baseline Settings raycast reached the intended button and its UI actions were enabled. The old smoke driver navigated directly, and earlier button tests invoked callbacks without a pointer.",
+    "change": "0.9.1 selects Input System Package (New) only (activeInputHandler 1). A pre-build guard rejects the legacy and mixed configurations. The runtime keeps the package defaults for mouse, keyboard and touch. The generator never set the backend and creates no competing UI module. Changes also cover focus in menus and dialogs, cursor capture and release, blocked background controls, scroll selection, wide displays, touch state and input update order.",
+    "baselineXml": "TestResults/P0-baseline/results.xml",
+    "baselineScreenshots": "TestResults/P0-before",
+    "androidAcceptancePending": true
   }
 }

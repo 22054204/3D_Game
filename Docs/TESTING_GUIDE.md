@@ -1,5 +1,18 @@
 # Testing Guide — Project Freedom
 
+## Release gate for mouse and touch input
+
+The owner reproduced a dead main menu on Windows and an Android phone with `732d499`. The old smoke audit loaded scenes directly. Earlier UI tests invoked listeners or set touch flags. Those tests still cover logic but cannot certify input.
+
+1. Run the CLI PlayMode tests with Unity Hub open. `InteractionTests` loads Bootstrap only as setup. It checks the native backend, one active EventSystem, enabled UI actions and the first raycast hit at each visible control. It queues device state through Unity's Input System and waits for the expected scene or state. Use only disposable CLI profiles for overwrite tests.
+2. Before packaging, check Active Input Handling is **Input System Package (New)** and restart Unity after any change. The pre-build guard rejects legacy or mixed backends. Use `-ReuseScenes` on Build-Windows.ps1 and Build-Android.ps1 for input-only changes when the six tracked scenes are current. Omit that switch after generator content changes.
+3. Extract the new ZIP into an empty folder. Run ProjectFreedom.exe without the smoke runner. Click Settings, toggle mute twice, click through Racing, Combat, Challenges, Stats, Help and Garage. Enter Free Roam, move with WASD, turn using the mouse, try M and Esc, resume, and return through Save & Return. Check Continue after restarting. Avoid confirming New Game on a real profile.
+4. On Android, install **0.9.1 (2)** as an update over the prior APK. Keep app data. If there is a signature conflict, stop and report it before uninstalling. With USB debugging already available, `adb install -r Builds/Archive/ui-input-fix/ProjectFreedom.apk` preserves app data. Otherwise transfer the APK locally and open it on the phone.
+5. With networking off, launch in landscape. Tap Settings and toggle mute twice. Scroll Challenges to the last row. Enter Free Roam, move and pan simultaneously, jump and use a nearby car. Drive with simultaneous steer and gas, then brake. Pause, resume, return to menu. Start a race, restart it, leave, then deploy into combat and aim and fire while moving. Check notch clearance and relaunch to confirm saved progress.
+6. Record model, Android version, build number, first failing action and screenshot. A package check or simulated touch pass alone does not close the device gate.
+
+9/9 interaction tests and 11/11 affected gameplay regressions passed. Evidence is in TestResults/P0-interaction and TestResults/P0-gameplay. The first backend-only editor rerun passed the native guard but missed Settings. The final harness routes input into the unfocused batch Game view, separates mouse movement from button down and checks the click action and pointer. Production focus settings remain unchanged.
+
 ## 1. Automated Pure-C# Domain Tests (No Unity Required)
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\BuildScripts\Run-DomainTests.ps1
@@ -12,7 +25,7 @@ powershell -ExecutionPolicy Bypass -File .\BuildScripts\Test-Unity.ps1 -UnityPat
 ```
 **Latest Verified Results:**
 - `TestResults\EditMode-results.xml`: `7 passed, 0 failed, 0 skipped` (`0.278s`).
-- `TestResults\PlayMode-results.xml` passed 23/23 with no skips in 83.311s. EditMode XML remains from the earlier run.
+- The earlier gameplay suite at a3e2ff2 passed 23/23. See the input section for the latest targeted results.
 - CLI PlayMode runs use a new temporary save directory under `Application.temporaryCachePath`. The new physics tests exercise the training gates, all driving and agility gates, saved completion, duplicate entry, restart from pause, timeout, replay, and collecting all six shards after a free-roam pickup. For manual checks, use the actual pause menu and verify the same rewards after relaunch.
 
 The rival simulation leaves the player parked and requires all four opponents to finish through real checkpoint triggers on each track. The remaining mission tests use scripted triggers and match events. Manually check route readability, handling and difficulty. The smoke runner uses an isolated profile, enters Circuit and Survival through their challenge routes, and reports both mission IDs.

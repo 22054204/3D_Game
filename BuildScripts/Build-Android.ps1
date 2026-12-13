@@ -1,6 +1,7 @@
 param(
     [string]$UnityPath = "",
-    [switch]$BuildAab
+    [switch]$BuildAab,
+    [switch]$ReuseScenes
 )
 
 $ErrorActionPreference = "Stop"
@@ -12,10 +13,12 @@ $unity = Resolve-UnityExecutable -UnityPath $UnityPath -PinnedVersion $version
 $log = Join-Path $root "Logs\build-android.log"
 $method = if ($BuildAab) { "ProjectFreedom.Editor.ProjectFreedomBuildMethods.BuildAndroidAab" } else { "ProjectFreedom.Editor.ProjectFreedomBuildMethods.BuildAndroidApk" }
 
-Invoke-UnityBatch -UnityExe $unity -ProjectRoot $root -Arguments @(
+$buildArgs = @(
     "-buildTarget", "Android",
     "-executeMethod", $method
-) -LogFile $log
+)
+if ($ReuseScenes) { $buildArgs += "-pf-reuse-scenes" }
+Invoke-UnityBatch -UnityExe $unity -ProjectRoot $root -Arguments $buildArgs -LogFile $log
 
 $ext = if ($BuildAab) { "aab" } else { "apk" }
 $outFile = Join-Path $root "Builds\Android\ProjectFreedom.$ext"

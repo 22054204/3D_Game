@@ -33,6 +33,7 @@ namespace ProjectFreedom.UI
                     if (WeaponStats.CreateDefault((WeaponCategory)i).id == save.selectedWeaponId) _weaponIdx = i;
             }
             BuildUI();
+            UIBuilderHelper.Focus(_headerText.transform.parent);
             RefreshPreview();
         }
 

@@ -1,5 +1,6 @@
 param(
-    [string]$UnityPath = ""
+    [string]$UnityPath = "",
+    [switch]$ReuseScenes
 )
 
 $ErrorActionPreference = "Stop"
@@ -10,10 +11,12 @@ $version = Get-PinnedUnityVersion -ProjectRoot $root
 $unity = Resolve-UnityExecutable -UnityPath $UnityPath -PinnedVersion $version
 $log = Join-Path $root "Logs\build-windows.log"
 
-Invoke-UnityBatch -UnityExe $unity -ProjectRoot $root -Arguments @(
+$buildArgs = @(
     "-buildTarget", "Win64",
     "-executeMethod", "ProjectFreedom.Editor.ProjectFreedomBuildMethods.BuildWindows64"
-) -LogFile $log
+)
+if ($ReuseScenes) { $buildArgs += "-pf-reuse-scenes" }
+Invoke-UnityBatch -UnityExe $unity -ProjectRoot $root -Arguments $buildArgs -LogFile $log
 
 $exePath = Join-Path $root "Builds\Windows\ProjectFreedom.exe"
 $dataPath = Join-Path $root "Builds\Windows\ProjectFreedom_Data"

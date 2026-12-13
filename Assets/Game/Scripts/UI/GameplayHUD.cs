@@ -125,6 +125,9 @@ namespace ProjectFreedom.UI
             _bottomRightStats = UIBuilderHelper.CreateText(br, "Info", "", 16, TextAnchor.MiddleRight,
                 Color.white, Vector2.zero, Vector2.one, new Vector2(10f, 6f), new Vector2(-10f, -6f));
 
+            // Keep background buttons out of keyboard navigation when a modal is active.
+            foreach (var button in safeRoot.GetComponentsInChildren<Button>())
+                button.navigation = new Navigation { mode = Navigation.Mode.None };
             BuildTouchControls(safeRoot);
             BuildFullMapPanel(safeRoot);
             BuildPausePanel(safeRoot);
@@ -207,6 +210,7 @@ namespace ProjectFreedom.UI
                 new Color(0.75f, 0.45f, 0.18f, 0.78f), p => { if (p) InputManager.Instance?.TriggerTouchInteract(); });
 
             _touchEnabled = Application.isMobilePlatform;
+            InputManager.Instance?.SetOverlayState(_touchEnabled, false);
             _touchRoot.SetActive(_touchEnabled);
         }
 
@@ -285,11 +289,15 @@ namespace ProjectFreedom.UI
                     GameManager.Instance.SaveNow();
                 }
             });
-            UIBuilderHelper.CreateButton(box, "ToggleTouch", "Toggle Mobile Touch Overlay", new Color(0.28f, 0.36f, 0.48f), () =>
+            if (!Application.isMobilePlatform)
             {
-                _touchEnabled = !_touchEnabled;
-                ClearTouch();
-            });
+                UIBuilderHelper.CreateButton(box, "ToggleTouch", "Toggle Mobile Touch Overlay", new Color(0.28f, 0.36f, 0.48f), () =>
+                {
+                    _touchEnabled = !_touchEnabled;
+                    InputManager.Instance?.SetOverlayState(_touchEnabled, false);
+                    ClearTouch();
+                });
+            }
             UIBuilderHelper.CreateButton(box, "SaveExit", "Save & Return to Main Menu", new Color(0.52f, 0.24f, 0.24f), () =>
             {
                 GameManager.Instance?.SaveNow();
@@ -474,6 +482,8 @@ namespace ProjectFreedom.UI
                 _resultsPanel.SetActive(showRes);
                 if (showRes) PopulateResults();
             }
+            UIBuilderHelper.Focus(newState == GameState.Paused ? _pausePanel.transform :
+                newState == GameState.Results ? _resultsPanel.transform : null);
             InputManager.Instance?.UpdateCursorLock();
         }
 
@@ -525,12 +535,8 @@ namespace ProjectFreedom.UI
             _touchRoot.SetActive(!next && _touchEnabled);
             if (next) Time.timeScale = 0f;
             else Time.timeScale = GameManager.Instance?.State == GameState.Paused ? 0f : 1f;
-            if (next)
-            {
-                Cursor.lockState = CursorLockMode.None;
-                Cursor.visible = true;
-            }
-            else InputManager.Instance?.UpdateCursorLock();
+            InputManager.Instance?.SetOverlayState(_touchEnabled, next);
+            UIBuilderHelper.Focus(next ? _fullMapPanel.transform : null);
         }
 
         private void OnRestartClicked()

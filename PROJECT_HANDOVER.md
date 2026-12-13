@@ -4,6 +4,16 @@
 
 ---
 
+## P0 input incident, 2026-12-13
+
+The owner found that both 732d499 players rendered the menu and played audio but ignored every click or tap. Windows desktop automation reproduced this on Settings and Free Roam. The shared project selected legacy input only (activeInputHandler 0) through a3e2ff2. Both player compiler responses defined ENABLE_LEGACY_INPUT_MANAGER without ENABLE_INPUT_SYSTEM. The runtime reads Input System devices and uses InputSystemUIInputModule. The native device feed was missing upstream of uGUI. The baseline Settings raycast reached the intended button and its UI actions were enabled. The old smoke driver navigated directly, and earlier button tests invoked callbacks without a pointer.
+
+0.9.1 selects Input System Package (New) only (activeInputHandler 1). A pre-build guard rejects the legacy and mixed configurations. The runtime keeps the package defaults for mouse, keyboard and touch. The generator never set the backend and creates no competing UI module. Changes also cover focus in menus and dialogs, cursor capture and release, blocked background controls, scroll selection, wide displays, touch state and input update order.
+
+P0 release blocked. Verify 0.9.1 on a physical Android phone via Docs/TESTING_GUIDE.md. Keep nonessential roadmap work suspended until input passes.
+
+9/9 interaction tests and 11/11 affected gameplay regressions passed. Evidence is in TestResults/P0-interaction and TestResults/P0-gameplay. The first backend-only editor rerun passed the native guard but missed Settings. The final harness routes input into the unfocused batch Game view, separates mouse movement from button down and checks the click action and pointer. Production focus settings remain unchanged.
+
 ## 1. Project Identity & Ownership
 
 - **Project / Game Name:** Project Freedom (`com.projectfreedom.game`)
@@ -12,8 +22,8 @@
 - **Local Workspace Root:** `C:\Users\KIIT\Downloads\3D_Game` (Unity project lives directly in repo root)
 - **Current Git Branch:** `main`
 - **Release baseline** — `2919947` was the incoming Android build checkpoint. Use `git log -1` for the latest revision.
-- **Current version** — `PlayerSettings.bundleVersion` remains `0.9.0`. The local alpha archives are `v0.1-alpha` and `v0.2`.
-- **Latest tested player builds** — `732d499` in `Builds/Archive/gameplay-732d499/`. Windows sampled in five scenes, offline Android package checked, physical phone QA pending.
+- **Current version** — 0.9.1, Android version code 2. Preserve prior builds and caches.
+- **Blocked players** — 732d499 and earlier archives are historical only. Do not distribute.
 - **Engine & Pipeline:** Unity 6.3 LTS (`6000.3.30f1`), C#, Universal Render Pipeline (`URP 17.3.0`), Unity Input System (`1.20.1`), AI Navigation (`2.0.17`), uGUI (`2.0.0`), Unity Test Framework (`1.6.0`)
 - **Target Platforms:** Windows x64 (priority 1, built & smoke-tested), Android ARM64 (priority 2, APK built & v2-signed), macOS & iOS (source/scripts ready; unbuilt/unverified — requires Mac + Xcode)
 
@@ -133,10 +143,10 @@ Project Freedom is an original, family-friendly, **100% offline-first** stylized
 | **Combat** | 3 Blasters, Health/Shield, Target Dummies, FSM Bots, 4 Modes | P0 | **IMPLEMENTED BUT NOT FULLY VERIFIED** | `Combat_ActorAndDummyRespondToRaycastFire` & `CombatArena_StartsMatchCleanly` passed; extended Survival wave / Arena interactive play pending. |
 | **Missions** | 14 challenges | P0 | **Automated progression checked** | Manual traversal, game balance and device tests pending. |
 | **Graphics/Audio** | Low/Med/High URP Presets, Fog, Procedural Audio | P0 | **COMPLETED AND VERIFIED** (presets) / **IMPLEMENTED BUT NOT FULLY VERIFIED** (audio) | `URP_Renderer.asset` + 3 URP assets verified; `ProceduralAudioBank` compiled; speaker audio check pending. |
-| **Platforms** | Windows x64 | P0 | **Smoke verified** | `732d499`, 35.52 MiB, 30.0 FPS in five short samples. See Docs/PERFORMANCE_REPORT.md. |
-| **Platforms** | Android ARM64 | P0 | **Package verified** | `732d499`, 31.95 MiB, v2 debug signature, SDK 25/36, no INTERNET. Physical runtime pending. |
-| **Input** | Desktop KB/Mouse/Gamepad + Mobile Touch Overlay | P0 | **IMPLEMENTED BUT NOT FULLY VERIFIED** | `Player_MovesWithTouchInput` passed; manual touch/gamepad testing pending. |
-| **Input** | Optional Gyro Aim & Tilt Steering (w/ Touch Fallback) | P1 | **IMPLEMENTED BUT NOT FULLY VERIFIED** | Coded in `InputManager.cs` with calibration & deadzone; untested on physical phone sensors. |
+| **Platforms** | Windows x64 | P0 | **Historical build failed** | 732d499 ignored desktop clicks. |
+| **Platforms** | Android ARM64 | P0 | **Historical build failed** | 732d499 ignored taps on the owner’s phone. |
+| **Input** | Keyboard, mouse, gamepad and touch | P0 | **Device gate open** | See the input incident and Docs/TESTING_GUIDE.md. |
+| **Input** | Keyboard, mouse, gamepad and touch | P0 | **Device gate open** | See the input incident and Docs/TESTING_GUIDE.md. |
 | **Platforms** | macOS `.app` & iOS Xcode Export | P1 | **BLOCKED** | Build scripts & `PlayerSettings` ready; blocked on lack of Mac + Xcode + Apple Developer signing. |
 | **Networking** | Optional Local Wi-Fi Multiplayer | P2 | **DEFERRED** | Intentionally deferred until offline single-player gameplay & QA are finalized; hidden from UI. |
 
@@ -256,5 +266,5 @@ The release source snapshot is `Builds/Archive/v0.2/ProjectFreedom-Source.zip`.
 ## NEXT AGENT — START HERE
 
 1. Preserve the alpha archives, gameplay-732d499 and the compilation caches. Do not rebuild unchanged source.
-2. Next priority — Continue with interactive gameplay QA and environment polish. Check delivery, parking and ramp routes using normal driving, then gamepad and touch navigation. Batch the next player builds. Complete the 30-minute soak and physical phone pass when available.
-3. Continue the P0 playthrough and hardware QA in sections 6 and 11. Group changes before building players again.
+2. P0 release blocked. Verify 0.9.1 on a physical Android phone via Docs/TESTING_GUIDE.md. Keep nonessential roadmap work suspended until input passes.
+3. Resume the driving playthrough, gamepad QA and soak only after input acceptance.

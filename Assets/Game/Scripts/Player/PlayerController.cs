@@ -92,6 +92,8 @@ namespace ProjectFreedom.Player
             _cc.enabled = wasEnabled;
         }
 
+        private bool _loggedMovement;
+
         private void Update()
         {
             if (!_controlsEnabled || !_cc.enabled) return;
@@ -141,6 +143,11 @@ namespace ProjectFreedom.Player
             _cc.center = new Vector3(0f, _cc.height * 0.5f, 0f);
 
             _cc.Move((_horizontalVel + Vector3.up * _verticalVel) * Time.deltaTime);
+            if (!_loggedMovement && move.sqrMagnitude > 0f && Vector3.Dot(_cc.velocity, desiredDir) > 0.01f)
+            {
+                _loggedMovement = true;
+                Debug.Log("[Player] On-foot movement applied.");
+            }
 
             if (_cc.isGrounded && !_wasGrounded && _verticalVel < -5f)
             {

@@ -3,6 +3,7 @@ using ProjectFreedom.Domain;
 using ProjectFreedom.Input;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 
 namespace ProjectFreedom.UI
 {
@@ -11,6 +12,27 @@ namespace ProjectFreedom.UI
         private RectTransform _activeSubPanel;
         private Text _profileBannerText;
         private GameObject _confirmOverwriteDialog;
+        private CanvasGroup _menu;
+        private Button _newGame;
+        private ScrollRect _challenges;
+        private GameObject _lastSelection;
+
+        private void LateUpdate()
+        {
+            // uGUI moves keyboard focus to clipped rows without scrolling the viewport.
+            if (_challenges == null || EventSystem.current == null) return;
+            var selected = EventSystem.current.currentSelectedGameObject;
+            if (selected == _lastSelection) return;
+            _lastSelection = selected;
+            if (selected == null || selected.transform.parent != _challenges.content) return;
+            var viewport = _challenges.viewport;
+            var bounds = RectTransformUtility.CalculateRelativeRectTransformBounds(viewport, selected.transform);
+            float shift = Mathf.Max(0, viewport.rect.yMin - bounds.min.y)
+                        + Mathf.Min(0, viewport.rect.yMax - bounds.max.y);
+            if (Mathf.Abs(shift) < 0.1f) return;
+            _challenges.StopMovement();
+            _challenges.content.anchoredPosition += Vector2.up * shift;
+        }
 
         private RaceModeType _raceMode = RaceModeType.Circuit;
         private int _raceTrack = 0;
@@ -38,8 +60,10 @@ namespace ProjectFreedom.UI
             var root = UIBuilderHelper.CreateFullStretchPanel(canvas.transform, "Root", new Color(0.05f, 0.08f, 0.13f, 0.42f));
             root.gameObject.AddComponent<SafeAreaFitter>();
 
+            var menu = UIBuilderHelper.CreateFullStretchPanel(root, "Menu", Color.clear);
+            _menu = menu.gameObject.AddComponent<CanvasGroup>();
             // Left navigation column
-            var nav = UIBuilderHelper.CreatePanel(root, "NavColumn", new Color(0.08f, 0.12f, 0.18f, 0.95f),
+            var nav = UIBuilderHelper.CreatePanel(menu, "NavColumn", new Color(0.08f, 0.12f, 0.18f, 0.95f),
                 new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(20f, 20f), new Vector2(320f, -20f));
             UIBuilderHelper.AddVerticalLayout(nav, 8f, 14);
 
@@ -59,24 +83,24 @@ namespace ProjectFreedom.UI
                     () => gm.ContinueGame(), 38f, 16);
             }
 
-            UIBuilderHelper.CreateButton(nav, "BtnNewGame", "New Game", new Color(0.18f, 0.42f, 0.72f),
+            _newGame = UIBuilderHelper.CreateButton(nav, "BtnNewGame", "New Game", new Color(0.18f, 0.42f, 0.72f),
                 OnNewGameClicked, 38f, 16);
             UIBuilderHelper.CreateButton(nav, "BtnFreeRoam", "Free Roam", new Color(0.18f, 0.42f, 0.72f),
                 () => gm?.EnterFreeRoam(), 38f, 16);
             UIBuilderHelper.CreateButton(nav, "BtnRacing", "Racing Modes", new Color(0.20f, 0.36f, 0.62f),
-                () => ShowRacingPanel(root), 38f, 16);
+                () => ShowRacingPanel(menu), 38f, 16);
             UIBuilderHelper.CreateButton(nav, "BtnCombat", "Combat Modes", new Color(0.58f, 0.24f, 0.22f),
-                () => ShowCombatPanel(root), 38f, 16);
+                () => ShowCombatPanel(menu), 38f, 16);
             UIBuilderHelper.CreateButton(nav, "BtnChallenges", "Challenges (14)", new Color(0.32f, 0.38f, 0.62f),
-                () => ShowChallengesPanel(root), 38f, 16);
+                () => ShowChallengesPanel(menu), 38f, 16);
             UIBuilderHelper.CreateButton(nav, "BtnGarage", "Garage & Customize", new Color(0.52f, 0.38f, 0.16f),
                 () => gm?.EnterGarage(), 38f, 16);
             UIBuilderHelper.CreateButton(nav, "BtnSettings", "Settings", new Color(0.24f, 0.28f, 0.35f),
-                () => ShowSettingsPanel(root), 36f, 15);
+                () => ShowSettingsPanel(menu), 36f, 15);
             UIBuilderHelper.CreateButton(nav, "BtnStats", "Achievements & Stats", new Color(0.24f, 0.28f, 0.35f),
-                () => ShowStatsPanel(root), 36f, 15);
+                () => ShowStatsPanel(menu), 36f, 15);
             UIBuilderHelper.CreateButton(nav, "BtnHelp", "How to Play & Credits", new Color(0.24f, 0.28f, 0.35f),
-                () => ShowHelpPanel(root), 36f, 15);
+                () => ShowHelpPanel(menu), 36f, 15);
 
             if (!Application.isMobilePlatform)
             {
@@ -85,8 +109,9 @@ namespace ProjectFreedom.UI
             }
 
             // Right content area default
-            ShowWelcomePanel(root);
+            ShowWelcomePanel(menu);
             BuildOverwriteDialog(root);
+            UIBuilderHelper.Focus(nav);
         }
 
         private void RefreshProfileBanner()
@@ -192,7 +217,9 @@ namespace ProjectFreedom.UI
             scrollGo.transform.SetParent(p, false);
             scrollGo.AddComponent<LayoutElement>().preferredHeight = 520f;
             var sr = scrollGo.AddComponent<ScrollRect>();
+            _challenges = sr;
             sr.horizontal = false;
+            sr.scrollSensitivity = 36f;
 
             var viewport = UIBuilderHelper.CreateFullStretchPanel(scrollGo.transform, "Viewport", new Color(0f, 0f, 0f, 0.2f));
             viewport.gameObject.AddComponent<Mask>().showMaskGraphic = true;
@@ -343,9 +370,15 @@ namespace ProjectFreedom.UI
             UIBuilderHelper.CreateButton(box, "ConfirmYes", "Overwrite & Start New Game", new Color(0.75f, 0.22f, 0.22f), () =>
             {
                 dlg.gameObject.SetActive(false);
+                _menu.interactable = true;
                 GameManager.Instance?.StartNewGame();
             });
-            UIBuilderHelper.CreateButton(box, "ConfirmNo", "Cancel", new Color(0.28f, 0.34f, 0.42f), () => dlg.gameObject.SetActive(false));
+            UIBuilderHelper.CreateButton(box, "ConfirmNo", "Cancel", new Color(0.28f, 0.34f, 0.42f), () =>
+            {
+                dlg.gameObject.SetActive(false);
+                _menu.interactable = true;
+                _newGame.Select();
+            });
             dlg.gameObject.SetActive(false);
             _confirmOverwriteDialog = dlg.gameObject;
         }
@@ -354,7 +387,9 @@ namespace ProjectFreedom.UI
         {
             if (GameManager.Instance != null && GameManager.Instance.HasSavedProgress() && _confirmOverwriteDialog != null)
             {
+                _menu.interactable = false;
                 _confirmOverwriteDialog.SetActive(true);
+                _confirmOverwriteDialog.transform.Find("Box/ConfirmNo").GetComponent<Button>().Select();
             }
             else
             {

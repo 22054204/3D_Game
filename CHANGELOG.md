@@ -2,6 +2,12 @@
 
 All notable changes to **Project Freedom (`3D_Game`)** are documented in this file.
 
+## 0.9.1 input fix · 2026-12-13
+
+0.9.1 selects Input System Package (New) only (activeInputHandler 1). A pre-build guard rejects the legacy and mixed configurations. The runtime keeps the package defaults for mouse, keyboard and touch. The generator never set the backend and creates no competing UI module. Changes also cover focus in menus and dialogs, cursor capture and release, blocked background controls, scroll selection, wide displays, touch state and input update order.
+
+The 732d499 players failed manual testing on Windows and Android. New PlayMode coverage sends mouse, touch and keyboard state through the Input System and checks raycast targets and downstream outcomes. Use the testing guide for packaged acceptance.
+
 ## Unreleased · 2026-12-12
 
 - Made the tutorial drive the nearest sedan through training gates. Driving challenges highlight a vehicle first. Fixed the combat map's district name and scale.

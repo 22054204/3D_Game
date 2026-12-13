@@ -1,0 +1,421 @@
+using System.Collections;
+using System.Collections.Generic;
+using NUnit.Framework;
+using ProjectFreedom.Core;
+using ProjectFreedom.Domain;
+using ProjectFreedom.Input;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.InputSystem.UI;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+using UnityEngine.UI;
+using TouchPhase = UnityEngine.InputSystem.TouchPhase;
+
+namespace ProjectFreedom.Tests.PlayMode
+{
+    public class InteractionTests
+    {
+        private Mouse mouse;
+        private Touchscreen screen;
+        private Keyboard keyboard;
+        private InputSettings.BackgroundBehavior background;
+#if UNITY_EDITOR
+        private InputSettings.EditorInputBehaviorInPlayMode editorBehavior;
+#endif
+
+        [Test]
+        public void PlayerRequiresNativeInputSystem()
+        {
+#if !ENABLE_INPUT_SYSTEM || ENABLE_LEGACY_INPUT_MANAGER
+            Assert.Fail("Active Input Handling must be Input System Package (New). Virtual devices alone cannot prove native input is enabled.");
+#endif
+        }
+
+        [UnitySetUp]
+        public IEnumerator Boot()
+        {
+            // Batchmode has no focused Game view. Route the test devices to the player
+            // loop for this test only. Keep production focus handling unchanged.
+            background = InputSystem.settings.backgroundBehavior;
+            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+#if UNITY_EDITOR
+            editorBehavior = InputSystem.settings.editorInputBehaviorInPlayMode;
+            InputSystem.settings.editorInputBehaviorInPlayMode =
+                InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+#endif
+            mouse = InputSystem.AddDevice<Mouse>();
+            screen = InputSystem.AddDevice<Touchscreen>();
+            keyboard = InputSystem.AddDevice<Keyboard>();
+            yield return SceneManager.LoadSceneAsync(GameManager.SceneBootstrap);
+            yield return Arrive(GameManager.SceneMainMenu);
+        }
+
+        [UnityTearDown]
+        public IEnumerator Cleanup()
+        {
+            Time.timeScale = 1f;
+            InputSystem.RemoveDevice(mouse);
+            InputSystem.RemoveDevice(screen);
+            InputSystem.RemoveDevice(keyboard);
+            InputSystem.settings.backgroundBehavior = background;
+#if UNITY_EDITOR
+            InputSystem.settings.editorInputBehaviorInPlayMode = editorBehavior;
+#endif
+            yield return null;
+        }
+
+        private static IEnumerator Arrive(string scene)
+        {
+            float deadline = Time.realtimeSinceStartup + 12f;
+            while (SceneManager.GetActiveScene().name != scene || GameManager.Instance.SceneLoader.IsLoading)
+            {
+                Assert.Less(Time.realtimeSinceStartup, deadline, scene);
+                yield return null;
+            }
+            yield return null;
+            yield return null;
+            Assert.AreEqual(1, Object.FindObjectsByType<EventSystem>(FindObjectsSortMode.None).Length);
+            var module = EventSystem.current.currentInputModule as InputSystemUIInputModule;
+            Assert.IsNotNull(module);
+            Assert.IsTrue(module.point.action.enabled && module.leftClick.action.enabled);
+        }
+
+        private static Vector2 Hit(string name)
+        {
+            Canvas.ForceUpdateCanvases();
+            var go = GameObject.Find(name);
+            Assert.IsNotNull(go, name);
+            var rt = go.GetComponent<RectTransform>();
+            var pos = RectTransformUtility.WorldToScreenPoint(null, rt.TransformPoint(rt.rect.center));
+            Assert.IsTrue(new Rect(0, 0, Screen.width, Screen.height).Contains(pos), $"{name} off screen at {pos}");
+            var hits = new List<RaycastResult>();
+            var es = EventSystem.current;
+            es.RaycastAll(new PointerEventData(es) { position = pos }, hits);
+            Assert.IsNotEmpty(hits, name);
+            Assert.AreSame(go, ExecuteEvents.GetEventHandler<IPointerDownHandler>(hits[0].gameObject),
+                $"{name} blocked by {hits[0].gameObject.name} at {pos}");
+            return pos;
+        }
+
+        private void Finger(int id, Vector2 pos, TouchPhase phase)
+        {
+            InputSystem.QueueStateEvent(screen, new TouchState { touchId = id, position = pos, phase = phase });
+        }
+
+        private IEnumerator Press(string name, bool touch = false)
+        {
+            var pos = Hit(name);
+            var module = (InputSystemUIInputModule)EventSystem.current.currentInputModule;
+            bool pressed = false;
+            void Observe(InputAction.CallbackContext ctx)
+            {
+                if (ctx.control.device == (touch ? (InputDevice)screen : mouse) && ctx.ReadValueAsButton())
+                    pressed = true;
+            }
+            module.leftClick.action.performed += Observe;
+            if (!touch)
+            {
+                InputSystem.QueueStateEvent(mouse, new MouseState { position = pos });
+                yield return null;
+                yield return null;
+                Assert.Less(Vector2.Distance(mouse.position.ReadValue(), pos), 1f, "Mouse position " + name);
+            }
+            if (touch) Finger(1, pos, TouchPhase.Began);
+            else InputSystem.QueueStateEvent(mouse, new MouseState { position = pos }.WithButton(MouseButton.Left));
+            yield return null;
+            yield return null;
+            module.leftClick.action.performed -= Observe;
+            Assert.IsTrue(pressed, $"UI click action missed {name} (touch={touch}, focus={EventSystem.current.isFocused})");
+            Assert.IsTrue(EventSystem.current.IsPointerOverGameObject(touch ? 1 : mouse.deviceId),
+                $"No pointer over {name} at {pos}, cursor {Cursor.lockState}");
+            if (touch) Finger(1, pos, TouchPhase.Ended);
+            else InputSystem.QueueStateEvent(mouse, new MouseState { position = pos });
+            yield return null;
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator SettingsByMouseAndTouch()
+        {
+            yield return Press("BtnSettings");
+            Assert.IsNotNull(GameObject.Find("ToggleMute"));
+            bool muted = GameManager.Instance.CurrentSave.settings.muted;
+            yield return Press("ToggleMute", true);
+            Assert.AreNotEqual(muted, GameManager.Instance.CurrentSave.settings.muted);
+            yield return Press("BtnStats");
+            Assert.IsNotNull(GameObject.Find("StatsBody"));
+            yield return Press("BtnSettings", true);
+            yield return Press("ToggleMute");
+            Assert.AreEqual(muted, GameManager.Instance.CurrentSave.settings.muted);
+        }
+
+        private IEnumerator KeyPress(Key key)
+        {
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState(key));
+            yield return null;
+            yield return null;
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+            yield return null;
+            yield return null;
+        }
+
+        private IEnumerator Pause()
+        {
+            yield return KeyPress(Key.Escape);
+            Assert.AreEqual(GameState.Paused, GameManager.Instance.State);
+            Assert.AreEqual(0, Time.timeScale);
+            Assert.AreEqual(CursorLockMode.None, Cursor.lockState);
+            Assert.AreEqual("Resume", EventSystem.current.currentSelectedGameObject.name);
+        }
+
+        [UnityTest]
+        public IEnumerator KeyboardAndMouseWorldRoundTrip()
+        {
+            var first = EventSystem.current.currentSelectedGameObject;
+            Assert.IsNotNull(first);
+            yield return KeyPress(Key.DownArrow);
+            Assert.AreNotEqual(first, EventSystem.current.currentSelectedGameObject);
+            yield return Press("BtnHelp");
+            Assert.IsNotNull(GameObject.Find("HelpBody"));
+            yield return Press("BtnFreeRoam");
+            yield return Arrive(GameManager.SceneOpenWorld);
+            Assert.AreEqual(InputActionMapMode.OnFoot, InputManager.Instance.CurrentMap);
+            var player = Object.FindFirstObjectByType<ProjectFreedom.Player.PlayerController>().transform;
+            var start = player.position;
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.W));
+            yield return new WaitForSecondsRealtime(0.35f);
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+            Assert.Greater(Vector3.ProjectOnPlane(player.position - start, Vector3.up).magnitude, 0.2f);
+            yield return KeyPress(Key.M);
+            yield return Press("WpUrban");
+            Assert.AreEqual(1, Time.timeScale);
+            yield return Pause();
+            yield return KeyPress(Key.Enter);
+            Assert.AreEqual(GameState.Playing, GameManager.Instance.State);
+            yield return Pause();
+            yield return Press("SaveExit");
+            yield return Arrive(GameManager.SceneMainMenu);
+            yield return Press("BtnNewGame");
+            Assert.AreEqual("ConfirmNo", EventSystem.current.currentSelectedGameObject.name);
+            yield return Press("ConfirmNo");
+            yield return Press("BtnContinue");
+            yield return Arrive(GameManager.SceneOpenWorld);
+        }
+
+        private IEnumerator EnableTouch()
+        {
+            yield return Pause();
+            yield return Press("ToggleTouch", true);
+            yield return Press("Resume", true);
+            Assert.AreEqual(GameState.Playing, GameManager.Instance.State);
+            Assert.AreEqual(CursorLockMode.None, Cursor.lockState);
+        }
+
+        [UnityTest]
+        public IEnumerator MultipleFingersMoveLookAimFireAndRelease()
+        {
+            yield return Press("BtnCombat", true);
+            yield return Press("CycleDiff", true);
+            yield return Press("StartCombat", true);
+            yield return Arrive(GameManager.SceneCombatArena);
+            yield return EnableTouch();
+            var input = InputManager.Instance;
+            var stick = Hit("JoystickBG");
+            var pad = Hit("LookPad");
+            var aim = Hit("Touch_AIM");
+            var fire = Hit("Touch_FIRE");
+            Finger(1, stick, TouchPhase.Began);
+            Finger(2, pad, TouchPhase.Began);
+            Finger(3, aim, TouchPhase.Began);
+            Finger(4, fire, TouchPhase.Began);
+            yield return null;
+            yield return null;
+            stick.y += 48;
+            pad.x += 64;
+            Finger(1, stick, TouchPhase.Moved);
+            Finger(2, pad, TouchPhase.Moved);
+            bool looked = false;
+            for (int i = 0; i < 6; i++)
+            {
+                yield return null;
+                looked |= input.LookDelta.x > 0;
+            }
+            Assert.IsTrue(looked, "Look drag");
+            Assert.Greater(input.MoveInput.y, 0.1f);
+            Assert.IsTrue(input.FireHeld && input.AimHeld);
+            Finger(1, stick, TouchPhase.Ended);
+            Finger(2, pad, TouchPhase.Ended);
+            Finger(3, aim, TouchPhase.Ended);
+            Finger(4, fire, TouchPhase.Ended);
+            yield return null;
+            yield return null;
+            yield return null;
+            Assert.IsFalse(input.FireHeld || input.AimHeld);
+            Assert.AreEqual(Vector2.zero, input.MoveInput);
+            yield return Press("BtnPause", true);
+            yield return Press("SaveExit", true);
+            yield return Arrive(GameManager.SceneMainMenu);
+        }
+
+        [UnityTest]
+        public IEnumerator RaceControlsAndChallengeRestart()
+        {
+            yield return Press("BtnRacing");
+            yield return Press("CycleMode");
+            yield return Press("CycleTrack", true);
+            yield return Press("StartRace");
+            yield return Arrive(GameManager.SceneRacingArena);
+            Assert.AreEqual(InputActionMapMode.Vehicle, InputManager.Instance.CurrentMap);
+            yield return EnableTouch();
+            var gas = Hit("Touch_GAS");
+            var steer = Hit("Touch_RIGHT");
+            Finger(1, gas, TouchPhase.Began);
+            Finger(2, steer, TouchPhase.Began);
+            for (int i = 0; i < 5; i++) yield return null;
+            Assert.AreEqual(1, InputManager.Instance.VehicleThrottle);
+            Assert.AreEqual(1, InputManager.Instance.VehicleSteer);
+            Finger(1, gas, TouchPhase.Ended);
+            Finger(2, steer, TouchPhase.Ended);
+            var brake = Hit("Touch_BRAKE");
+            Finger(3, brake, TouchPhase.Began);
+            for (int i = 0; i < 5; i++) yield return null;
+            Assert.AreEqual(1, InputManager.Instance.VehicleBrakeReverse);
+            Assert.AreEqual(0, InputManager.Instance.VehicleThrottle);
+            Finger(3, brake, TouchPhase.Ended);
+            yield return Press("BtnPause", true);
+            yield return Press("SaveExit", true);
+            yield return Arrive(GameManager.SceneMainMenu);
+            yield return Press("BtnChallenges", true);
+            yield return Press("mis_02_city_circuit", true);
+            yield return Arrive(GameManager.SceneRacingArena);
+            var mission = GameManager.Instance.ArenaMission;
+            Assert.AreEqual("mis_02_city_circuit", mission.Definition.id);
+            yield return Pause();
+            yield return Press("Restart");
+            Assert.AreEqual(MissionStatus.Abandoned, mission.Status);
+            var retry = GameManager.Instance.ArenaMission;
+            Assert.AreEqual(MissionStatus.Active, retry.Status);
+            yield return Pause();
+            yield return Press("FreeRoam");
+            yield return Arrive(GameManager.SceneOpenWorld);
+            Assert.AreEqual(MissionStatus.Abandoned, retry.Status);
+        }
+
+        [UnityTest]
+        public IEnumerator GarageAndNavigationByTouch()
+        {
+            yield return Press("BtnGarage", true);
+            yield return Arrive(GameManager.SceneGarage);
+            var save = GameManager.Instance.CurrentSave;
+            string before = save.selectedVehicleColorId;
+            yield return Press("CycleColor", true);
+            Assert.AreNotEqual(before, save.selectedVehicleColorId);
+            var stats = GameObject.Find("GaragePanel/Stats").GetComponent<Text>();
+            string previous = stats.text;
+            yield return Press("NextVeh", true);
+            Assert.AreNotEqual(previous, stats.text);
+            yield return Press("BackMenu", true);
+            yield return Arrive(GameManager.SceneMainMenu);
+            yield return Press("BtnSettings", true);
+            yield return Press("PresetMed", true);
+            Assert.AreEqual(QualityPresetLevel.Medium, save.settings.qualityPreset);
+            yield return Press("PresetLow", true);
+            Assert.AreEqual(QualityPresetLevel.Low, save.settings.qualityPreset);
+        }
+
+        [UnityTest]
+        public IEnumerator ChallengeListScrollAndLandscapeHitTargets()
+        {
+            var canvas = GameObject.Find("MainMenuCanvas");
+            var scaler = canvas.GetComponent<CanvasScaler>();
+            Assert.AreEqual(CanvasScaler.ScreenMatchMode.Expand, scaler.screenMatchMode);
+            yield return Press("BtnChallenges", true);
+            var list = canvas.GetComponentInChildren<ScrollRect>();
+            Assert.AreEqual(14, list.content.GetComponentsInChildren<Button>().Length);
+            var pos = Hit("mis_02_city_circuit");
+            Finger(1, pos, TouchPhase.Began);
+            yield return null;
+            yield return null;
+            for (int i = 0; i < 6; i++)
+            {
+                pos.y += Screen.height * 0.065f;
+                Finger(1, pos, TouchPhase.Moved);
+                yield return null;
+            }
+            Finger(1, pos, TouchPhase.Ended);
+            yield return new WaitForSecondsRealtime(0.9f);
+            Assert.Less(list.verticalNormalizedPosition, 0.1f);
+            yield return Press("mis_14_combined_ops", true);
+            yield return Arrive(GameManager.SceneOpenWorld);
+            Assert.AreEqual("mis_14_combined_ops", ProjectFreedom.Missions.MissionManager.Instance.ActiveMission.Definition.id);
+            yield return EnableTouch();
+            var input = InputManager.Instance;
+            bool jumped = false;
+            var jump = Hit("Touch_JUMP");
+            Finger(1, jump, TouchPhase.Began);
+            for (int i = 0; i < 4; i++)
+            {
+                yield return null;
+                jumped |= input.JumpPressed;
+            }
+            Finger(1, jump, TouchPhase.Ended);
+            Assert.IsTrue(jumped);
+            yield return null;
+            var use = Hit("Touch_USE");
+            Finger(2, use, TouchPhase.Began);
+            bool used = false;
+            for (int i = 0; i < 4; i++)
+            {
+                yield return null;
+                used |= input.InteractPressed;
+            }
+            Finger(2, use, TouchPhase.Ended);
+            Assert.IsTrue(used);
+        }
+
+        [UnityTest]
+        public IEnumerator LandscapeMenuFitsTabletAndWidePhone()
+        {
+            // Fit each virtual landscape viewport inside the Game view. Preserve screen-space
+            // raycasting and simulate side cutouts rather than resizing the editor window.
+            var root = GameObject.Find("MainMenuCanvas/Root").GetComponent<RectTransform>();
+            var scaler = root.GetComponentInParent<CanvasScaler>();
+            root.GetComponent<ProjectFreedom.UI.SafeAreaFitter>().enabled = false;
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize;
+            foreach (var size in new[] { new Vector2(1024, 768), new Vector2(1280, 720), new Vector2(2400, 1080) })
+            {
+                float fit = Mathf.Min(Screen.width / size.x, Screen.height / size.y);
+                scaler.scaleFactor = fit * Mathf.Min(size.x / 1280f, size.y / 720f);
+                root.anchorMin = root.anchorMax = Vector2.one * 0.5f;
+                root.sizeDelta = (size - new Vector2(80, 20)) * (fit / scaler.scaleFactor);
+                yield return null;
+                yield return null;
+                yield return Press("BtnSettings", true);
+                foreach (var button in root.GetComponentsInChildren<Button>())
+                {
+                    var center = Hit(button.name);
+                    Assert.IsTrue(RectTransformUtility.RectangleContainsScreenPoint(root, center), button.name);
+                }
+                yield return Press("BtnStats", true);
+                Assert.IsNotNull(GameObject.Find("StatsBody"));
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator NewGameInDisposableProfile()
+        {
+            var gm = GameManager.Instance;
+            if (!gm.SaveService.SaveFilePath.StartsWith(Application.temporaryCachePath))
+                Assert.Ignore("Overwrite checks require a disposable CLI profile.");
+            yield return Press("BtnNewGame", true);
+            if (GameObject.Find("ConfirmYes") != null)
+                yield return Press("ConfirmYes", true);
+            yield return Arrive(GameManager.SceneOpenWorld);
+            Assert.IsTrue(gm.HasSavedProgress());
+            Assert.AreEqual(0, gm.CurrentSave.progression.completedMissions.Count);
+        }
+    }
+}

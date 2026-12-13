@@ -29,7 +29,8 @@ namespace ProjectFreedom.UI
             if (Object.FindFirstObjectByType<EventSystem>() != null) return;
             var es = new GameObject("EventSystem");
             es.AddComponent<EventSystem>();
-            es.AddComponent<InputSystemUIInputModule>();
+            // OnEnable assigns the package UI actions (including touch*/position and touch*/press).
+            es.AddComponent<InputSystemUIInputModule>().deselectOnBackgroundClick = false;
         }
 
         public static Canvas CreateOverlayCanvas(string name, int sortOrder = 0)
@@ -43,7 +44,8 @@ namespace ProjectFreedom.UI
             var scaler = go.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1280f, 720f);
-            scaler.matchWidthOrHeight = 0.5f;
+            // Keep at least 720 logical pixels vertically on ultrawide phones.
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
 
             go.AddComponent<GraphicRaycaster>();
             return canvas;
@@ -79,6 +81,7 @@ namespace ProjectFreedom.UI
             rt.offsetMax = offsetMax;
 
             var txt = go.AddComponent<Text>();
+            txt.raycastTarget = false;
             txt.font = DefaultFont;
             txt.text = content;
             txt.fontSize = fontSize;
@@ -104,11 +107,12 @@ namespace ProjectFreedom.UI
             img.color = bgColor;
 
             var btn = go.AddComponent<Button>();
+            btn.targetGraphic = img;
             var colors = btn.colors;
-            colors.normalColor = bgColor;
-            colors.highlightedColor = bgColor * 1.18f;
-            colors.pressedColor = bgColor * 0.8f;
-            colors.selectedColor = bgColor * 1.15f;
+            colors.normalColor = Color.white;
+            colors.highlightedColor = Color.white * 1.18f;
+            colors.pressedColor = Color.white * 0.8f;
+            colors.selectedColor = Color.white * 1.5f;
             btn.colors = colors;
 
             btn.onClick.AddListener(() =>
@@ -121,6 +125,12 @@ namespace ProjectFreedom.UI
                 Vector2.zero, Vector2.one, new Vector2(8f, 2f), new Vector2(-8f, -2f));
 
             return btn;
+        }
+
+        public static void Focus(Transform panel)
+        {
+            var button = panel != null ? panel.GetComponentInChildren<Button>() : null;
+            EventSystem.current?.SetSelectedGameObject(button != null ? button.gameObject : null);
         }
 
         public static VerticalLayoutGroup AddVerticalLayout(Transform target, float spacing = 8f, int padding = 12)

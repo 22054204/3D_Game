@@ -1,13 +1,45 @@
 using System.IO;
 using System.Linq;
 using UnityEditor;
+using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
 
 namespace ProjectFreedom.Editor
 {
+    // Runtime-created UI modules can bind simulated devices even with the native backend disabled.
+    // Block both interactive editor builds and CLI releases in that configuration.
+    internal sealed class InputBackendGuard : IPreprocessBuildWithReport
+    {
+        public int callbackOrder => 0;
+
+        public void OnPreprocessBuild(BuildReport report)
+        {
+#if !ENABLE_INPUT_SYSTEM || ENABLE_LEGACY_INPUT_MANAGER
+            throw new BuildFailedException("Set Active Input Handling to Input System Package (New) and restart Unity.");
+#else
+            Debug.Log($"[ProjectFreedomBuild] {report.summary.platform} uses native Input System only.");
+#endif
+        }
+    }
+
     public static class ProjectFreedomBuildMethods
     {
+        private static void PrepareContent()
+        {
+            if (!System.Environment.GetCommandLineArgs().Contains("-pf-reuse-scenes"))
+            {
+                ProjectFreedomProjectGenerator.GenerateAllMenu();
+                return;
+            }
+
+            var expected = new[] { "Bootstrap", "MainMenu", "OpenWorld", "RacingArena", "CombatArena", "Garage" };
+            if (!GetEnabledScenes().SequenceEqual(expected.Select(name => $"Assets/Game/Scenes/{name}.unity"))
+                || GetEnabledScenes().Any(path => !File.Exists(path)))
+                throw new BuildFailedException("Missing generated scenes or incorrect build order. Run Setup first.");
+            Debug.Log("[ProjectFreedomBuild] Reusing generated scenes.");
+        }
+
         private static string[] GetEnabledScenes()
         {
             return EditorBuildSettings.scenes
@@ -18,7 +50,7 @@ namespace ProjectFreedom.Editor
 
         public static void BuildWindows64()
         {
-            ProjectFreedomProjectGenerator.GenerateAllMenu();
+            PrepareContent();
             Directory.CreateDirectory("Builds/Windows");
             var opts = new BuildPlayerOptions
             {
@@ -32,7 +64,7 @@ namespace ProjectFreedom.Editor
 
         public static void BuildAndroidApk()
         {
-            ProjectFreedomProjectGenerator.GenerateAllMenu();
+            PrepareContent();
             Directory.CreateDirectory("Builds/Android");
             EditorUserBuildSettings.buildAppBundle = false;
             var opts = new BuildPlayerOptions
@@ -47,7 +79,7 @@ namespace ProjectFreedom.Editor
 
         public static void BuildAndroidAab()
         {
-            ProjectFreedomProjectGenerator.GenerateAllMenu();
+            PrepareContent();
             Directory.CreateDirectory("Builds/Android");
             EditorUserBuildSettings.buildAppBundle = true;
             var opts = new BuildPlayerOptions
@@ -62,7 +94,7 @@ namespace ProjectFreedom.Editor
 
         public static void BuildMacOS()
         {
-            ProjectFreedomProjectGenerator.GenerateAllMenu();
+            PrepareContent();
             Directory.CreateDirectory("Builds/macOS");
             var opts = new BuildPlayerOptions
             {
@@ -76,7 +108,7 @@ namespace ProjectFreedom.Editor
 
         public static void ExportIosXcode()
         {
-            ProjectFreedomProjectGenerator.GenerateAllMenu();
+            PrepareContent();
             Directory.CreateDirectory("Builds/iOS/XcodeProject");
             var opts = new BuildPlayerOptions
             {
