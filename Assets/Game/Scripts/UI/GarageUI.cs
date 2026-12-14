@@ -32,6 +32,12 @@ namespace ProjectFreedom.UI
                 for (int i = 0; i < 3; i++)
                     if (WeaponStats.CreateDefault((WeaponCategory)i).id == save.selectedWeaponId) _weaponIdx = i;
             }
+            var preview=UnityEngine.Camera.main;
+            if(preview)
+            {
+                preview.fieldOfView=54;
+                preview.transform.SetPositionAndRotation(new Vector3(-.13f,1.92f,-5.6f),Quaternion.Euler(10,-3,0));
+            }
             BuildUI();
             UIBuilderHelper.Focus(_headerText.transform.parent);
             RefreshPreview();

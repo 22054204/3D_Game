@@ -135,7 +135,7 @@ namespace ProjectFreedom.CameraSystem
             {
                 CameraViewMode.OnFootAim => target.right * 0.65f + Vector3.up * 1.55f,
                 CameraViewMode.VehicleChase => Vector3.up * 2.0f,
-                _ => Vector3.up * 1.5f
+                _ => Vector3.up * 1.5f + Quaternion.Euler(0,_yaw,0)*Vector3.right*.49f
             };
             Vector3 pivot = target.position + pivotOffset;
 

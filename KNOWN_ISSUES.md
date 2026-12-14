@@ -1,5 +1,9 @@
 # Known Issues & Blockers
 
+## 0.10.0 / Player review fixes
+
+The 064320c audit started the training mission in place after the desert walk and only cleared 2/4. A normal hub launch passed all four. The audit now returns through the menu. The first Windows build log ended with a temporary allocator warning at Editor shutdown. Check separately for runtime errors.
+
 ## 0.10.0 / Integrated valley and driving lesson
 
 Additional scenery and traffic are decorative. Original mission triggers, navigation and physics are retained. Physical Android testing still requires a device.

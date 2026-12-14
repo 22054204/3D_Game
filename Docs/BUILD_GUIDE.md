@@ -1,5 +1,9 @@
 # Build Guide — Project Freedom
 
+## 0.10.0 / Player review fixes
+
+Keep Builds/Archive/horizon-0.10.0 as the 064320c Windows review candidate. Use Builds/Archive/v0.10.0 for the revised player pair. Preserve prior saves and builds.
+
 ## 0.10.0 / Integrated valley and driving lesson
 
 Use BuildScripts/Build-Windows.ps1 and Build-Android.ps1 with -ReuseScenes and Hub running. Runtime generation preserves the existing six scenes. 0.9.1 ZIP and APK hashes matched their archive before rebuild.

@@ -31,6 +31,14 @@ namespace ProjectFreedom.World
                     }
                 }
                 b.Box(x,1.36f,z+side*9.15f,3.31f,2.7f,.18f,Iron);
+                for(int s=-1;s<=1;s+=2)
+                {
+                    b.Box(x+s*.68f,1.35f,z+side*9.28f,1.2f,2.48f,.10f,Glass);
+                    b.Box(x+s*.14f,1.25f,z+side*9.36f,.033f,.58f,.054f,Steel);
+                    b.Box(x+s*6,1.31f,z+side*9.13f,4.91f,2.36f,.19f,Glass);
+                    b.Box(x+s*6,1.33f,z+side*9.28f,.139f,2.36f,.094f,Cream);
+                    b.Box(x+s*6,2.57f,z+side*9.39f,5.32f,.23f,1.07f,Iron);
+                }
                 b.Box(x,2.86f,z+side*9.7f,6.24f,.25f,1.64f,Orange);
             }
         }

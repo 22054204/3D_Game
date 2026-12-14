@@ -15,7 +15,7 @@ namespace ProjectFreedom.UI
         private GameManager _game;
 
         // Only sample the landscape, vehicle and wordmark. All of the printed UI is below v=.282.
-        public static void Landscape(Transform parent)
+        public static void Landscape(Transform parent,bool cover=false)
         {
             var frame = UIBuilderHelper.CreateFullStretchPanel(parent, "Sunset", new Color(.035f,.05f,.075f));
             frame.GetComponent<Image>().raycastTarget = false;
@@ -25,10 +25,19 @@ namespace ProjectFreedom.UI
             image.texture = Resources.Load<Texture2D>("SunsetValley");
             image.uvRect = new Rect(0,.283f,1,.717f);
             var rt = image.rectTransform;
-            rt.pivot = new Vector2(.5f,1);
+            if (cover) frame.gameObject.AddComponent<RectMask2D>();
+            rt.pivot = new Vector2(cover?.18f:.5f,1);
             var fit = image.gameObject.AddComponent<AspectRatioFitter>();
             fit.aspectRatio = 1672f / (941f * .717f);
-            fit.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+            // Avoid cropping the logo or car on tablets with a tall content area.
+            if (cover)
+            {
+                var holder=parent.GetComponent<RectTransform>();
+                Canvas.ForceUpdateCanvases();
+                cover=holder.rect.width>=holder.rect.height*1.76f;
+                if (!cover) rt.pivot=new Vector2(.5f,.5f);
+            }
+            fit.aspectMode = cover ? AspectRatioFitter.AspectMode.EnvelopeParent : AspectRatioFitter.AspectMode.FitInParent;
             // FitInParent puts the top edge against the parent with this pivot.
         }
 

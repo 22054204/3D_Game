@@ -1,5 +1,15 @@
 # PROJECT HANDOVER — Project Freedom (`3D_Game`)
 
+## 0.10.0 / Player review fixes
+
+Current work from 064320c. Reframed the Garage and on-foot cameras, moved turns off the car, coloured sleeves to match outfits, fitted the menu artwork, detailed shop fronts and rear lights, added ramp markings and solid farm buildings. The smoke check now requires a complete, saved license run from the hub.
+
+TestResults/Horizon-final/results.xml passed 27/27 targeted tests in 112.17 s. Horizon-license2 passed the isolated four-gate test in 10.72 s. The earlier license diagnostic used an unavailable contact method, replaced with a nonallocating overlap query. CLI test startup can log absent listeners before the first generated scene loads.
+
+Keep Builds/Archive/horizon-0.10.0 as the 064320c Windows review candidate. Use Builds/Archive/v0.10.0 for the revised player pair. Preserve prior saves and builds.
+
+Next work. Package Windows and Android from this revision and check actual ZIP, APK, sound, saved progress, controls, screenshots and performance.
+
 ## 0.10.0 / Integrated valley and driving lesson
 
 Current work from 5d175fd. Dressed all five districts, tracks, combat arena and garage at runtime. Added procedural skies and paving, quality-scaled foliage, walkers, decorative traffic, race directions, a seven-step skippable lesson, audio and camera controls, cornering assistance and mobile HUD spacing. Expanded the packaged audit and wrote Docs/PLAYING_0.10.md.

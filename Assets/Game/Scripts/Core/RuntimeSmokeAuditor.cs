@@ -101,6 +101,11 @@ namespace ProjectFreedom.Core
             yield return new WaitForSeconds(1f);
             yield return MeasureAndCapture(sb,"Hub",65);
             yield return Travel(sb);
+            // In-world challenges intentionally retain the current district. Start the
+            // license check from the menu so the driver begins at the hub.
+            GameManager.Instance.EnterMainMenu();
+            yield return WaitForScene("MainMenu",15f);
+            yield return null;
 
             // 1. OpenWorld + On-foot move + Vehicle drive
             GameManager.Instance.EnterFreeRoam("mis_01_drive_tutorial");
@@ -123,6 +128,7 @@ namespace ProjectFreedom.Core
             yield return new WaitForSeconds(4.2f);
             sb.AppendLine($"Circuit={GameManager.Instance.ArenaMission?.Definition.id} Status={GameManager.Instance.ArenaMission?.Status}");
             Snapshot("Grid");
+            yield return new WaitForSeconds(.35f);
             var race=FindFirstObjectByType<Racing.RaceManager>();
             yield return MeasureAndCapture(sb, "RacingArena", 600,race);
             sb.AppendLine($"RacingGates={race.Tracker.GetRacer("player").ValidatedCheckpointsTotal}");
@@ -203,7 +209,7 @@ namespace ProjectFreedom.Core
         {
             float begin=Time.realtimeSinceStartup;
             float t = 0f;
-            while (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != sceneName && t < timeout)
+            while ((GameManager.Instance.SceneLoader.IsLoading || UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != sceneName) && t < timeout)
             {
                 t += Time.unscaledDeltaTime;
                 yield return null;
@@ -216,19 +222,23 @@ namespace ProjectFreedom.Core
             float elapsed = 0f;
             float maxDt = 0f;
             var samples=new float[frames];
+            float peak=0;
             for (int i = 0; i < frames; i++)
             {
                 yield return null;
                 if(race) FollowCourse(race);
                 float dt = Time.unscaledDeltaTime;
                 samples[i]=dt;
+                if (i%6==0)
+                {
+                    AudioListener.GetOutputData(_audio,0);
+                    foreach(var v in _audio) peak=Mathf.Max(peak,Mathf.Abs(v));
+                }
                 elapsed += dt;
                 if (dt > maxDt) maxDt = dt;
             }
             Array.Sort(samples);
-            AudioListener.GetOutputData(_audio,0);
-            float peak=0;
-            foreach(var v in _audio) peak=Mathf.Max(peak,Mathf.Abs(v));
+
             var score=GameManager.Instance.GraphicsAndAudio;
             sb.AppendLine($"Window={label} frames={frames} seconds={elapsed:F2} p95Ms={1000*samples[(int)(frames*.95f)]:F2} audioPeak={peak:F5} title={score.MenuMusic.time:F2}/{score.MenuMusic.volume:F2} game={score.WorldMusic.time:F2}/{score.WorldMusic.volume:F2}");
             float avgFps = elapsed > 0f ? frames / elapsed : 0f;

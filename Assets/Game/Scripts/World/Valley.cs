@@ -59,13 +59,16 @@ namespace ProjectFreedom.World
             {
                 Shader.SetGlobalVector("_Contact",new Vector4(-1.4f,-.8f,0,0));
                 Surface(GameObject.Find("GarageFloor").GetComponent<Renderer>(),0x39414d,true);
-                for(int i=-4;i<=4;i++)
+                for(int i=-8;i<=8;i++)
                 {
                     b.Box(i*2,2,5,1.98f,6,.2f,Iron);
                     b.Box(i*2,2,4.88f,.042f,6,.08f,Steel);
                     b.Box(i*2,1,4.82f,1.99f,.21f,.06f,Orange);
                     b.Box(i*2,3,4.82f,1.56f,.08f,.08f,0xffefd1);
                 }
+                b.Box(0,5,0,32,.2f,16,Iron);
+                b.Box(0,4.74f,4.78f,32,.104f,.145f,Steel);
+                b.Box(0,4.16f,4.76f,32,.35f,.19f,Orange);
                 b.Tube(new Vector3(1.8f,0,0),new Vector3(1.8f,.098f,0),2.69f,2.62f,Tyre,48);
                 b.Tube(new Vector3(1.8f,.045f,0),new Vector3(1.8f,.068f,0),2.71f,2.71f,Orange,48);
                 b.Bake(transform,"Workshop");
@@ -102,6 +105,17 @@ namespace ProjectFreedom.World
                     for(int i=0;i<3;i++) b.Tube(new Vector3(x,p.y*2-4+i,z),new Vector3(x,p.y*2-3.6f+i,z),1.79f,1.79f,Orange);
                     b.Tube(new Vector3(x,p.y*2,z),new Vector3(x,p.y*2+2,z),2.1f,.15f,Iron);
                 }
+                if(label.StartsWith("StuntRamp_"))
+                {
+                    var arrows=new Forms();
+                    for(int i=-2;i<=2;i++)
+                        for(int side=-1;side<=1;side+=2)
+                        {
+                            float y=r.transform.localScale.y*.5f+.025f;
+                            arrows.Tube(new Vector3(side*1.4f,y,i*2-1),new Vector3(0,y,i*2),.103f,.103f,Mark,6);
+                        }
+                    arrows.Bake(transform,"Run-up",r.transform.position).rotation=r.transform.rotation;
+                }
                 if(label.StartsWith("CanyonRock_")) { r.enabled=false; blocks.Rock(x,z,7,p.y+r.transform.localScale.y*.5f); }
                 if(label.StartsWith("Wall_"))
                 {
@@ -126,6 +140,16 @@ namespace ProjectFreedom.World
                 blocks.Plaza();
                 b.Bake(transform,"Avenues");
                 blocks.Country();
+                // These new solid buildings sit beyond the mission corridor.
+                for(int i=0;i<3;i++)
+                {
+                    var barn=gameObject.AddComponent<BoxCollider>();
+                    barn.center=new Vector3(-191+i*35,3,-222);
+                    barn.size=new Vector3(15,6,13);
+                    var silo=gameObject.AddComponent<CapsuleCollider>();
+                    silo.center=new Vector3(-180+i*35,5,-222);
+                    silo.radius=2; silo.height=10;
+                }
                 b.Bake(transform,"Farmland and mesas");
                 _groves=new GameObject[3];
                 for(int j=0;j<3;j++)
@@ -157,9 +181,9 @@ namespace ProjectFreedom.World
                     var seg=track.transform.GetChild(n);
                     if(!seg.name.StartsWith("RoadSeg_")) continue;
                     Surface(seg.GetComponent<Renderer>(),index==2?0xbf7843:0x3e424a);
-                    float length=seg.localScale.z-6;
+                    float length=seg.localScale.z-11;
                     for(int i=-1;i<=1;i+=2)
-                        for(float t=-length*.5f;t<length*.5f;t+=2.5f)
+                        for(float t=-length*.5f;t<length*.5f-1.25f;t+=2.5f)
                             b.Box(i*6.68f,.064f,t,.43f,.03f,2.5f,Mathf.FloorToInt(t/2.5f)%2==0?Orange:Cream);
                     b.Bake(track.transform,"Kerbs",seg.position).rotation=seg.rotation;
                 }

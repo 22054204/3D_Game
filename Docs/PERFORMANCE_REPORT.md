@@ -1,5 +1,9 @@
 # Performance Report — Project Freedom
 
+## 0.10.0 / Player review fixes
+
+064320c preliminary Iris Xe 720p Low sample reached 29.7 FPS over 600 circuit frames and 30 over 360 combat frames. Worst race frame 127.21 ms. Revised audit separates grid screenshot capture from timed driving and samples audio repeatedly.
+
 ## 0.10.0 / Integrated valley and driving lesson
 
 The expanded -pf-smoke-audit measures 600 race frames, 360 combat frames, walking routes, p95, worst frame, Unity allocation and output samples. Measurements are pending.

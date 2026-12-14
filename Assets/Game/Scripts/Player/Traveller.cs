@@ -8,9 +8,18 @@ namespace ProjectFreedom.Player
     {
         private Transform _hips, _torso, _head;
         private readonly Transform[] _thigh=new Transform[2], _shin=new Transform[2], _arm=new Transform[2], _forearm=new Transform[2];
+        private float _footOffset;
         private float _phase, _pace, _bend, _aim;
         private Renderer _jacket;
-        public void Dress(Color color)=>Finish(_jacket,color);
+        public void Dress(Color color)
+        {
+            Finish(_jacket,color);
+            for(int i=0;i<2;i++)
+            {
+                Finish(_arm[i].GetComponent<Renderer>(),color);
+                Finish(_forearm[i].GetComponent<Renderer>(),color);
+            }
+        }
 
         public static Traveller Fit(Transform parent,Color dye,int accent=0xeeb15e,int style=0)
         {
@@ -95,6 +104,7 @@ namespace ProjectFreedom.Player
                 b.Oval(-s*.037f,-.298f,.025f,.019f,.043f,.021f,skin);
                 _forearm[i]=b.Bake(_arm[i],"Elbow",Vector3.down*.29f);
             }
+            if (TryGetComponent<PlayerController>(out _)) _footOffset=.065f;
             Pose(0,true);
         }
 
@@ -108,7 +118,7 @@ namespace ProjectFreedom.Player
             float swing=Mathf.Sin(_phase)*_pace;
             float breath=Mathf.Sin(Time.time*2.2f)*.008f;
             float run=Mathf.InverseLerp(4,9,speed);
-            _hips.localPosition=new Vector3(swing*.023f,.834f+breath+Mathf.Abs(swing)*.041f-.32f*_bend-land*.41f,0);
+            _hips.localPosition=new Vector3(swing*.023f,.834f-_footOffset+breath+Mathf.Abs(swing)*.041f-.32f*_bend-land*.41f,0);
             _torso.localRotation=Quaternion.Euler(_pace*(5+run*7)+_bend*28,7*swing*(1-_aim),-2*swing);
             _head.localRotation=Quaternion.Euler(-_pace*6-_bend*18,-swing*5,0);
             for(int i=0;i<2;i++)

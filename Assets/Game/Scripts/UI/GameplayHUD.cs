@@ -93,6 +93,7 @@ namespace ProjectFreedom.UI
             _fpsText = UIBuilderHelper.CreateText(safeRoot, "FpsLabel", "FPS: --", 12, TextAnchor.UpperLeft,
                 new Color(0.75f, 0.95f, 0.75f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(14f, -148f), new Vector2(180f, -126f));
 
+            _fpsText.gameObject.AddComponent<Outline>().effectColor=Color.black;
             // Top-right Minimap + Pause/Map Buttons
             var mapPanel = UIBuilderHelper.CreatePanel(safeRoot, "MinimapBox", new Color(0.08f, 0.14f, 0.18f, 0.82f),
                 new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-180f, -180f), new Vector2(-14f, -14f));
@@ -122,6 +123,12 @@ namespace ProjectFreedom.UI
             _contextCenterText = UIBuilderHelper.CreateText(safeRoot, "CenterPrompt", "", 18, TextAnchor.MiddleCenter,
                 Color.yellow, new Vector2(0.5f, 0.28f), new Vector2(0.5f, 0.28f), new Vector2(-240f, -24f), new Vector2(240f, 24f));
 
+            if (_raceManager)
+            {
+                _contextCenterText.rectTransform.anchorMin = _contextCenterText.rectTransform.anchorMax = new Vector2(.5f,.82f);
+                _contextCenterText.fontSize=23;
+                _contextCenterText.gameObject.AddComponent<Outline>().effectColor=Color.black;
+            }
             _countdownBanner = UIBuilderHelper.CreateText(safeRoot, "Countdown", "", 48, TextAnchor.MiddleCenter,
                 new Color(1f, 0.85f, 0.2f), new Vector2(0.5f, 0.65f), new Vector2(0.5f, 0.65f), new Vector2(-200f, -45f), new Vector2(200f, 45f));
 

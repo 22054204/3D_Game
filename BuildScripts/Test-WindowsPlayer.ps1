@@ -35,9 +35,9 @@ if ($proc.ExitCode -ne 0) { throw "Player exited with $($proc.ExitCode). See $lo
 
 $report = Get-Content -LiteralPath $metrics
 $report
-# The first gameplay snapshot predates the training route measurement.
+# A partial route can hide a blocked road or a missing reward.
 $training = @($report -match "^TrainingGates=")
-if ($training.Count -gt 0 -and $training[0] -notmatch "^TrainingGates=[2-4]$") {
+if ($training.Count -ne 1 -or $training[0] -ne "TrainingGates=4" -or $report -notcontains "Tutorial=Completed Saved=True") {
     throw "Tutorial driver missed the training route. See $metrics"
 }
 Add-Type -AssemblyName System.Drawing

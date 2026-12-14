@@ -81,7 +81,7 @@ namespace ProjectFreedom.UI
             if (gm != null && gm.HasSavedProgress())
             {
                 UIBuilderHelper.CreateButton(nav, "BtnContinue", "Continue Game", new Color(0.14f, 0.56f, 0.34f),
-                    () => gm.ContinueGame(), 46f, 18);
+                    () => { FlushLevels(); gm.ContinueGame(); }, 46f, 18);
             }
 
             _newGame = UIBuilderHelper.CreateButton(nav, "BtnNewGame", "New Game", new Color(0.18f, 0.42f, 0.72f),
@@ -149,8 +149,8 @@ namespace ProjectFreedom.UI
             var p = UIBuilderHelper.CreatePanel(root,"Home",new Color(.035f,.05f,.075f),
                 Vector2.zero,Vector2.one,new Vector2(340,0),Vector2.zero);
             _activeSubPanel = p;
-            var art = UIBuilderHelper.CreatePanel(p,"Vista",Color.clear,Vector2.zero,Vector2.one,new Vector2(0,180),Vector2.zero);
-            SunsetIntro.Landscape(art);
+            var art = UIBuilderHelper.CreatePanel(p,"Vista",Color.clear,Vector2.zero,Vector2.one,new Vector2(0,202),Vector2.zero);
+            SunsetIntro.Landscape(art,true);
             var strip = UIBuilderHelper.CreatePanel(p,"Footer",new Color(.055f,.093f,.141f),Vector2.zero,new Vector2(1,0),Vector2.zero,new Vector2(0,202));
             UIBuilderHelper.CreatePanel(strip,"Line",new Color(.97f,.59f,.29f),new Vector2(0,1),Vector2.one,new Vector2(0,-3),Vector2.zero);
             UIBuilderHelper.CreateText(strip,"Overline","FREE ROAM     /     05 DISTRICTS",16,TextAnchor.MiddleLeft,new Color(1,.71f,.43f),Vector2.zero,Vector2.one,new Vector2(36,123),new Vector2(-270,-32));
@@ -416,7 +416,7 @@ namespace ProjectFreedom.UI
                     button.GetComponentInChildren<Text>().text=label();
                 },54);
             }
-            Option("Sensitivity",()=>$"Look speed   /   {s.cameraSensitivity:F1}x",()=>
+            Option("Sensitivity",()=>$"Look speed   /   {s.cameraSensitivity:0.##}x",()=>
                 s.cameraSensitivity=s.cameraSensitivity>=2 ? .5f : s.cameraSensitivity+.25f);
             Option("Flip",()=>"Vertical look   /   "+(s.invertY?"Inverted":"Normal"),()=>s.invertY=!s.invertY);
             Option("AimHelp",()=>"Aim help   /   "+(s.aimAssistEnabled?"On":"Off"),()=>s.aimAssistEnabled=!s.aimAssistEnabled);
