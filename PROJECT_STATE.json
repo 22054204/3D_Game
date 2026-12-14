@@ -5,7 +5,7 @@
   "repositoryVisibility": "PRIVATE",
   "workspacePath": "C:\\Users\\KIIT\\Downloads\\3D_Game",
   "branch": "main",
-  "lastPushedCommit": "8f95afc",
+  "lastPushedCommit": "05e48e7",
   "unityVersion": "6000.3.30f1",
   "unityExecutable": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.3.30f1\\Editor\\Unity.exe",
   "renderPipeline": "URP 17.3.0",
@@ -14,7 +14,7 @@
     "android": "IL2CPP (arm64-v8a, minSdk 25, targetSdk 36)"
   },
   "currentVersion": "0.12.0",
-  "releaseClassification": "Windows player verified",
+  "releaseClassification": "Windows and Android preview verified",
   "activeBackgroundProcess": null,
   "v02AndroidApk": {
     "path": "Builds/Archive/v0.2/ProjectFreedom.apk",
@@ -410,6 +410,44 @@
         "sha256": "86219AA199D7B1DCD879622DDECE52180132A34811F72D9CD90F1EACAE1A18AF",
         "builtLocal": "2026-12-14T07:44:51+05:30"
       }
+    },
+    "apex011": {
+      "sourceCommit": "4d00e176f80c1cc4f0a4ce919a060494d11c8a8e",
+      "windows": {
+        "path": "Builds/Archive/v0.11.0/ProjectFreedom-Windows-x64.zip",
+        "sizeBytes": 53508922,
+        "sha256": "49CA88AF8665CFE358BC0A58220C6E36DBEF3947E1E48361A86F96B1BB6CAAFC",
+        "builtLocal": "2026-12-14T13:03:17+05:30",
+        "evidence": "Builds/Archive/v0.11.0/Windows-evidence/index.html",
+        "log": "Builds/Archive/v0.11.0/Windows-evidence/player.log",
+        "scriptedAuditPassed": true,
+        "physicalKeyboardTestPending": true
+      },
+      "android": {
+        "path": "Builds/Archive/v0.11.0/ProjectFreedom.apk",
+        "sizeBytes": 49571329,
+        "sha256": "9D593F781B046A6ED7549AE7E1421440774F54E2562756FCFDFACDBBC1250747",
+        "builtLocal": "2026-12-14T13:15:31+05:30",
+        "package": "com.projectfreedom.game",
+        "versionName": "0.11.0",
+        "versionCode": 4,
+        "abi": "arm64-v8a",
+        "minSdk": 25,
+        "targetSdk": 36,
+        "landscape": true,
+        "requestsInternet": false,
+        "apksignerV2": true,
+        "certificate": "Android Debug",
+        "matchesPreviousSigner": true,
+        "physicalDeviceTested": false,
+        "verification": "Builds/Archive/v0.11.0/package-Android.txt"
+      },
+      "source": {
+        "path": "Builds/Archive/v0.11.0/ProjectFreedom-Source.zip",
+        "sizeBytes": 26053267,
+        "sha256": "DDC440B56523F1A0938456A46B404DD1ECB016BF561ADE0A442ABADFE667AFF0",
+        "builtLocal": "2026-12-14T13:01:31+05:30"
+      }
     }
   },
   "blockers": [
@@ -418,7 +456,7 @@
   ],
   "nextPendingTask": {
     "step": 1,
-    "action": "Check the Android build log and APK signature, package ID and ABI. Finish matching source and release integrity records. Avoid rerunning the Windows build."
+    "action": "Finish Phase 1 with vehicle contact regressions. Start in World/Valley.cs and Vehicles/VehicleController.cs. Reproduce rear, side and glancing contacts against a moving Commuter and a parked car. Measure penetration, speed transfer, repeated damage and camera displacement before tuning. Then reduce headlight washout and match lesson hints to the selected keys, chevrons and joystick side. Check real devices as available. Phase 2 begins with pedestrian routines and road crossings."
   },
   "revisionNote": "lastPushedCommit records the base before this checkpoint. Use git log -1 and git rev-parse origin/main for current revisions.",
   "sourceArchive": {
@@ -427,49 +465,32 @@
     "checksumPath": "Builds/ProjectFreedom-Source.zip.sha256"
   },
   "releaseSource": {
-    "path": "Builds/Archive/v0.11.0/ProjectFreedom-Source.zip",
-    "sizeBytes": 26053267,
-    "sha256": "DDC440B56523F1A0938456A46B404DD1ECB016BF561ADE0A442ABADFE667AFF0",
-    "builtLocal": "2026-12-14T13:01:31+05:30",
-    "commit": "4d00e176f80c1cc4f0a4ce919a060494d11c8a8e"
+    "path": "Builds/Archive/v0.12.0/ProjectFreedom-Source.zip",
+    "sizeBytes": 26087001,
+    "sha256": "B83E49422847607762D7B72F85DD0E0D96172666E282D147D41E549C8AB5FCCF",
+    "builtLocal": "2026-12-14T23:28:29+05:30",
+    "commit": "8f95afc72a70665c76fb891db6492b2c5973f59a"
   },
-  "postReleaseChanges": "Release documentation only. See git log 4d00e17..HEAD for later changes.",
+  "postReleaseChanges": "Documentation and evidence only. See git log 8f95afc..HEAD.",
   "latestPlayerBuild": {
-    "sourceCommit": "4d00e176f80c1cc4f0a4ce919a060494d11c8a8e",
+    "sourceCommit": "8f95afc72a70665c76fb891db6492b2c5973f59a",
     "windows": {
-      "path": "Builds/Archive/v0.11.0/ProjectFreedom-Windows-x64.zip",
-      "sizeBytes": 53508922,
-      "sha256": "49CA88AF8665CFE358BC0A58220C6E36DBEF3947E1E48361A86F96B1BB6CAAFC",
-      "builtLocal": "2026-12-14T13:03:17+05:30",
-      "evidence": "Builds/Archive/v0.11.0/Windows-evidence/index.html",
-      "log": "Builds/Archive/v0.11.0/Windows-evidence/player.log",
-      "scriptedAuditPassed": true,
-      "physicalKeyboardTestPending": true
+      "path": "Builds/Archive/v0.12.0/ProjectFreedom-Windows-x64.zip",
+      "sizeBytes": 53520946,
+      "sha256": "45842104A29AABEBDE46EE254BC06BF2F730AAA34A5EC139CC918497BD87E273",
+      "builtLocal": "2026-12-14T23:32:02+05:30"
     },
     "android": {
-      "path": "Builds/Archive/v0.11.0/ProjectFreedom.apk",
-      "sizeBytes": 49571329,
-      "sha256": "9D593F781B046A6ED7549AE7E1421440774F54E2562756FCFDFACDBBC1250747",
-      "builtLocal": "2026-12-14T13:15:31+05:30",
-      "package": "com.projectfreedom.game",
-      "versionName": "0.11.0",
-      "versionCode": 4,
-      "abi": "arm64-v8a",
-      "minSdk": 25,
-      "targetSdk": 36,
-      "landscape": true,
-      "requestsInternet": false,
-      "apksignerV2": true,
-      "certificate": "Android Debug",
-      "matchesPreviousSigner": true,
-      "physicalDeviceTested": false,
-      "verification": "Builds/Archive/v0.11.0/package-Android.txt"
+      "path": "Builds/Archive/v0.12.0/ProjectFreedom.apk",
+      "sizeBytes": 50210385,
+      "sha256": "C463AA68BA4061E90613C80A4E7C851D3DDAB9C6D65B1FD71AAB42D554CBBDFC",
+      "builtLocal": "2026-12-14T23:50:45+05:30"
     },
     "source": {
-      "path": "Builds/Archive/v0.11.0/ProjectFreedom-Source.zip",
-      "sizeBytes": 26053267,
-      "sha256": "DDC440B56523F1A0938456A46B404DD1ECB016BF561ADE0A442ABADFE667AFF0",
-      "builtLocal": "2026-12-14T13:01:31+05:30"
+      "path": "Builds/Archive/v0.12.0/ProjectFreedom-Source.zip",
+      "sizeBytes": 26087001,
+      "sha256": "B83E49422847607762D7B72F85DD0E0D96172666E282D147D41E549C8AB5FCCF",
+      "builtLocal": "2026-12-14T23:28:29+05:30"
     }
   },
   "inputIncident": {
@@ -547,7 +568,7 @@
     "path": "Docs/ROADMAP.md",
     "base": "9a7c900",
     "phase": 1,
-    "status": "Windows verified. Check Android packaging and release manifests.",
+    "status": "Phase 1 partly verified. Packages ready. Physical acceptance pending. See Docs/ROADMAP.md for eight phases.",
     "tests": [
       "TestResults/Night-streets/results.xml",
       "TestResults/Night-controls/results.xml",
@@ -555,7 +576,8 @@
     ],
     "playerCommit": "8f95afc",
     "windowsRun": "TestResults/Smoke-20261214-233205-45842104",
-    "gallery": "Builds/Archive/v0.12.0/Windows-evidence/index.html"
+    "gallery": "Builds/Archive/v0.12.0/Windows-evidence/index.html",
+    "next": "Finish Phase 1 with vehicle contact regressions. Start in World/Valley.cs and Vehicles/VehicleController.cs. Reproduce rear, side and glancing contacts against a moving Commuter and a parked car. Measure penetration, speed transfer, repeated damage and camera displacement before tuning. Then reduce headlight washout and match lesson hints to the selected keys, chevrons and joystick side. Check real devices as available. Phase 2 begins with pedestrian routines and road crossings."
   },
   "nightfall": [
     {
@@ -572,6 +594,14 @@
       "base": "8f95afc",
       "changes": "Windows build from 8f95afc passed its packaged audit. Browse the 31 screenshots in Builds/Archive/v0.12.0/Windows-evidence/index.html. TouchDrive, Crests, StreetImpact and AfterImpact were reviewed visually.",
       "tests": "Windows ZIP SHA256 45842104A29AABEBDE46EE254BC06BF2F730AAA34A5EC139CC918497BD87E273 passed BuildScripts/Test-WindowsPlayer.ps1. TestResults/Smoke-20261214-233205-45842104 contains the original metrics and player log. The packaged audit used a disposable profile with scripted driving and a staged 29 m/s collision. The lamp fell, car condition read 82.6%, and Fix appeared. All four training gates and save passed, five race gates were traversed, survival activated, 18 garage choices were present, Finch cost 180 CR and was delivered, and the road token paid 75 CR. No player log exceptions. No human keyboard or touchscreen run."
+    },
+    {
+      "base": "05e48e7",
+      "changes": "Packaged the Phase 1 changes from 8f95afc for Windows and Android. The previous stable build remains in Builds/Archive/v0.11.0. See Docs/ROADMAP.md for the active checklist, Docs/PLAYING_0.12.md for controls and Builds/Archive/v0.12.0/Windows-evidence/index.html for 31 local captures.",
+      "tests": "15 distinct PlayMode tests passed on their latest runs. The Windows ZIP passed scripted gameplay checks. Android 0.12.0 code 5 passed APK v2 verification with one debug signer, ARM64 IL2CPP only, min SDK 25, target 36 and no INTERNET permission. Package com.projectfreedom.game and certificate SHA256 857bd9dec3c9d781f2f7d9cb5479f46c50f1d898c9bbd2daf13a44a2b15a34bf matched the 0.11.0 report. APK, Windows and matching source passed ZIP CRC, bundled music credit and SHA256 checks. The source ZIP comment matches 8f95afc72a70665c76fb891db6492b2c5973f59a. See Builds/Archive/v0.12.0/TEST-RESULTS.md for the per-test ledger and device limitations.",
+      "gallery": "Builds/Archive/v0.12.0/Windows-evidence/index.html",
+      "testReport": "Builds/Archive/v0.12.0/TEST-RESULTS.md",
+      "performance": "No Android runtime measurements. The scripted Windows ZIP run used Intel Iris Xe, D3D11 at 1280 x 720, Low, capped at 30 FPS. All ten sampled windows averaged 30.0 FPS. Frame time p95 ranged from 33.35 to 33.56 ms. The worst sampled frame was 34.42 ms in Industrial. Reported Unity allocated memory ranged from 66.8 to 74.0 MB. First OpenWorld transition wait was 536 ms. Race and combat windows lasted 20.01 and 12.01 s. These short samples exclude load transitions and the staged lamp impact. They do not measure sustained device performance."
     }
   ]
 }

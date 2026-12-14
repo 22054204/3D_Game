@@ -1,5 +1,15 @@
 # PROJECT HANDOVER — Project Freedom (`3D_Game`)
 
+## 0.12.0 / Windows and Android preview verified
+
+Current work from 05e48e7. Packaged the Phase 1 changes from 8f95afc for Windows and Android. The previous stable build remains in Builds/Archive/v0.11.0. See Docs/ROADMAP.md for the active checklist, Docs/PLAYING_0.12.md for controls and Builds/Archive/v0.12.0/Windows-evidence/index.html for 31 local captures.
+
+15 distinct PlayMode tests passed on their latest runs. The Windows ZIP passed scripted gameplay checks. Android 0.12.0 code 5 passed APK v2 verification with one debug signer, ARM64 IL2CPP only, min SDK 25, target 36 and no INTERNET permission. Package com.projectfreedom.game and certificate SHA256 857bd9dec3c9d781f2f7d9cb5479f46c50f1d898c9bbd2daf13a44a2b15a34bf matched the 0.11.0 report. APK, Windows and matching source passed ZIP CRC, bundled music credit and SHA256 checks. The source ZIP comment matches 8f95afc72a70665c76fb891db6492b2c5973f59a. See Builds/Archive/v0.12.0/TEST-RESULTS.md for the per-test ledger and device limitations.
+
+Builds/Archive/v0.12.0 contains ProjectFreedom-Windows-x64.zip, ProjectFreedom.apk, the exact ProjectFreedom-Source.zip from 8f95afc, SHA256SUMS.txt, diagnostics and the gallery. Both builds reused scenes. The top-level source ZIP also includes later documentation. Keep the existing installation for device update testing and retain the old package and saves if the upgrade is rejected.
+
+Next work. Finish Phase 1 with vehicle contact regressions. Start in World/Valley.cs and Vehicles/VehicleController.cs. Reproduce rear, side and glancing contacts against a moving Commuter and a parked car. Measure penetration, speed transfer, repeated damage and camera displacement before tuning. Then reduce headlight washout and match lesson hints to the selected keys, chevrons and joystick side. Check real devices as available. Phase 2 begins with pedestrian routines and road crossings.
+
 ## 0.12.0 / Windows player verified
 
 Current work from 8f95afc. Windows build from 8f95afc passed its packaged audit. Browse the 31 screenshots in Builds/Archive/v0.12.0/Windows-evidence/index.html. TouchDrive, Crests, StreetImpact and AfterImpact were reviewed visually.

@@ -1,15 +1,20 @@
 # Project Freedom development checklist
 
-Baseline 9a7c900 on main. Street checkpoint 4b388e9 and player checkpoint 8f95afc passed 15 distinct PlayMode tests on their latest runs. Windows ZIP passed its scripted audit. Android verification is next. See PROJECT_STATE.json for test paths, the packaged revision and the current step. The Git log identifies the newest commit. [x] denotes verified work, [~] denotes partial work, [ ] denotes pending work. Original offline content only. Windows and Android are the primary targets. Keep optional LAN play deferred.
+Baseline 9a7c900 on main. Street checkpoint 4b388e9 and player checkpoint 8f95afc passed 15 distinct PlayMode tests on their latest runs. Windows ZIP passed its scripted audit. Android package checks passed. Player builds and source match 8f95afc. Windows evidence checkpoint 05e48e7. See PROJECT_STATE.json for test paths, the packaged revision and the current step. The Git log identifies the newest commit. [x] denotes verified work, [~] denotes partial work, [ ] denotes pending work. Original offline content only. Windows and Android are the primary targets. Keep optional LAN play deferred.
 
-## Active session
+## Handover
+
+Finish Phase 1 with vehicle contact regressions. Start in World/Valley.cs and Vehicles/VehicleController.cs. Reproduce rear, side and glancing contacts against a moving Commuter and a parked car. Measure penetration, speed transfer, repeated damage and camera displacement before tuning. Then reduce headlight washout and match lesson hints to the selected keys, chevrons and joystick side. Check real devices as available. Phase 2 begins with pedestrian routines and road crossings.
+
+## Phase 1 release checklist
 
 - [x] Preserve 0.11.0 and review the current player, saves, logs and tests.
 - [x] Replace the 14 solid-looking mission markers while keeping their existing triggers.
-- [x] Test speed-dependent street impacts, damage, recovery and capped effects.
+- [x] Test speed-dependent street impacts, damage and recovery.
+- [ ] Stress-test the fallen object and particle caps during repeated pileups.
 - [x] Test touch layout, simultaneous driving controls and desktop options.
-- [x] Check fullscreen settings, migration and saved preferences.
-- [~] Package the integrated changes and inspect actual player captures.
+- [x] Check display preference persistence, driving key remapping and legacy settings defaults.
+- [x] Package the integrated changes and inspect actual player captures.
 - [ ] Physical device acceptance, including sustained input and thermal performance.
 
 ## Full scope

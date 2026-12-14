@@ -1,5 +1,9 @@
 # Build Guide — Project Freedom
 
+## 0.12.0 / Windows and Android preview verified
+
+Builds/Archive/v0.12.0 contains ProjectFreedom-Windows-x64.zip, ProjectFreedom.apk, the exact ProjectFreedom-Source.zip from 8f95afc, SHA256SUMS.txt, diagnostics and the gallery. Both builds reused scenes. The top-level source ZIP also includes later documentation. Keep the existing installation for device update testing and retain the old package and saves if the upgrade is rejected.
+
 ## 0.12.0 / Windows player verified
 
 Use Builds/Archive/v0.12.0/ProjectFreedom-Windows-x64.zip and ProjectFreedom-Source.zip at 8f95afc. Android packaging initiated from that same commit.
