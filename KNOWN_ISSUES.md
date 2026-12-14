@@ -1,5 +1,9 @@
 # Known Issues & Blockers
 
+## 0.11.0 / Club 17 and valley economy
+
+Art and animations are procedural. District cars are loaners. Paint, outfit and equipment buttons spend the displayed price immediately. Hardware touch and sustained physical keyboard testing remain pending.
+
 ## 0.11.0 / Driving and street contact
 
 The kinematic visitors step clear when space permits and stop the car as a fallback. Commuters yield and may wait for their loop to clear. Scene props reset on re-entry.

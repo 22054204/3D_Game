@@ -1,5 +1,15 @@
 # PROJECT HANDOVER — Project Freedom (`3D_Game`)
 
+## 0.11.0 / Club 17 and valley economy
+
+Current work from 4aeec4a. 18 original vehicles across nine classes. Preserved the original three ids, prices, upgrades and local credit ledger. The Garage now displays costs, ownership and the equipped car. Buy once and equip for the plaza and starting grid. A dozen gold tokens pay 1,200 CR in total. Loose ground changes grip and acceleration. Toughness affects recovery from impacts. The original Club 17 driver has a race suit, gloves, boots, swept hair, visor, movement-based stride and turn lean. See Docs/PLAYING_0.11.md.
+
+TestResults/Apex-domain.txt passed 9/9. Apex-shop passed 3/4. A previous purchase left the shared test profile low on funds at Lime. Start the navigation test at Azure and separately check refusal of unaffordable paint. TestResults/Apex-group/results.xml passed all 24 affected PlayMode tests in 110.17 s, including 18 previews, purchase, save/load, driving and collision checks, all 12 rival finishes, mission payouts, walking, the new suit and both token entry paths.
+
+Version 0.11.0, Android code 4. Runtime-generated original art, no new external assets. Build with -ReuseScenes and store the pair in Builds/Archive/v0.11.0. The packaged audit now checks 18 vehicles, a 180 CR purchase, plaza delivery and 75 CR from a city token in its isolated profile.
+
+Next work. Build both platforms together from the grouped source. Audit Windows camera, driver, fleet delivery and pickup credit, inspect Android and archive the matching source.
+
 ## 0.11.0 / Driving and street contact
 
 Current work from 9bbeecc. Resumed 9bbeecc from manual feedback. Follow the interpolated vehicle pivot with a damped chase arm. Added physical trunks, lamps, fence, breakaway benches, traffic hulls, yielding pedestrians, continuous vehicle collision detection, perimeter lanes and district connectors shared with the minimap. Removed raised road collision seams.

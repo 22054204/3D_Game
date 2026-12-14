@@ -185,6 +185,37 @@ namespace ProjectFreedom.Tests.EditMode
         }
 
         [Test]
+        public void Garage_PurchaseIsAtomicAndKeepsLegacyWallet()
+        {
+            var save = SaveData.CreateDefault();
+            var p = save.progression;
+            p.credits = 510;
+            p.claimedRewardEvents.Add("mission_mis_01_drive_tutorial");
+            SaveMigrationAndValidation.MigrateAndSanitize(save);
+            Assert.IsFalse(ProgressionCalculator.TryEquipVehicle(save, "veh_badkey"));
+            Assert.IsFalse(ProgressionCalculator.TryEquipVehicle(save, "veh_zenith"));
+            Assert.AreEqual(510,p.credits);
+            Assert.AreEqual("veh_sedan",save.selectedVehicleId);
+            Assert.IsTrue(ProgressionCalculator.TryEquipVehicle(save, "veh_sports"));
+            Assert.IsTrue(ProgressionCalculator.TryEquipVehicle(save, "veh_sports"));
+            Assert.AreEqual(10,p.credits);
+            Assert.AreEqual(2,p.unlockedVehicles.Count);
+            Assert.AreEqual("veh_sports",save.selectedVehicleId);
+            Assert.AreEqual(1,p.claimedRewardEvents.Count);
+            var ids = new System.Collections.Generic.HashSet<string>();
+            var types = new System.Collections.Generic.HashSet<VehicleArchetype>();
+            foreach(var v in GameCatalog.GetVehicles())
+            {
+                Assert.IsTrue(ids.Add(v.id));
+                types.Add(v.archetype);
+                Assert.IsTrue(v.creditCost>=0 && v.offroadGripMultiplier>0 && v.Toughness>0);
+                Assert.IsTrue(v.HalfLength>1.5f && v.BodyHeight>1);
+            }
+            Assert.AreEqual(18,ids.Count);
+            Assert.AreEqual(9,types.Count);
+        }
+
+        [Test]
         public void Catalog_ContainsRequiredVehiclesWeaponsAndMissions()
         {
             var vehicles = GameCatalog.GetVehicles();

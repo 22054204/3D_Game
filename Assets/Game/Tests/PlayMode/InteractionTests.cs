@@ -183,6 +183,84 @@ namespace ProjectFreedom.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator Garage_FleetPurchaseAndDelivery()
+        {
+            var gm = GameManager.Instance;
+            var save = gm.CurrentSave;
+            save.progression.credits = 300;
+            save.selectedVehicleId = "veh_sedan";
+            save.progression.unlockedVehicles.Remove("veh_zenith");
+            yield return Press("BtnGarage",true);
+            yield return Arrive(GameManager.SceneGarage);
+            var preview = Object.FindFirstObjectByType<ProjectFreedom.Vehicles.VehicleController>();
+            var buy = GameObject.Find("BuyOrSelectVeh").GetComponent<Button>();
+            foreach (var model in GameCatalog.GetVehicles())
+            {
+                Assert.AreEqual(model.id,preview.VehicleId);
+                Assert.AreEqual(4,System.Array.FindAll(preview.GetComponentsInChildren<Renderer>(),r=>r.name=="Alloy").Length);
+                Assert.AreEqual(model.HalfLength*2,preview.GetComponent<BoxCollider>().size.z,.01f);
+                yield return Press("NextVeh",true);
+            }
+            yield return Press("PrevVeh",true);
+            Assert.IsFalse(buy.interactable);
+            Assert.AreEqual(300,save.progression.credits);
+            StringAssert.Contains("2450",GameObject.Find("WalletHint").GetComponent<Text>().text);
+            save.progression.credits = 2970;
+            yield return Press("NextType",true);
+            Assert.AreEqual("veh_sedan",preview.VehicleId);
+            yield return Press("PrevVeh",true);
+            yield return Press("BuyOrSelectVeh",true);
+            Assert.IsFalse(buy.interactable);
+            Assert.AreEqual(220,gm.SaveService.LoadOrCreate().progression.credits);
+            yield return Press("UpgradeVeh",true);
+            Assert.AreEqual(20,gm.SaveService.LoadOrCreate().progression.credits);
+            save.progression.unlockedColors.Remove("col_amber");
+            for (int i=0;i<8 && save.selectedVehicleColorId!="col_lime";i++) yield return Press("CycleColor",true);
+            yield return Press("CycleColor",true);
+            Assert.AreEqual("col_lime",save.selectedVehicleColorId);
+            Assert.AreEqual(20,save.progression.credits);
+            StringAssert.Contains("Need 80",GameObject.Find("WalletHint").GetComponent<Text>().text);
+            yield return Press("ToFreeRoam",true);
+            yield return Arrive(GameManager.SceneOpenWorld);
+            var car = Object.FindFirstObjectByType<ProjectFreedom.Vehicles.VehicleInteraction>().FindNearestVehicle();
+            Assert.AreEqual("veh_zenith",car.VehicleId);
+            Assert.Greater(car.Spec.maxSpeedKmh,214);
+            Assert.AreEqual(car.VehicleId,gm.SaveService.LoadOrCreate().selectedVehicleId);
+            // Leave a default selection for subsequent tests using this disposable save.
+            save.selectedVehicleId = "veh_sedan";
+            gm.SaveNow();
+        }
+
+        [UnityTest]
+        public IEnumerator Valley_TokensPersistOnceForFootAndCar()
+        {
+            var gm=GameManager.Instance;
+            var progress=gm.CurrentSave.progression;
+            progress.claimedRewardEvents.RemoveAll(key=>key.StartsWith("valley_token_"));
+            int start=progress.credits;
+            gm.EnterFreeRoam();
+            yield return Arrive(GameManager.SceneOpenWorld);
+            Assert.AreEqual(12,Object.FindObjectsByType<ProjectFreedom.World.ValleyToken>(FindObjectsSortMode.None).Length);
+            var walker=Object.FindFirstObjectByType<ProjectFreedom.Player.PlayerController>();
+            var link=Object.FindFirstObjectByType<ProjectFreedom.Vehicles.VehicleInteraction>();
+            var car=link.FindNearestVehicle();
+            walker.TeleportTo(GameObject.Find("valley_token_city").transform.position);
+            yield return new WaitForSeconds(.3f);
+            Assert.AreEqual(start+75,progress.credits);
+            link.EnterVehicle(car);
+            car.GetComponent<Rigidbody>().position=GameObject.Find("valley_token_north").transform.position;
+            yield return new WaitForSeconds(.3f);
+            Assert.AreEqual(start+175,gm.SaveService.LoadOrCreate().progression.credits);
+            gm.EnterMainMenu();
+            yield return Arrive(GameManager.SceneMainMenu);
+            gm.EnterFreeRoam();
+            yield return Arrive(GameManager.SceneOpenWorld);
+            Assert.IsNull(GameObject.Find("valley_token_city"));
+            Assert.IsNull(GameObject.Find("valley_token_north"));
+            Assert.AreEqual(start+175,gm.CurrentSave.progression.credits);
+        }
+
+        [UnityTest]
         public IEnumerator MixersDragSaveAndRestore()
         {
             var gm = GameManager.Instance;
@@ -366,7 +444,7 @@ namespace ProjectFreedom.Tests.PlayMode
             yield return Arrive(GameManager.SceneOpenWorld);
             Assert.IsNotNull(GameObject.Find("District architecture"));
             Assert.IsNotNull(GameObject.Find("Avenues"));
-            Assert.IsNotNull(GameObject.Find("Field jacket"));
+            Assert.IsNotNull(GameObject.Find("Apex racing suit"));
             Assert.IsTrue(RenderSettings.skybox.shader.isSupported);
             Assert.IsTrue(GameObject.Find("Hub_Pad").GetComponent<Renderer>().sharedMaterial.shader.isSupported);
             yield return EnableTouch();
@@ -512,6 +590,7 @@ namespace ProjectFreedom.Tests.PlayMode
         [UnityTest]
         public IEnumerator GarageAndNavigationByTouch()
         {
+            GameManager.Instance.CurrentSave.selectedVehicleColorId = "col_azure";
             yield return Press("BtnGarage", true);
             yield return Arrive(GameManager.SceneGarage);
             var save = GameManager.Instance.CurrentSave;

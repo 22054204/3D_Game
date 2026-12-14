@@ -73,6 +73,22 @@ namespace ProjectFreedom.Domain
             return levelsGained;
         }
 
+        // Keep ownership and debit in one operation. Unknown ids cannot buy the fallback sedan.
+        public static bool TryEquipVehicle(SaveData save, string id)
+        {
+            if (save?.progression == null) return false;
+            var spec = GameCatalog.GetVehicleById(id);
+            if (spec.id != id) return false;
+            var progress = save.progression;
+            if (!progress.unlockedVehicles.Contains(id))
+            {
+                if (!TrySpendCredits(progress, spec.creditCost)) return false;
+                progress.unlockedVehicles.Add(id);
+            }
+            save.selectedVehicleId = id;
+            return true;
+        }
+
         public static bool TrySpendCredits(ProgressionState state, int cost)
         {
             if (state == null || cost < 0 || state.credits < cost) return false;

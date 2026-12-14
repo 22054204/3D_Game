@@ -1,5 +1,9 @@
 # Performance Report — Project Freedom
 
+## 0.11.0 / Club 17 and valley economy
+
+Apex-group measured a peak chase arm step of 0.058 m with a tier-one sedan at 126.2 km/h. Tree, pole and bench stops at 10 m/s left 2.37, 2.23 and 2.51 m from the chassis centre. PlayMode measurements do not establish device performance.
+
 ## 0.11.0 / Driving and street contact
 
 Held W at simulated 30 Hz from the plaza reached 116.8 km/h in both runs. Largest frame change in chase distance fell from 0.859 m to 0.053 m. The previous world-space lag repeatedly tripped a 1.5 m snap threshold.

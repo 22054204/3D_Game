@@ -156,6 +156,49 @@ namespace ProjectFreedom.Core
             yield return new WaitForSeconds(0.6f);
             yield return MeasureAndCapture(sb, "Garage", 62);
 
+            // Check the shop outside timed samples, in the isolated audit profile.
+            int previews = 0;
+            var preview = FindFirstObjectByType<VehicleController>();
+            var next = GameObject.Find("NextVeh").GetComponent<UnityEngine.UI.Button>();
+            foreach (var spec in GameCatalog.GetVehicles())
+            {
+                if (preview.VehicleId == spec.id) previews++;
+                if (spec.trim==0 || spec.id=="veh_zenith")
+                {
+                    Snapshot("Garage-"+spec.id);
+                    yield return new WaitForSeconds(.28f);
+                }
+                next.onClick.Invoke();
+                yield return null;
+            }
+            for (int i=0;i<3;i++) next.onClick.Invoke();
+            int before = GameManager.Instance.CurrentSave.progression.credits;
+            GameObject.Find("BuyOrSelectVeh").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+            yield return null;
+            var receipt = GameManager.Instance.SaveService.LoadOrCreate();
+            sb.AppendLine($"Shop={previews} Selected={receipt.selectedVehicleId} Spent={before-receipt.progression.credits}");
+            GameManager.Instance.EnterFreeRoam();
+            yield return WaitForScene("OpenWorld",15f);
+            yield return new WaitForSeconds(.55f);
+            var interaction=FindFirstObjectByType<VehicleInteraction>();
+            var owned=interaction.FindNearestVehicle();
+            sb.AppendLine($"Delivery={owned.VehicleId}");
+            interaction.EnterVehicle(owned);
+            var body=owned.GetComponent<Rigidbody>();
+            body.position=new Vector3(-108,.12f,108);
+            body.rotation=Quaternion.Euler(0,90,0);
+            yield return new WaitForSeconds(.65f);
+            Snapshot("GoldRoute");
+            int wallet=GameManager.Instance.CurrentSave.progression.credits;
+            InputManager.Instance.SetTouchVehicleControls(.55f,0,0,false,false);
+            float end=Time.time+3f;
+            while (Time.time<end && wallet==GameManager.Instance.CurrentSave.progression.credits) yield return null;
+            InputManager.Instance.SetTouchVehicleControls(0,0,0,true,false);
+            yield return new WaitForSeconds(.24f);
+            sb.AppendLine($"RoadToken={GameManager.Instance.SaveService.LoadOrCreate().progression.credits-wallet}");
+            Snapshot("GoldWallet");
+            yield return new WaitForSeconds(.35f);
+
             // 5. Preset switching check + save
             foreach (var lvl in new[] { QualityPresetLevel.Low, QualityPresetLevel.Medium, QualityPresetLevel.High, QualityPresetLevel.Low })
             {

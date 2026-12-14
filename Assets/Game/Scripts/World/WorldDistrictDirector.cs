@@ -23,6 +23,18 @@ namespace ProjectFreedom.World
             {
                 player.SetSafeSpawn(safePlayerSpawn.position);
             }
+            var save = GameManager.Instance?.CurrentSave;
+            if (save != null)
+            {
+                // Only the central parking space follows the Garage. Keep the district loaners.
+                var vehicle = FindFirstObjectByType<Vehicles.VehicleInteraction>()?.FindNearestVehicle(15f);
+                if (vehicle)
+                {
+                    vehicle.LoadSpec(save.selectedVehicleId, ProgressionCalculator.GetUpgradeTier(save.progression,save.selectedVehicleId));
+                    var paint = GameCatalog.GetColorById(save.selectedVehicleColorId);
+                    vehicle.ApplyPaintColor(new Color(paint.r,paint.g,paint.b));
+                }
+            }
             if (camController != null && player != null)
             {
                 camController.SetTarget(player.transform, false);

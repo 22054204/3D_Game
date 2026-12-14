@@ -46,7 +46,7 @@ namespace ProjectFreedom.Domain
     {
         Sedan = 0,
         SportsCoupe = 1,
-        OffroadBuggy = 2
+        OffroadBuggy = 2, Hatch, SUV, Pickup, Muscle, Luxury, Exotic
     }
 
     public enum RaceModeType

@@ -17,6 +17,8 @@ namespace ProjectFreedom.UI
     public class GameplayHUD : MonoBehaviour
     {
         private Text _topLeftStatus;
+        private int _startingCredits, _wallet, _lastGain;
+        private float _gainUntil;
         private Text _objectiveText;
         private Text _contextCenterText;
         private Text _bottomRightStats;
@@ -72,6 +74,7 @@ namespace ProjectFreedom.UI
             _raceManager = FindFirstObjectByType<RaceManager>();
             _combatManager = FindFirstObjectByType<CombatArenaManager>();
 
+            _startingCredits = _wallet = GameManager.Instance?.CurrentSave?.progression?.credits ?? 0;
             BuildHud();
             if (GameManager.Instance != null)
             {
@@ -430,6 +433,13 @@ namespace ProjectFreedom.UI
                 ? $"HP: {Mathf.CeilToInt(_playerCombat.Health.CurrentHealth)}  |  Shield: {Mathf.CeilToInt(_playerCombat.Health.CurrentShield)}"
                 : "Vehicle Mode";
             string progLine = save != null ? $"Lvl {save.progression.level} | {save.progression.credits} CR" : "";
+            if (save != null && _wallet != save.progression.credits)
+            {
+                _lastGain = save.progression.credits - _wallet;
+                _wallet = save.progression.credits;
+                _gainUntil = Time.time + 3f;
+            }
+            if (_lastGain > 0 && Time.time < _gainUntil) progLine += $"    +{_lastGain} CR";
             _topLeftStatus.text = $"{hpLine}\n{progLine}";
 
             if (_raceManager != null)
@@ -598,6 +608,8 @@ namespace ProjectFreedom.UI
         private void PopulateResults()
         {
             if (_resultsBody == null) return;
+            int balance = GameManager.Instance.CurrentSave.progression.credits;
+            string receipt = $"+{balance-_startingCredits} CR    /    Balance {balance} CR";
             var mission = _raceManager != null ? _raceManager.Challenge : _combatManager?.Challenge;
             if (mission != null)
             {
@@ -606,7 +618,7 @@ namespace ProjectFreedom.UI
                 string result = completed ? "Progress saved" :
                     mission.ElapsedSeconds >= mission.Definition.timeLimitSeconds ? "Time expired" : "Defeated";
                 _resultsBody.text = $"{mission.Definition.title}\n{result}   {mission.ElapsedSeconds:F1}s\n" +
-                    (completed ? $"Balance   {GameManager.Instance.CurrentSave.progression.credits} CR" : "Retry for another attempt");
+                    (completed ? receipt : "Retry for another attempt");
                 return;
             }
             if (_raceManager != null)
@@ -615,14 +627,14 @@ namespace ProjectFreedom.UI
                     $"Finished Position: #{_raceManager.LastPlayerPosition}\n" +
                     $"Total Time: {_raceManager.RaceElapsedSeconds:F2}s\n" +
                     (GameManager.Instance.SelectedRaceMode == RaceModeType.TimeTrial ? $"Medal: {_raceManager.LastMedal}\n" : "") +
-                    $"Progress Saved Automatically!";
+                    receipt;
             }
             else if (_combatManager != null)
             {
                 _resultsBody.text =
                     $"{(_combatManager.PlayerWon ? "VICTORY!" : "DEFEATED")}\n" +
                     $"Mode: {_combatManager.ActiveMode}\n" +
-                    $"Score: {_combatManager.Score} | Wave: {_combatManager.CurrentWave}";
+                    $"Score: {_combatManager.Score} | Wave: {_combatManager.CurrentWave}\n{receipt}";
             }
         }
 

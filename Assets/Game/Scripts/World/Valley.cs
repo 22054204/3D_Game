@@ -196,6 +196,7 @@ namespace ProjectFreedom.World
                     }
                 _link=FindFirstObjectByType<Vehicles.VehicleInteraction>();
                 Life();
+                ValleyToken.Place(transform);
             }
             else if(race) Track();
             else for(int i=-2;i<=2;i++) { blocks.Tower(i*23,64,15+3*Mathf.Abs(i)); blocks.Mill(i*29,-62); }

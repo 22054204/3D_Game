@@ -157,6 +157,8 @@ namespace ProjectFreedom.Player
                     _strideDistance = 0;
                     bool soft = Physics.Raycast(transform.position+Vector3.up*.35f,Vector3.down,out var hit,.9f,~0,QueryTriggerInteraction.Ignore)
                         && (hit.collider.name.Contains("Ground") || hit.collider.name.Contains("Grass"));
+                    if (gameObject.scene.name == GameManager.SceneOpenWorld)
+                        soft = !World.ValleyRoads.IsPaved(transform.position);
                     GameManager.Instance?.GraphicsAndAudio.PlaySfx(soft ? "step_soft" : "step_road",crouch ? .23f : sprint ? .8f : .52f);
                 }
             }
@@ -175,8 +177,10 @@ namespace ProjectFreedom.Player
                 transform.rotation = Quaternion.Slerp(transform.rotation, moveRot, 12f * Time.deltaTime);
             }
 
-            if (_rig) _rig.Pose(_horizontalVel.magnitude,_cc.isGrounded,crouch,aim || input?.FireHeld == true,
-                _landingSquash,_actor?.ActiveWeapon?.IsReloading == true);
+            // Use actual travel so pushing against a wall cannot sustain a running pose.
+            var travel=Vector3.ProjectOnPlane(_cc.velocity,Vector3.up);
+            if (_rig) _rig.Pose(travel.magnitude,_cc.isGrounded,crouch,aim || input?.FireHeld == true,
+                _landingSquash,_actor?.ActiveWeapon?.IsReloading == true,Vector3.Dot(transform.right,travel.normalized));
         }
     }
 }

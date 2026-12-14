@@ -118,7 +118,7 @@ namespace ProjectFreedom.CameraSystem
 
             if (_viewMode == CameraViewMode.VehicleHood)
             {
-                Vector3 hoodPos = target.TransformPoint(new Vector3(0f, 1.27f, 1.23f));
+                Vector3 hoodPos = target.TransformPoint(new Vector3(0f, _vehicle ? _vehicle.Spec.BodyHeight*.72f+.21f : 1.27f, 1.23f));
                 transform.position = hoodPos;
                 transform.rotation = target.rotation;
                 ApplyShake();
@@ -127,7 +127,7 @@ namespace ProjectFreedom.CameraSystem
 
             if (_viewMode == CameraViewMode.VehicleFirstPerson)
             {
-                Vector3 cockpitPos = target.TransformPoint(new Vector3(-0.32f, 1.102f, 0.18f));
+                Vector3 cockpitPos = target.TransformPoint(new Vector3(-0.32f, _vehicle ? _vehicle.Spec.BodyHeight*.81f : 1.102f, 0.18f));
                 transform.position = cockpitPos;
                 transform.rotation = Quaternion.Euler(_pitch * 0.4f, target.eulerAngles.y, 0f);
                 ApplyShake();

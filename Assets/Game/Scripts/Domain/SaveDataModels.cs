@@ -161,9 +161,13 @@ namespace ProjectFreedom.Domain
             if (data.progression.xp < 0) data.progression.xp = 0;
             if (data.progression.credits < 0) data.progression.credits = 0;
 
+            if (GameCatalog.GetVehicleById(data.selectedVehicleId).id != data.selectedVehicleId)
+                data.selectedVehicleId = "veh_sedan";
+            if (!data.progression.unlockedVehicles.Contains("veh_sedan"))
+                data.progression.unlockedVehicles.Add("veh_sedan");
             if (!data.progression.unlockedVehicles.Contains(data.selectedVehicleId))
             {
-                data.selectedVehicleId = data.progression.unlockedVehicles[0];
+                data.selectedVehicleId = "veh_sedan";
             }
             if (!data.progression.unlockedWeapons.Contains(data.selectedWeaponId))
             {

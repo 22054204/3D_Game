@@ -62,7 +62,8 @@ foreach ($scene in @("MainMenu", "OpenWorld", "RacingArena", "CombatArena", "Gar
 }
 foreach ($entry in @("Circuit=mis_02_city_circuit Status=Active", "Survival=mis_11_robot_survival Status=Active",
     "PresetSwitch(Low) -> QualityLevel=0", "PresetSwitch(Medium) -> QualityLevel=1",
-    "PresetSwitch(High) -> QualityLevel=2", "SaveExists=True")) {
+    "PresetSwitch(High) -> QualityLevel=2", "SaveExists=True",
+    "Shop=18 Selected=veh_finch Spent=180", "Delivery=veh_finch", "RoadToken=75")) {
     if ($report -notcontains $entry) { throw "Smoke report missing '$entry' in $metrics" }
 }
 $errorsFound = Select-String -LiteralPath $log -Pattern "Exception:|^Error\b|Assertion failed|The referenced script .* is missing|Shader .* is not supported"

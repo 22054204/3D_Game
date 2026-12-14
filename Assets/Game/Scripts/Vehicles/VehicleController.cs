@@ -41,6 +41,8 @@ namespace ProjectFreedom.Vehicles
         private bool _canDrive = true;
         private bool? _braking;
         private float _steering;
+        private float _impactPenalty;
+        private bool _valley, _dirtTrack;
 
         public bool CanDrive
         {
@@ -76,6 +78,9 @@ namespace ProjectFreedom.Vehicles
             _rb.angularDamping = 3.5f;
             _rb.interpolation = RigidbodyInterpolation.Interpolate;
             if (!_rb.isKinematic) _rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
+            _valley = gameObject.scene.name == GameManager.SceneOpenWorld;
+            _dirtTrack = gameObject.scene.name == GameManager.SceneRacingArena && GameManager.Instance &&
+                GameManager.Instance.SelectedTrackIndex == 2;
             LoadSpec(vehicleId, 0);
             SetupEngineAudio();
         }
@@ -85,6 +90,13 @@ namespace ProjectFreedom.Vehicles
             vehicleId = string.IsNullOrEmpty(id) ? "veh_sedan" : id;
             Spec = GameCatalog.GetVehicleById(vehicleId).WithUpgradeTier(upgradeTier);
             _rb.mass = Spec.mass;
+            if (TryGetComponent<BoxCollider>(out var hull))
+            {
+                // Maintain floor contact as the preview or owned car changes shape.
+                float height = Spec.BodyHeight * .87f;
+                hull.size = new Vector3(1.9f,height,Spec.HalfLength*2);
+                hull.center = Vector3.up*(height*.5f);
+            }
             if (_model?.Model == vehicleId) return;
             if (_model != null)
             {
@@ -213,6 +225,9 @@ namespace ProjectFreedom.Vehicles
 
             if (IsGrounded)
             {
+                bool loose = _dirtTrack || (_valley && !World.ValleyRoads.IsPaved(_rb.position));
+                float surfaceGrip = loose ? Spec.offroadGripMultiplier : 1f;
+                _impactPenalty = Mathf.MoveTowards(_impactPenalty, 0, dt * .29f);
                 // Optional steering assist trades a little speed for grip in tight turns.
                 if (IsPlayerDriven && GameManager.Instance.CurrentSave.settings.cornerAssist &&
                     !HandbrakeInput && !boosting && forwardSpeed>14 && Mathf.Abs(_steering)>.54f)
@@ -222,6 +237,7 @@ namespace ProjectFreedom.Vehicles
                     if (forwardSpeed < maxSpeedMs)
                     {
                         float accel = Spec.acceleration * (boosting ? Spec.boostMultiplier : 1f);
+                        accel *= Mathf.Lerp(.56f, 1f, surfaceGrip) * (1f - _impactPenalty);
                         _rb.AddForce(transform.forward * (ThrottleInput * accel), ForceMode.Acceleration);
                     }
                 }
@@ -249,7 +265,7 @@ namespace ProjectFreedom.Vehicles
                 }
 
                 // Arcade lateral grip (reduces sideways sliding while allowing drift on handbrake)
-                float lateralGrip = (HandbrakeInput ? 2.5f : 7.5f) * Spec.grip;
+                float lateralGrip = (HandbrakeInput ? 2.5f : 7.5f) * Spec.grip * surfaceGrip;
                 Vector3 lateralVel = transform.right * localVel.x;
                 _rb.AddForce(-lateralVel * lateralGrip, ForceMode.Acceleration);
 
@@ -382,6 +398,12 @@ namespace ProjectFreedom.Vehicles
         {
             if (collision.rigidbody && collision.rigidbody.TryGetComponent<World.LooseProp>(out var prop))
                 prop.Impact(collision);
+            if (collision.contactCount > 0)
+            {
+                float strike = Mathf.Abs(Vector3.Dot(collision.relativeVelocity, collision.GetContact(0).normal));
+                if (strike > 9f)
+                    _impactPenalty = Mathf.Max(_impactPenalty, Mathf.InverseLerp(9,30,strike) * (1f - Spec.Toughness*.009f));
+            }
             if (!IsPlayerDriven || Time.unscaledTime - _lastCollisionSfxTime < 0.25f) return;
             if (collision.relativeVelocity.magnitude > 4.5f)
             {
