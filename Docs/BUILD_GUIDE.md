@@ -1,5 +1,17 @@
 # Build Guide — Project Freedom
 
+## 0.11.0 / Offline test release / 14 December 2026
+
+Unity 6000.3.30f1 built both 0.11.0 players using -ReuseScenes from 4d00e176f80c1cc4f0a4ce919a060494d11c8a8e. The source ZIP comment matches REVISION.txt. All three archives passed CRC and music credit checks. The release directory is Builds/Archive/v0.11.0/. Keep it intact along with the older builds. Extract the entire Windows ZIP and launch ProjectFreedom.exe. On Android 7.1+ ARM64 open ProjectFreedom.apk and choose Update. If the upgrade fails, keep the previous installation and save in place. See PLAYING_0.11.md.
+
+| File | Bytes | SHA256 |
+| --- | ---: | --- |
+| ProjectFreedom-Windows-x64.zip | 53,508,922 | 49CA88AF8665CFE358BC0A58220C6E36DBEF3947E1E48361A86F96B1BB6CAAFC |
+| ProjectFreedom.apk | 49,571,329 | 9D593F781B046A6ED7549AE7E1421440774F54E2562756FCFDFACDBBC1250747 |
+| ProjectFreedom-Source.zip | 26,053,267 | DDC440B56523F1A0938456A46B404DD1ECB016BF561ADE0A442ABADFE667AFF0 |
+
+APK inspection confirmed com.projectfreedom.game 0.11.0 (4), min API 25, target 36, landscape, IL2CPP arm64-v8a only, no INTERNET permission, v2 debug signature and the same certificate SHA256 as 0.10.0. See package-Android.txt, packages.json, SHA256SUMS.txt and the two build logs.
+
 ## 0.11.0 / Windows review and trim corrections
 
 Preserved the complete initial 0.11.0 review at Builds/Archive/apex-review-f056369. Android has not been built for the review version.

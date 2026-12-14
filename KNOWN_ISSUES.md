@@ -1,5 +1,9 @@
 # Known Issues & Blockers
 
+## 0.11.0 / Offline test release / 14 December 2026
+
+ADB listed no attached devices. Actual Android update, touch, sustained performance and heat are unverified. A held W was simulated in PlayMode. Verify on a physical keyboard. Both build logs reported a temporary allocator warning at Unity editor exit after successful builds. No corresponding exception appeared in the Windows player log. Visitors wait if blocked. Commuters may stop near obstructions and use short routes. Cars and people use stylized meshes and simplified collisions. The 0.11.0 test package uses a debug signature.
+
 ## 0.11.0 / Windows review and trim corrections
 
 Use the revised build after review. The earlier Windows-only candidate has mirrored lettering and a pickup brace gap.

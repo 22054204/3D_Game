@@ -5,7 +5,7 @@
   "repositoryVisibility": "PRIVATE",
   "workspacePath": "C:\\Users\\KIIT\\Downloads\\3D_Game",
   "branch": "main",
-  "lastPushedCommit": "f056369",
+  "lastPushedCommit": "4d00e17",
   "unityVersion": "6000.3.30f1",
   "unityExecutable": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.3.30f1\\Editor\\Unity.exe",
   "renderPipeline": "URP 17.3.0",
@@ -14,7 +14,7 @@
     "android": "IL2CPP (arm64-v8a, minSdk 25, targetSdk 36)"
   },
   "currentVersion": "0.11.0",
-  "releaseClassification": "Windows review and trim corrections",
+  "releaseClassification": "Offline test release / 14 December 2026",
   "activeBackgroundProcess": null,
   "v02AndroidApk": {
     "path": "Builds/Archive/v0.2/ProjectFreedom.apk",
@@ -219,6 +219,13 @@
       "playMode": "TestResults/Apex-group/results.xml",
       "passed": 24,
       "failed": 0
+    },
+    "apexPlayers": {
+      "revision": "4d00e17",
+      "windows": "Builds/Archive/v0.11.0/Windows-evidence/smoke_metrics.txt",
+      "android": "Builds/Archive/v0.11.0/package-Android.txt",
+      "checksums": "Builds/Archive/v0.11.0/SHA256SUMS.txt",
+      "screenshots": 27
     }
   },
   "preservedArtifacts": {
@@ -364,6 +371,45 @@
       "path": "Builds/Archive/v0.2/ProjectFreedom-Source.zip",
       "commit": "7e382a3",
       "sha256": "5B8910511AE74A91B7D1EA9AC8F3A5C3D8E1BB266136DD86210516E5AE19779F"
+    },
+    "horizon010": {
+      "sourceCommit": "19cb87fc2e0b8f8fa39198a872030520e3f0fe9a",
+      "windows": {
+        "path": "Builds/Archive/v0.10.0/ProjectFreedom-Windows-x64.zip",
+        "sizeBytes": 53499031,
+        "sha256": "DEF4DFEFE810F0A398B3432F03AC22020BE6399A90FC21408588691CFBF4FDAA",
+        "builtLocal": "2026-12-14T07:45:49+05:30",
+        "evidence": "Builds/Archive/v0.10.0/Windows-evidence/index.html",
+        "log": "Builds/Archive/v0.10.0/Windows-evidence/player.log",
+        "mouseNavigationVerified": true,
+        "keyboardMovementVerified": false,
+        "physicalKeyboardTestPending": true
+      },
+      "android": {
+        "path": "Builds/Archive/v0.10.0/ProjectFreedom.apk",
+        "sizeBytes": 49544557,
+        "sha256": "7B5B1648AF01072D1BEF3A32F83BB6759231B196A071E4939F5C21F7A4152539",
+        "builtLocal": "2026-12-14T08:02:54+05:30",
+        "package": "com.projectfreedom.game",
+        "versionName": "0.10.0",
+        "versionCode": 3,
+        "abi": "arm64-v8a",
+        "minSdk": 25,
+        "targetSdk": 36,
+        "landscape": true,
+        "requestsInternet": false,
+        "apksignerV2": true,
+        "certificate": "Android Debug",
+        "matchesPreviousSigner": true,
+        "physicalDeviceTested": false,
+        "verification": "Builds/Archive/v0.10.0/package-Android.txt"
+      },
+      "source": {
+        "path": "Builds/Archive/v0.10.0/ProjectFreedom-Source.zip",
+        "sizeBytes": 26019670,
+        "sha256": "86219AA199D7B1DCD879622DDECE52180132A34811F72D9CD90F1EACAE1A18AF",
+        "builtLocal": "2026-12-14T07:44:51+05:30"
+      }
     }
   },
   "blockers": [
@@ -372,7 +418,7 @@
   ],
   "nextPendingTask": {
     "step": 1,
-    "action": "Package the corrected Windows and Android players and inspect the new screenshots."
+    "action": "Test an in-place update over 0.10.0 on a physical ARM64 phone while offline. Verify balance and unlocked items before spending, then collect one token, buy a car, restart and confirm both persist. Hold acceleration through the plaza, approach a visitor and a bench, use two fingers to steer and look, and collect frame pacing and temperature over 15 minutes. Also check held W on a physical keyboard. Use Docs/PLAYING_0.11.md and keep the archived releases intact."
   },
   "revisionNote": "lastPushedCommit records the base before this checkpoint. Use git log -1 and git rev-parse origin/main for current revisions.",
   "sourceArchive": {
@@ -381,34 +427,33 @@
     "checksumPath": "Builds/ProjectFreedom-Source.zip.sha256"
   },
   "releaseSource": {
-    "path": "Builds/Archive/v0.10.0/ProjectFreedom-Source.zip",
-    "sizeBytes": 26019670,
-    "sha256": "86219AA199D7B1DCD879622DDECE52180132A34811F72D9CD90F1EACAE1A18AF",
-    "builtLocal": "2026-12-14T07:44:51+05:30",
-    "commit": "19cb87fc2e0b8f8fa39198a872030520e3f0fe9a"
+    "path": "Builds/Archive/v0.11.0/ProjectFreedom-Source.zip",
+    "sizeBytes": 26053267,
+    "sha256": "DDC440B56523F1A0938456A46B404DD1ECB016BF561ADE0A442ABADFE667AFF0",
+    "builtLocal": "2026-12-14T13:01:31+05:30",
+    "commit": "4d00e176f80c1cc4f0a4ce919a060494d11c8a8e"
   },
-  "postReleaseChanges": "Free Roam now previews the nearest challenge, distance, first or replay reward and entry action before contact, up to 12 m on foot and 28 m in a vehicle. Fixed the two corrupted separators. A shared route rule tells rivals and the HUD when another lap follows. Drivers see upcoming turns and a finish cue. Rivals no longer brake for a fictitious turn back to gate one at the finish. Opponents now keep facing the player while stepping sideways. Patrol restores navigation steering. New opponents receive a difficulty-based reaction window even on the first frame. The fallback animation follows actual travel instead of a stationary pose. The separate source checkpoint 05eac41 added beacon terms, corrected menu separators, turn cues and finish-aware rival driving. Resumed 9bbeecc from manual feedback. Follow the interpolated vehicle pivot with a damped chase arm. Added physical trunks, lamps, fence, breakaway benches, traffic hulls, yielding pedestrians, continuous vehicle collision detection, perimeter lanes and district connectors shared with the minimap. Removed raised road collision seams. 18 original vehicles across nine classes. Preserved the original three ids, prices, upgrades and local credit ledger. The Garage now displays costs, ownership and the equipped car. Buy once and equip for the plaza and starting grid. A dozen gold tokens pay 1,200 CR in total. Loose ground changes grip and acceleration. Toughness affects recovery from impacts. The original Club 17 driver has a race suit, gloves, boots, swept hair, visor, movement-based stride and turn lean. See Docs/PLAYING_0.11.md.",
+  "postReleaseChanges": "Release documentation only. See git log 4d00e17..HEAD for later changes.",
   "latestPlayerBuild": {
-    "sourceCommit": "19cb87fc2e0b8f8fa39198a872030520e3f0fe9a",
+    "sourceCommit": "4d00e176f80c1cc4f0a4ce919a060494d11c8a8e",
     "windows": {
-      "path": "Builds/Archive/v0.10.0/ProjectFreedom-Windows-x64.zip",
-      "sizeBytes": 53499031,
-      "sha256": "DEF4DFEFE810F0A398B3432F03AC22020BE6399A90FC21408588691CFBF4FDAA",
-      "builtLocal": "2026-12-14T07:45:49+05:30",
-      "evidence": "Builds/Archive/v0.10.0/Windows-evidence/index.html",
-      "log": "Builds/Archive/v0.10.0/Windows-evidence/player.log",
-      "mouseNavigationVerified": true,
-      "keyboardMovementVerified": false,
+      "path": "Builds/Archive/v0.11.0/ProjectFreedom-Windows-x64.zip",
+      "sizeBytes": 53508922,
+      "sha256": "49CA88AF8665CFE358BC0A58220C6E36DBEF3947E1E48361A86F96B1BB6CAAFC",
+      "builtLocal": "2026-12-14T13:03:17+05:30",
+      "evidence": "Builds/Archive/v0.11.0/Windows-evidence/index.html",
+      "log": "Builds/Archive/v0.11.0/Windows-evidence/player.log",
+      "scriptedAuditPassed": true,
       "physicalKeyboardTestPending": true
     },
     "android": {
-      "path": "Builds/Archive/v0.10.0/ProjectFreedom.apk",
-      "sizeBytes": 49544557,
-      "sha256": "7B5B1648AF01072D1BEF3A32F83BB6759231B196A071E4939F5C21F7A4152539",
-      "builtLocal": "2026-12-14T08:02:54+05:30",
+      "path": "Builds/Archive/v0.11.0/ProjectFreedom.apk",
+      "sizeBytes": 49571329,
+      "sha256": "9D593F781B046A6ED7549AE7E1421440774F54E2562756FCFDFACDBBC1250747",
+      "builtLocal": "2026-12-14T13:15:31+05:30",
       "package": "com.projectfreedom.game",
-      "versionName": "0.10.0",
-      "versionCode": 3,
+      "versionName": "0.11.0",
+      "versionCode": 4,
       "abi": "arm64-v8a",
       "minSdk": 25,
       "targetSdk": 36,
@@ -418,13 +463,13 @@
       "certificate": "Android Debug",
       "matchesPreviousSigner": true,
       "physicalDeviceTested": false,
-      "verification": "Builds/Archive/v0.10.0/package-Android.txt"
+      "verification": "Builds/Archive/v0.11.0/package-Android.txt"
     },
     "source": {
-      "path": "Builds/Archive/v0.10.0/ProjectFreedom-Source.zip",
-      "sizeBytes": 26019670,
-      "sha256": "86219AA199D7B1DCD879622DDECE52180132A34811F72D9CD90F1EACAE1A18AF",
-      "builtLocal": "2026-12-14T07:44:51+05:30"
+      "path": "Builds/Archive/v0.11.0/ProjectFreedom-Source.zip",
+      "sizeBytes": 26053267,
+      "sha256": "DDC440B56523F1A0938456A46B404DD1ECB016BF561ADE0A442ABADFE667AFF0",
+      "builtLocal": "2026-12-14T13:01:31+05:30"
     }
   },
   "inputIncident": {
@@ -436,7 +481,7 @@
     "firstWindowsCandidate": "The 9a81151 ZIP restored Settings, mute, Free Roam and camera rotation under desktop automation. Keyboard injection did not establish movement or pause. Preserved in Builds/Archive/ui-input-fix/windows-candidate-9a81151.",
     "windowsResults": "Windows desktop automation launched the fresh ZIP extraction in TestResults/P0-Windows/Windows with no debug arguments. Clicks opened Settings, Racing, Combat, Challenges, Garage, Stats and Help. Next Vehicle changed the preview. New Game displayed the prompt and Cancel kept progress. Continue and Free Roam entered the world. A mouse action rotated the camera and changed ammo from 18 to 17. Middle click opened Pause, Resume returned to play, and the on-screen Jump, Pause and Map buttons responded with the touch overlay enabled. A waypoint appeared. Circuit selection, restart, combat deployment, Save & Return and Exit worked. The player log showed native devices and clean shutdown. Original Windows save and backup hashes matched after restoring the pre-test files.",
     "limitations": "The Windows player detected a keyboard. Injected W, Escape and Down did not produce an observable response. Unity PlayMode keyboard tests passed. Hold WASD, press Space and Esc, and test arrow keys and Enter with a physical keyboard. Middle click opens Pause without a keyboard. The on-screen Jump button worked but ammo text appeared behind it. On the circuit, the idle car advanced with rivals behind it. Check rival contact and vehicle input manually. Neither desktop overlay clicks nor simulated multi-touch establish Android hardware support. No phone or emulator was available. Verify offline launch, multi-touch, sensors, safe areas and saves on the phone before closing KI-011.",
-    "status": "User confirmed 0.9.1. Windows 0.10.0 mouse navigation verified. Sustained physical keyboard and phone checks pending.",
+    "status": "User confirmed 0.9.1. 0.11.0 simulated held keyboard, mouse and touch passed. Physical keyboard and Android device checks pending.",
     "windows010": "Native Windows overlay buttons and menu mouse navigation passed. Simulated held W and a sustained mouse stick drag passed in PlayMode. Physical tests still needed. The earlier limitations describe 0.9.1."
   },
   "horizon": [
@@ -491,6 +536,11 @@
       "base": "f056369",
       "changes": "The f056369 Windows audit verified all 18 previews, a 180 CR purchase, plaza delivery, 75 CR token pickup, saved training credit and five race gates. Captured frames showed reversed suit and token inscriptions and a floating pickup bar. Corrected the geometry on both faces and tied the bar to the actual cab roof.",
       "tests": "The initial Windows package audit passed from TestResults/Smoke-20261214-125814-7954666D. Verify the corrected geometry with a fresh package capture."
+    },
+    {
+      "base": "4d00e17",
+      "changes": "Released the grouped 0.11.0 offline test pair from 4d00e17. The change set covers the acceleration camera, collision responses, visitors, connected roads and minimap, exploration credits, Garage, all 18 cars and the Club 17 driver. The earlier source changes for beacon previews, race turns and bot sidesteps are included. See Docs/PLAYING_0.11.md. Archived the 27-image Windows review, metrics, grouped tests, source and APK inspection under Builds/Archive/v0.11.0.",
+      "tests": "The grouped source (f056369) passed 9/9 domain and 24/24 affected PlayMode checks with no skips. The final changes in 4d00e17 adjusted lettering and cab supports only. The packaged Windows ZIP was extracted and tested in TestResults/Smoke-20261214-130324-49CA88AF with a disposable profile. The audit exercised the real scenes and save service with scripted controls, scene entry, Garage button callbacks and selected starting positions.\n\n* All four training gates credited once. The profile went from 250 to 400 CR. The circuit registered five gates during sampling and survival started with the right mission.\n* All 18 vehicle previews matched. The Finch Club cost 180 CR, appeared in the plaza and collected a 75 CR urban token, leaving 295 CR. The two separate PlayMode pickups stayed claimed after loading. Button tests used simulated touch.\n* Reviewed corrected suit front and back, pickup supports and token orientation in the packaged images. Windows-evidence/index.html browses the 27 original screenshots. The packaged log check found no runtime exceptions.\n* The collision regression targeted actual trunk, post and bench shapes. The high-speed check released the bench. The pedestrian check covered a clear escape path and return. The road checks sampled the main outer and district lane corridors. No exhaustive test of every obstacle, vehicle combination or blocked pedestrian route was performed."
     }
   ]
 }

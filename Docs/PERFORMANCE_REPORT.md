@@ -1,5 +1,23 @@
 # Performance Report — Project Freedom
 
+## 0.11.0 / Offline test release / 14 December 2026
+
+Final Windows test release 4d00e17, 14 December 2026. The isolated scripted player ran at 1280 x 720, Low with a 30 fps cap on Intel Iris Xe, Direct3D 11, 15,931 MB system RAM. All steady samples averaged 30.0 fps. This records capped frame pacing. It does not measure headroom or a long session.
+
+| Window | Frames | Seconds | p95 ms | Worst ms | Unity allocated MiB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Plaza | 65 | 2.17 | 33.36 | 33.40 | 70.4 |
+| Urban | 90 | 3.00 | 33.35 | 33.42 | 71.0 |
+| Countryside | 90 | 3.00 | 33.52 | 33.91 | 71.6 |
+| Open world | 45 | 1.50 | 33.35 | 33.45 | 72.7 |
+| Circuit | 600 | 20.01 | 33.39 | 33.78 | 72.5 |
+| Survival | 360 | 12.00 | 33.39 | 33.83 | 72.0 |
+| Garage | 62 | 2.07 | 33.36 | 33.44 | 71.9 |
+
+First Free Roam scene wait was 308.6 ms. Loads and screenshot calls are outside the sampling windows. See Windows-evidence/smoke_metrics.txt. Unity allocation counters exclude some process memory. No separate CPU or GPU timing, Android thermal data or continuous frame capture was taken.
+
+Camera check in PlayMode at a simulated 30 Hz used the maximum absolute difference between successive camera-to-pivot distances. The stock sedan reached 116.8 km/h both times. The maximum fell from 0.859 m before the change to 0.053 m after. The final grouped test peaked at 0.058 m at 126.2 km/h with an upgraded sedan.
+
 ## 0.11.0 / Windows review and trim corrections
 
 The f056369 Windows review sampled 30 fps on Low, 1280x720 on Intel Iris Xe. See the archived metrics for timings.

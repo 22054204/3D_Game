@@ -1,5 +1,28 @@
 # PROJECT HANDOVER — Project Freedom (`3D_Game`)
 
+## 0.11.0 / Offline test release / 14 December 2026
+
+Current work from 4d00e17. Released the grouped 0.11.0 offline test pair from 4d00e17. The change set covers the acceleration camera, collision responses, visitors, connected roads and minimap, exploration credits, Garage, all 18 cars and the Club 17 driver. The earlier source changes for beacon previews, race turns and bot sidesteps are included. See Docs/PLAYING_0.11.md. Archived the 27-image Windows review, metrics, grouped tests, source and APK inspection under Builds/Archive/v0.11.0.
+
+The grouped source (f056369) passed 9/9 domain and 24/24 affected PlayMode checks with no skips. The final changes in 4d00e17 adjusted lettering and cab supports only. The packaged Windows ZIP was extracted and tested in TestResults/Smoke-20261214-130324-49CA88AF with a disposable profile. The audit exercised the real scenes and save service with scripted controls, scene entry, Garage button callbacks and selected starting positions.
+
+* All four training gates credited once. The profile went from 250 to 400 CR. The circuit registered five gates during sampling and survival started with the right mission.
+* All 18 vehicle previews matched. The Finch Club cost 180 CR, appeared in the plaza and collected a 75 CR urban token, leaving 295 CR. The two separate PlayMode pickups stayed claimed after loading. Button tests used simulated touch.
+* Reviewed corrected suit front and back, pickup supports and token orientation in the packaged images. Windows-evidence/index.html browses the 27 original screenshots. The packaged log check found no runtime exceptions.
+* The collision regression targeted actual trunk, post and bench shapes. The high-speed check released the bench. The pedestrian check covered a clear escape path and return. The road checks sampled the main outer and district lane corridors. No exhaustive test of every obstacle, vehicle combination or blocked pedestrian route was performed.
+
+Unity 6000.3.30f1 built both 0.11.0 players using -ReuseScenes from 4d00e176f80c1cc4f0a4ce919a060494d11c8a8e. The source ZIP comment matches REVISION.txt. All three archives passed CRC and music credit checks. The release directory is Builds/Archive/v0.11.0/. Keep it intact along with the older builds. Extract the entire Windows ZIP and launch ProjectFreedom.exe. On Android 7.1+ ARM64 open ProjectFreedom.apk and choose Update. If the upgrade fails, keep the previous installation and save in place. See PLAYING_0.11.md.
+
+| File | Bytes | SHA256 |
+| --- | ---: | --- |
+| ProjectFreedom-Windows-x64.zip | 53,508,922 | 49CA88AF8665CFE358BC0A58220C6E36DBEF3947E1E48361A86F96B1BB6CAAFC |
+| ProjectFreedom.apk | 49,571,329 | 9D593F781B046A6ED7549AE7E1421440774F54E2562756FCFDFACDBBC1250747 |
+| ProjectFreedom-Source.zip | 26,053,267 | DDC440B56523F1A0938456A46B404DD1ECB016BF561ADE0A442ABADFE667AFF0 |
+
+APK inspection confirmed com.projectfreedom.game 0.11.0 (4), min API 25, target 36, landscape, IL2CPP arm64-v8a only, no INTERNET permission, v2 debug signature and the same certificate SHA256 as 0.10.0. See package-Android.txt, packages.json, SHA256SUMS.txt and the two build logs.
+
+Next work. Test an in-place update over 0.10.0 on a physical ARM64 phone while offline. Verify balance and unlocked items before spending, then collect one token, buy a car, restart and confirm both persist. Hold acceleration through the plaza, approach a visitor and a bench, use two fingers to steer and look, and collect frame pacing and temperature over 15 minutes. Also check held W on a physical keyboard. Use Docs/PLAYING_0.11.md and keep the archived releases intact.
+
 ## 0.11.0 / Windows review and trim corrections
 
 Current work from f056369. The f056369 Windows audit verified all 18 previews, a 180 CR purchase, plaza delivery, 75 CR token pickup, saved training credit and five race gates. Captured frames showed reversed suit and token inscriptions and a floating pickup bar. Corrected the geometry on both faces and tied the bar to the actual cab roof.
