@@ -5,7 +5,7 @@
   "repositoryVisibility": "PRIVATE",
   "workspacePath": "C:\\Users\\KIIT\\Downloads\\3D_Game",
   "branch": "main",
-  "lastPushedCommit": "e21fb41",
+  "lastPushedCommit": "5d175fd",
   "unityVersion": "6000.3.30f1",
   "unityExecutable": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.3.30f1\\Editor\\Unity.exe",
   "renderPipeline": "URP 17.3.0",
@@ -14,7 +14,7 @@
     "android": "IL2CPP (arm64-v8a, minSdk 25, targetSdk 36)"
   },
   "currentVersion": "0.10.0",
-  "releaseClassification": "Character and vehicle checkpoint",
+  "releaseClassification": "Integrated valley and driving lesson",
   "activeBackgroundProcess": null,
   "v02AndroidApk": {
     "path": "Builds/Archive/v0.2/ProjectFreedom.apk",
@@ -181,6 +181,12 @@
     "horizonScore": {
       "passed": 14,
       "xml": "TestResults/Horizon-score/results.xml"
+    },
+    "horizonIntegrated": {
+      "passed": 38,
+      "failed": 0,
+      "skipped": 0,
+      "xml": "TestResults/Horizon-integration2/results.xml"
     }
   },
   "preservedArtifacts": {
@@ -289,7 +295,7 @@
   ],
   "nextPendingTask": {
     "step": 1,
-    "action": "Finish district visuals, HUD and interactive coach, then run integrated regressions and package both players."
+    "action": "Build Windows with -ReuseScenes and inspect the extended ZIP audit and native interactions. Fix visible problems before Android, then archive and verify both packages."
   },
   "revisionNote": "lastPushedCommit records the base before this checkpoint. Use git log -1 and git rev-parse origin/main for current revisions.",
   "sourceArchive": {
@@ -364,6 +370,11 @@
       "base": "e21fb41",
       "changes": "Added procedural articulated characters, three vehicle bodies with alloy wheels and lights, camera framing and steering response. Reused the existing prefab collision geometry.",
       "tests": "TestResults/Horizon-models/results.xml passed 13/13 including UI, three-track rival finishes and idle car regression."
+    },
+    {
+      "base": "5d175fd",
+      "changes": "Dressed all five districts, tracks, combat arena and garage at runtime. Added procedural skies and paving, quality-scaled foliage, walkers, decorative traffic, race directions, a seven-step skippable lesson, audio and camera controls, cornering assistance and mobile HUD spacing. Expanded the packaged audit and wrote Docs/PLAYING_0.10.md.",
+      "tests": "TestResults/Horizon-integration2/results.xml passed all 38 PlayMode tests in 203.144 s with zero skips. The initial Horizon-integrated compile stopped on a missing import, corrected before this run. TestResults/Horizon-integrated/domain.txt records 7/7 pure C# tests. The lesson test simulates touch, checks skip persistence and verifies the Jump and ammo bounds."
     }
   ]
 }

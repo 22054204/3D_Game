@@ -1,5 +1,9 @@
 # Known Issues & Blockers
 
+## 0.10.0 / Integrated valley and driving lesson
+
+Additional scenery and traffic are decorative. Original mission triggers, navigation and physics are retained. Physical Android testing still requires a device.
+
 ## 0.10.0 / Character and vehicle checkpoint
 
 Models are stylized. Inspect lighting, contacts, sightlines, garage and HUD on actual players.

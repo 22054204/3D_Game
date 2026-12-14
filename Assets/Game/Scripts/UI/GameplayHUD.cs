@@ -44,6 +44,7 @@ namespace ProjectFreedom.UI
 
         // Touch driving flags
         private bool _touchEnabled;
+        private FirstDrive _lesson;
         private bool _tGas, _tBrake, _tLeft, _tRight, _tHandbrake, _tBoost;
 
         private void Start()
@@ -106,11 +107,11 @@ namespace ProjectFreedom.UI
             _minimap = mapPanel.gameObject.AddComponent<MinimapController>();
             _minimap.Configure(mapPanel, arrow, wp, distTxt);
             _pauseButton = UIBuilderHelper.CreateButton(safeRoot, "BtnPause", "Pause", new Color(0.22f, 0.28f, 0.38f, 0.85f), TogglePause, 32f, 13);
-            _pauseButton.GetComponent<RectTransform>().SetAnchorAndOffset(new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-265f, -48f), new Vector2(-188f, -14f));
+            _pauseButton.GetComponent<RectTransform>().SetAnchorAndOffset(new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-299f, -60f), new Vector2(-188f, -14f));
             if (_raceManager == null && _combatManager == null)
             {
                 _mapButton = UIBuilderHelper.CreateButton(safeRoot, "BtnMap", "Map", new Color(0.22f, 0.34f, 0.44f, 0.85f), ToggleFullMap, 32f, 13);
-                _mapButton.GetComponent<RectTransform>().SetAnchorAndOffset(new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-265f, -86f), new Vector2(-188f, -52f));
+                _mapButton.GetComponent<RectTransform>().SetAnchorAndOffset(new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-299f, -112f), new Vector2(-188f, -66f));
 
             }
 
@@ -222,6 +223,12 @@ namespace ProjectFreedom.UI
 
         private void UpdateShortcutLabels()
         {
+            var status = (RectTransform)_bottomRightStats.transform.parent;
+            if (_touchEnabled)
+                status.SetAnchorAndOffset(new Vector2(.5f,0),new Vector2(.5f,0),new Vector2(-134,12),new Vector2(134,79));
+            else
+                status.SetAnchorAndOffset(Vector2.right,Vector2.right,new Vector2(-280,14),new Vector2(-14,96));
+            _bottomRightStats.alignment = _touchEnabled ? TextAnchor.MiddleCenter : TextAnchor.MiddleRight;
             _pauseButton.GetComponentInChildren<Text>().text = _touchEnabled ? "Pause" : "Pause [Esc]";
             if (_mapButton != null)
                 _mapButton.GetComponentInChildren<Text>().text = _touchEnabled ? "Map" : "Map [M]";
@@ -230,8 +237,14 @@ namespace ProjectFreedom.UI
         private static void CreateHoldTouchButton(Transform parent, string label, Vector2 anchor, Vector2 offsetMin, Vector2 offsetMax, Color col, System.Action<bool> onState)
         {
             var panel = UIBuilderHelper.CreatePanel(parent, "Touch_" + label, col, anchor, anchor, offsetMin, offsetMax);
+            bool icon = label=="JUMP" || label=="FIRE" || label=="USE" || label=="AIM";
+            if(icon) Sign.Add(panel,label=="JUMP" ? "Jump" : label=="USE" ? "Vehicle" : "Combat",20);
             UIBuilderHelper.CreateText(panel, "Txt", label, 15, TextAnchor.MiddleCenter, Color.white,
-                Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                Vector2.zero, Vector2.one, icon ? new Vector2(29,0) : Vector2.zero, Vector2.zero);
+            var settings = GameManager.Instance.CurrentSave.settings;
+            panel.localScale=Vector3.one*Mathf.Clamp(settings.touchControlScale,.8f,1.03f);
+            col.a=settings.touchOpacity;
+            panel.GetComponent<Image>().color=col;
 
             var trigger = panel.gameObject.AddComponent<EventTrigger>();
             var down = new EventTrigger.Entry { eventID = EventTriggerType.PointerDown };
@@ -278,7 +291,7 @@ namespace ProjectFreedom.UI
         {
             var p = UIBuilderHelper.CreateFullStretchPanel(root, "PausePanel", new Color(0f, 0f, 0f, 0.72f));
             var box = UIBuilderHelper.CreatePanel(p, "Box", new Color(0.10f, 0.14f, 0.20f, 0.98f),
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-200f, -210f), new Vector2(200f, 210f));
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-218f, -249f), new Vector2(218f, 249f));
             UIBuilderHelper.AddVerticalLayout(box, 10f, 18);
 
             UIBuilderHelper.CreateText(box, "Title", "PAUSED", 26, TextAnchor.MiddleCenter, Color.white, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero)
@@ -311,6 +324,11 @@ namespace ProjectFreedom.UI
                     InputManager.Instance?.SetOverlayState(_touchEnabled, false);
                     ClearTouch();
                 });
+            }
+            if (_vehInteraction != null && GameManager.Instance.ActiveMode==GameMode.FreeRoam)
+            {
+                _lesson=new FirstDrive(root,box,_vehInteraction);
+                root.Find("DrivingLesson").SetSiblingIndex(p.GetSiblingIndex()-1);
             }
             UIBuilderHelper.CreateButton(box, "SaveExit", "Save & Return to Main Menu", new Color(0.52f, 0.24f, 0.24f), () =>
             {
@@ -389,6 +407,7 @@ namespace ProjectFreedom.UI
 
         private void RefreshHudText()
         {
+            _lesson?.Tick(_touchEnabled);
             var save = GameManager.Instance?.CurrentSave;
             string hpLine = _playerCombat != null
                 ? $"HP: {Mathf.CeilToInt(_playerCombat.Health.CurrentHealth)}  |  Shield: {Mathf.CeilToInt(_playerCombat.Health.CurrentShield)}"
@@ -453,7 +472,7 @@ namespace ProjectFreedom.UI
             {
                 var v = _vehInteraction.CurrentVehicle;
                 _crosshair.SetActive(false);
-                _bottomRightStats.text = $"{v.CurrentSpeedKmh:F0} KM/H\nBoost: {Mathf.RoundToInt(v.BoostEnergy * 100)}%\n[E] Exit | [V] Cam | [R] Reset";
+                _bottomRightStats.text = _touchEnabled ? $"{v.CurrentSpeedKmh:F0} KM/H   /   Boost {v.BoostEnergy:P0}" : $"{v.CurrentSpeedKmh:F0} KM/H\nBoost: {Mathf.RoundToInt(v.BoostEnergy * 100)}%\n[E] Exit | [V] Cam | [R] Reset";
                 _contextCenterText.text = "";
             }
             else if (_raceManager != null)
@@ -461,8 +480,17 @@ namespace ProjectFreedom.UI
                 _crosshair.SetActive(false);
                 var playerVeh = _raceManager.PlayerVehicle;
                 float kmh = playerVeh != null ? playerVeh.CurrentSpeedKmh : 0f;
-                _bottomRightStats.text = $"{kmh:F0} KM/H\n[V] Cam | [R] Reset";
-                _contextCenterText.text = "";
+                var tracker = _raceManager.Tracker?.GetRacer("player");
+                if(playerVeh && tracker!=null && _raceManager.IsRaceRunning)
+                {
+                    var points = _raceManager.ActiveTrack.checkpoints;
+                    var delta = points[Mathf.Clamp(tracker.NextCheckpointIndex,0,points.Length-1)].transform.position-playerVeh.transform.position;
+                    float angle = Vector3.SignedAngle(playerVeh.transform.forward,Vector3.ProjectOnPlane(delta,Vector3.up),Vector3.up);
+                    _contextCenterText.text = Mathf.Abs(angle)<16 ? "" :
+                        Mathf.Abs(angle)>114 ? "Turn around" : angle<0 ? "<   Left" : "Right   >";
+                }
+                else _contextCenterText.text="";
+                _bottomRightStats.text = _touchEnabled ? $"{kmh:F0} KM/H" : $"{kmh:F0} KM/H\n[V] Cam | [R] Reset";
             }
             else
             {
@@ -471,10 +499,12 @@ namespace ProjectFreedom.UI
                 {
                     var w = _playerCombat.ActiveWeapon;
                     string ammo = w.IsReloading ? $"RELOADING ({w.ReloadRemaining:F1}s)" : $"{w.AmmoInClip} / {w.Stats.magazineSize}";
-                    _bottomRightStats.text = $"{w.Stats.displayName}\nAmmo: {ammo}\n[1/2/3] Switch | [R] Reload";
+                    if(!w.IsReloading && w.AmmoInClip<=w.Stats.magazineSize/5)
+                        ammo += _touchEnabled ? "   Tap Reload" : "   Reload [R]";
+                    _bottomRightStats.text = _touchEnabled ? $"{w.Stats.displayName}\nAmmo {ammo}" : $"{w.Stats.displayName}\nAmmo: {ammo}\n[1/2/3] Switch | [R] Reload";
                 }
                 _contextCenterText.text = (_vehInteraction != null && _vehInteraction.NearbyVehicle != null)
-                    ? $"Press [E] to drive {_vehInteraction.NearbyVehicle.Spec.displayName}"
+                    ? $"{(_touchEnabled ? "Tap Use" : "Press E")} to drive {_vehInteraction.NearbyVehicle.Spec.displayName}"
                     : "";
             }
         }

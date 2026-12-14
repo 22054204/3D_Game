@@ -225,17 +225,23 @@ namespace ProjectFreedom.UI
             var info = UIBuilderHelper.CreateText(p, "Sel", "", 18, TextAnchor.MiddleLeft, Color.cyan, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             info.gameObject.AddComponent<LayoutElement>().preferredHeight = 40f;
 
-            void UpdateLabel() => info.text = $"Mode: {_raceMode}   |   Track: #{_raceTrack + 1}   |   AI: {_raceDiff}";
+            string[] names={"Metro Circuit","Coastal Highway","Redrock Rally"};
+            void UpdateLabel() => info.text = $"{_raceMode}   /   {names[_raceTrack]}   /   {(_raceMode==RaceModeType.TimeTrial?"Solo":_raceDiff.ToString())}";
             UpdateLabel();
 
-            UIBuilderHelper.CreateButton(p, "CycleMode", "Cycle Mode (Circuit / Sprint / TimeTrial / OffRoad)", new Color(0.22f, 0.38f, 0.62f), () =>
+            UIBuilderHelper.CreateButton(p, "CycleMode", "Change race type", new Color(0.22f, 0.38f, 0.62f), () =>
             {
                 _raceMode = (RaceModeType)(((int)_raceMode + 1) % 4);
+                if(_raceMode==RaceModeType.Sprint) _raceTrack=1;
+                if(_raceMode==RaceModeType.OffRoad) _raceTrack=2;
+                if(_raceMode==RaceModeType.Circuit) _raceTrack=0;
                 UpdateLabel();
             });
-            UIBuilderHelper.CreateButton(p, "CycleTrack", "Cycle Track (City Circuit / Highway Sprint / Redrock OffRoad)", new Color(0.22f, 0.38f, 0.62f), () =>
+            UIBuilderHelper.CreateButton(p, "CycleTrack", "Change course", new Color(0.22f, 0.38f, 0.62f), () =>
             {
                 _raceTrack = (_raceTrack + 1) % 3;
+                if(_raceMode!=RaceModeType.TimeTrial)
+                    _raceMode=_raceTrack==0?RaceModeType.Circuit:_raceTrack==1?RaceModeType.Sprint:RaceModeType.OffRoad;
                 UpdateLabel();
             });
             UIBuilderHelper.CreateButton(p, "CycleDiff", "Cycle AI Difficulty (Easy / Medium / Hard)", new Color(0.22f, 0.38f, 0.62f), () =>
@@ -324,11 +330,12 @@ namespace ProjectFreedom.UI
             var status = UIBuilderHelper.CreateText(p, "Status", "", 16, TextAnchor.MiddleLeft, Color.cyan, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             status.gameObject.AddComponent<LayoutElement>().preferredHeight = 64f;
 
+            p.GetComponent<VerticalLayoutGroup>().spacing=6;
             void RefreshText()
             {
                 status.text = $"Preset: {s.qualityPreset} | Scale: {s.renderScale:F2} | FPS Cap: {s.targetFps} | Shadows: {s.shadowsEnabled} | AA: {s.antiAliasing}\n" +
                               $"Audio: {(s.muted ? "MUTED" : $"{Mathf.RoundToInt(s.masterVolume * 100)}%")} | Sens: {s.cameraSensitivity:F1} | Reduced Motion: {s.reducedMotion}\n" +
-                              $"Mobile: AimAssist={s.aimAssistEnabled}, Gyro={s.gyroAimEnabled}, TiltSteer={s.tiltSteerEnabled}";
+                              $"Touch {s.touchControlScale:P0}   |   Aim assist {s.aimAssistEnabled}   |   Gyro {s.gyroAimEnabled}   |   Tilt {s.tiltSteerEnabled}";
             }
             RefreshText();
 
@@ -375,6 +382,14 @@ namespace ProjectFreedom.UI
                 GameManager.Instance.SaveNow();
                 RefreshText();
             });
+            UIBuilderHelper.CreateButton(p,"Controls","Camera and assistance",new Color(.06f,.42f,.54f),()=>ShowControls(root));
+            UIBuilderHelper.CreateButton(p, "TouchSize", "Touch buttons   /   Compact, regular or bold", new Color(.21f,.31f,.41f), () =>
+            {
+                s.touchControlScale = s.touchControlScale<1 ? 1 : s.touchControlScale>1 ? .86f : 1.03f;
+                s.touchOpacity = s.touchControlScale<1 ? .58f : s.touchControlScale>1 ? .95f : .75f;
+                GameManager.Instance.SaveNow();
+                RefreshText();
+            });
             UIBuilderHelper.CreateButton(p, "ToggleSensors", "Toggle Tilt Steer / Gyro Aim (Sensors w/ Touch Fallback)", new Color(0.25f, 0.32f, 0.44f), () =>
             {
                 s.tiltSteerEnabled = !s.tiltSteerEnabled;
@@ -383,6 +398,30 @@ namespace ProjectFreedom.UI
                 GameManager.Instance.SaveNow();
                 RefreshText();
             });
+        }
+
+        private void ShowControls(Transform root)
+        {
+            var p=CreateRightPanel(root,"Camera and assistance");
+            var gm=GameManager.Instance;
+            var s=gm.CurrentSave.settings;
+            var teal=new Color(.06f,.4f,.54f);
+            void Option(string id,System.Func<string> label,System.Action change)
+            {
+                Button button=null;
+                button=UIBuilderHelper.CreateButton(p,id,label(),teal,()=>
+                {
+                    change();
+                    gm.SaveNow();
+                    button.GetComponentInChildren<Text>().text=label();
+                },54);
+            }
+            Option("Sensitivity",()=>$"Look speed   /   {s.cameraSensitivity:F1}x",()=>
+                s.cameraSensitivity=s.cameraSensitivity>=2 ? .5f : s.cameraSensitivity+.25f);
+            Option("Flip",()=>"Vertical look   /   "+(s.invertY?"Inverted":"Normal"),()=>s.invertY=!s.invertY);
+            Option("AimHelp",()=>"Aim help   /   "+(s.aimAssistEnabled?"On":"Off"),()=>s.aimAssistEnabled=!s.aimAssistEnabled);
+            Option("DriveHelp",()=>"Cornering help   /   "+(s.cornerAssist?"On":"Off"),()=>s.cornerAssist=!s.cornerAssist);
+            UIBuilderHelper.CreateButton(p,"ControlsBack","Back",new Color(.2f,.27f,.39f),()=>ShowSettingsPanel(root));
         }
 
         private void ShowStatsPanel(Transform root)

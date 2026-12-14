@@ -1,5 +1,13 @@
 # Development Status — Project Freedom (`3D_Game`)
 
+## 0.10.0 / Integrated valley and driving lesson
+
+Dressed all five districts, tracks, combat arena and garage at runtime. Added procedural skies and paving, quality-scaled foliage, walkers, decorative traffic, race directions, a seven-step skippable lesson, audio and camera controls, cornering assistance and mobile HUD spacing. Expanded the packaged audit and wrote Docs/PLAYING_0.10.md.
+
+TestResults/Horizon-integration2/results.xml passed all 38 PlayMode tests in 203.144 s with zero skips. The initial Horizon-integrated compile stopped on a missing import, corrected before this run. TestResults/Horizon-integrated/domain.txt records 7/7 pure C# tests. The lesson test simulates touch, checks skip persistence and verifies the Jump and ammo bounds.
+
+Build Windows with -ReuseScenes and inspect the extended ZIP audit and native interactions. Fix visible problems before Android, then archive and verify both packages.
+
 ## 0.10.0 / Character and vehicle checkpoint
 
 Added procedural articulated characters, three vehicle bodies with alloy wheels and lights, camera framing and steering response. Reused the existing prefab collision geometry.

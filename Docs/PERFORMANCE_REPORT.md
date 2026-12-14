@@ -1,5 +1,9 @@
 # Performance Report — Project Freedom
 
+## 0.10.0 / Integrated valley and driving lesson
+
+The expanded -pf-smoke-audit measures 600 race frames, 360 combat frames, walking routes, p95, worst frame, Unity allocation and output samples. Measurements are pending.
+
 ## 0.10.0 / Character and vehicle checkpoint
 
 Part meshes share a surface material and discard readable CPU geometry. Packaged frame times pending.

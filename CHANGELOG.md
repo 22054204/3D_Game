@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.0 / Integrated valley and driving lesson
+
+Dressed all five districts, tracks, combat arena and garage at runtime. Added procedural skies and paving, quality-scaled foliage, walkers, decorative traffic, race directions, a seven-step skippable lesson, audio and camera controls, cornering assistance and mobile HUD spacing. Expanded the packaged audit and wrote Docs/PLAYING_0.10.md.
+
 ## 0.10.0 / Character and vehicle checkpoint
 
 Added procedural articulated characters, three vehicle bodies with alloy wheels and lights, camera framing and steering response. Reused the existing prefab collision geometry.

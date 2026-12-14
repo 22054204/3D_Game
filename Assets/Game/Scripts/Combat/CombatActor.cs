@@ -141,6 +141,30 @@ namespace ProjectFreedom.Combat
             }
         }
 
+        private readonly RaycastHit[] _nearReticle=new RaycastHit[12];
+
+        private Vector3 Assist(Ray sight,Vector3 fallback)
+        {
+            // Small screen-space correction for visible arena targets only. The actual shot
+            // still uses its original collision query from the character.
+            float best=.99939f; // two degrees
+            int count=Physics.SphereCastNonAlloc(sight,.74f,_nearReticle,ActiveWeapon.Stats.range,~0,QueryTriggerInteraction.Ignore);
+            Vector3 result=fallback;
+            for(int i=0;i<count;i++)
+            {
+                var hit=_nearReticle[i].collider;
+                var actor=hit.GetComponentInParent<CombatActor>();
+                if(actor==this || (actor==null && !hit.GetComponentInParent<TargetDummy>())) continue;
+                var delta=hit.bounds.center-sight.origin;
+                float score=Vector3.Dot(sight.direction,delta.normalized);
+                if(score<=best || !Physics.Raycast(sight.origin,delta.normalized,out var front,delta.magnitude,~0,QueryTriggerInteraction.Ignore)
+                    || front.collider!=hit) continue;
+                best=score;
+                result=hit.bounds.center;
+            }
+            return result;
+        }
+
         private void TryFireFromCamera()
         {
             var cam = UnityEngine.Camera.main;
@@ -154,6 +178,8 @@ namespace ProjectFreedom.Combat
                     targetPoint = camHit.point;
                 }
             }
+            if (InputManager.Instance.AimHeld && GameManager.Instance.CurrentSave.settings.aimAssistEnabled)
+                targetPoint=Assist(aimRay,targetPoint);
             Vector3 origin = muzzlePoint != null ? muzzlePoint.position : (transform.position + Vector3.up * 1.35f + transform.forward * 0.5f);
             TryFireAtDirection(origin, (targetPoint - origin).normalized);
         }

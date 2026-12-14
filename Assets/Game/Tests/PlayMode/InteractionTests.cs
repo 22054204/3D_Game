@@ -258,6 +258,39 @@ namespace ProjectFreedom.Tests.PlayMode
             yield return Arrive(GameManager.SceneOpenWorld);
         }
 
+        [UnityTest]
+        public IEnumerator LessonAndMobileHudStayUsable()
+        {
+            var gm=GameManager.Instance;
+            gm.CurrentSave.settings.learnedBasics=false;
+            yield return Press("BtnFreeRoam");
+            yield return Arrive(GameManager.SceneOpenWorld);
+            Assert.IsNotNull(GameObject.Find("District architecture"));
+            Assert.IsNotNull(GameObject.Find("Avenues"));
+            Assert.IsNotNull(GameObject.Find("Field jacket"));
+            Assert.IsTrue(RenderSettings.skybox.shader.isSupported);
+            Assert.IsTrue(GameObject.Find("Hub_Pad").GetComponent<Renderer>().sharedMaterial.shader.isSupported);
+            yield return EnableTouch();
+            var hint=GameObject.Find("Hint").GetComponent<Text>();
+            StringAssert.Contains("left stick",hint.text);
+            InputManager.Instance.SetTouchMove(Vector2.up);
+            yield return new WaitForSecondsRealtime(.55f);
+            InputManager.Instance.SetTouchMove(Vector2.zero);
+            StringAssert.Contains("Swipe",hint.text);
+            var stats=GameObject.Find("BottomRight").GetComponent<RectTransform>();
+            var jump=GameObject.Find("Touch_JUMP").GetComponent<RectTransform>();
+            var a=RectTransformUtility.CalculateRelativeRectTransformBounds(stats.parent,stats);
+            var b=RectTransformUtility.CalculateRelativeRectTransformBounds(stats.parent,jump);
+            Assert.Less(a.max.x,b.min.x);
+            yield return Press("BtnPause",true);
+            yield return Press("Lesson",true);
+            Assert.True(gm.SaveService.LoadOrCreate().settings.learnedBasics);
+            Assert.IsNull(GameObject.Find("DrivingLesson"));
+            yield return Press("BtnPause",true);
+            yield return Press("Lesson",true);
+            Assert.IsNotNull(GameObject.Find("DrivingLesson"));
+        }
+
         private IEnumerator EnableTouch()
         {
             yield return Pause();

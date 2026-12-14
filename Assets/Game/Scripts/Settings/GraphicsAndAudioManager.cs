@@ -176,7 +176,7 @@ namespace ProjectFreedom.Settings
 
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;
-            RenderSettings.fogColor = new Color(0.68f, 0.80f, 0.92f);
+            RenderSettings.fogColor = new Color(.77f,.723f,.683f);
             RenderSettings.fogStartDistance = settings.viewDistance * 0.55f;
             RenderSettings.fogEndDistance = settings.viewDistance * 0.96f;
 

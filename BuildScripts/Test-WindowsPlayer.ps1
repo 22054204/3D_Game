@@ -27,7 +27,7 @@ $arguments = @("-screen-fullscreen", "0", "-screen-width", "1280", "-screen-heig
     "-force-d3d11", "-logFile", ('"{0}"' -f $log), "-pf-smoke-audit", ('"{0}"' -f $out))
 Write-Host "Keep the game window in focus during the five-scene preview."
 $proc = Start-Process -FilePath $exe -WorkingDirectory $player -ArgumentList $arguments -PassThru
-if (-not $proc.WaitForExit(180000)) {
+if (-not $proc.WaitForExit(300000)) {
     $proc.Kill()
     throw "Smoke player timed out. See $log"
 }

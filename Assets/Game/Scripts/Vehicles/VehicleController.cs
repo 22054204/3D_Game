@@ -212,6 +212,10 @@ namespace ProjectFreedom.Vehicles
 
             if (IsGrounded)
             {
+                // Optional steering assist trades a little speed for grip in tight turns.
+                if (IsPlayerDriven && GameManager.Instance.CurrentSave.settings.cornerAssist &&
+                    !HandbrakeInput && !boosting && forwardSpeed>14 && Mathf.Abs(_steering)>.54f)
+                    _rb.AddForce(-transform.forward*(Spec.acceleration+4)*Mathf.Abs(_steering),ForceMode.Acceleration);
                 if (ThrottleInput > 0.01f && BrakeReverseInput <= .01f)
                 {
                     if (forwardSpeed < maxSpeedMs)

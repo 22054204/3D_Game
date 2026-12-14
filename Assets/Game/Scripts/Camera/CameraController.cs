@@ -84,6 +84,8 @@ namespace ProjectFreedom.CameraSystem
         private void LateUpdate()
         {
             if (target == null) return;
+            Vector3 heading = _isVehicleMode ? target.forward : Vector3.zero;
+            Shader.SetGlobalVector("_Contact",new Vector4(target.position.x,target.position.z,heading.x,heading.z));
             var input = InputManager.Instance;
             if (input != null && GameManager.Instance != null && GameManager.Instance.State == GameState.Playing)
             {

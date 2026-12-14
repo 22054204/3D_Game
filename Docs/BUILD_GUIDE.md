@@ -1,5 +1,9 @@
 # Build Guide — Project Freedom
 
+## 0.10.0 / Integrated valley and driving lesson
+
+Use BuildScripts/Build-Windows.ps1 and Build-Android.ps1 with -ReuseScenes and Hub running. Runtime generation preserves the existing six scenes. 0.9.1 ZIP and APK hashes matched their archive before rebuild.
+
 ## 0.10.0 / Character and vehicle checkpoint
 
 Keep generated scenes and reuse Unity caches. Runtime visual components are attached to the existing controllers. Packages still at 0.9.1.

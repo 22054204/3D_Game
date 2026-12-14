@@ -20,6 +20,49 @@ namespace ProjectFreedom.Core
     public class RuntimeSmokeAuditor : MonoBehaviour
     {
         private string _outDir;
+        private readonly StringBuilder _loads = new StringBuilder();
+        private readonly float[] _audio = new float[1024];
+
+        private void Snapshot(string name)
+        {
+            ScreenCapture.CaptureScreenshot(Path.Combine(_outDir,name+".png"));
+        }
+
+        private IEnumerator Travel(StringBuilder sb)
+        {
+            var person=FindFirstObjectByType<Player.PlayerController>();
+            var camera=FindFirstObjectByType<CameraSystem.CameraController>();
+            // Place the audit avatar at the start of four short walking routes, using normal follow logic.
+            string[] names={"Urban","Industrial","Countryside","Desert"};
+            Vector3[] start={new Vector3(-154,.4f,90),new Vector3(104,.4f,92),
+                new Vector3(-157,.4f,-151),new Vector3(122,.4f,-116)};
+            float[] heading={12,20,184,194};
+            for(int i=0;i<names.Length;i++)
+            {
+                person.TeleportTo(start[i]);
+                person.transform.rotation=Quaternion.Euler(0,heading[i],0);
+                camera.SetTarget(person.transform,false);
+                yield return new WaitForSeconds(.65f);
+                InputManager.Instance.SetTouchMove(new Vector2(0,.57f));
+                yield return MeasureAndCapture(sb,names[i],90);
+                InputManager.Instance.SetTouchMove(Vector2.zero);
+            }
+        }
+
+        private void FollowCourse(Racing.RaceManager race)
+        {
+            if(!race.IsRaceRunning) return;
+            var car=race.PlayerVehicle;
+            var driver=race.Tracker.GetRacer("player");
+            var gates=race.ActiveTrack.checkpoints;
+            Vector3 towards=gates[Mathf.Clamp(driver.NextCheckpointIndex,0,gates.Length-1)].transform.position-car.transform.position;
+            towards.y=0;
+            float angle=Vector3.SignedAngle(car.transform.forward,towards,Vector3.up);
+            float speed=Mathf.Lerp(32,69,Mathf.InverseLerp(10,34,towards.magnitude));
+            if(Mathf.Abs(angle)>25) speed=29;
+            InputManager.Instance.SetTouchVehicleControls(car.CurrentSpeedKmh<speed?.74f:0,
+                car.CurrentSpeedKmh>speed+4?.68f:0,Mathf.Clamp(angle/27,-1,1),false,false);
+        }
 
         public void Begin(string outDir)
         {
@@ -34,9 +77,30 @@ namespace ProjectFreedom.Core
             sb.AppendLine($"GPU: {SystemInfo.graphicsDeviceName} | API: {SystemInfo.graphicsDeviceType} | RAM_MB: {SystemInfo.systemMemorySize}");
             sb.AppendLine($"Resolution: {Screen.width}x{Screen.height} | Preset: {GameManager.Instance.CurrentSave.settings.qualityPreset}");
 
+            var limit=Time.realtimeSinceStartup+15;
+            int previous=0;
+            while(Time.realtimeSinceStartup<limit)
+            {
+                var intro=FindFirstObjectByType<UI.SunsetIntro>();
+                if(intro && intro.Percent!=previous)
+                {
+                    if(previous==0) Snapshot("Boot");
+                    if(previous<50 && intro.Percent>=50) Snapshot("Loading");
+                    previous=intro.Percent;
+                    _loads.AppendLine($"Intro={previous}% time={Time.realtimeSinceStartup:F3}");
+                    if(previous==100) { Snapshot("Ready"); break; }
+                }
+                yield return null;
+            }
             yield return WaitForScene("MainMenu", 8f);
             yield return new WaitForSeconds(0.8f);
             yield return MeasureAndCapture(sb, "MainMenu", 45);
+
+            GameManager.Instance.EnterFreeRoam();
+            yield return WaitForScene("OpenWorld", 15f);
+            yield return new WaitForSeconds(1f);
+            yield return MeasureAndCapture(sb,"Hub",65);
+            yield return Travel(sb);
 
             // 1. OpenWorld + On-foot move + Vehicle drive
             GameManager.Instance.EnterFreeRoam("mis_01_drive_tutorial");
@@ -48,8 +112,9 @@ namespace ProjectFreedom.Core
                 yield return new WaitForSeconds(1.0f);
                 InputManager.Instance.SetTouchMove(Vector2.zero);
             }
-            yield return DriveTutorial();
+            yield return DriveTutorial(4);
             sb.AppendLine($"TrainingGates={MissionManager.Instance.ActiveMission.CurrentCount}");
+            sb.AppendLine($"Tutorial={MissionManager.Instance.ActiveMission.Status} Saved={GameManager.Instance.SaveService.LoadOrCreate().progression.completedMissions.Contains("mis_01_drive_tutorial")}");
             yield return MeasureAndCapture(sb, "OpenWorld", 45);
 
             // 2. RacingArena (AI + Countdown + Circuit)
@@ -57,7 +122,10 @@ namespace ProjectFreedom.Core
             yield return WaitForScene("RacingArena", 10f);
             yield return new WaitForSeconds(4.2f);
             sb.AppendLine($"Circuit={GameManager.Instance.ArenaMission?.Definition.id} Status={GameManager.Instance.ArenaMission?.Status}");
-            yield return MeasureAndCapture(sb, "RacingArena", 45);
+            Snapshot("Grid");
+            var race=FindFirstObjectByType<Racing.RaceManager>();
+            yield return MeasureAndCapture(sb, "RacingArena", 600,race);
+            sb.AppendLine($"RacingGates={race.Tracker.GetRacer("player").ValidatedCheckpointsTotal}");
 
             // 3. CombatArena (Survival bots + Blaster)
             GameManager.Instance.EnterChallenge("mis_11_robot_survival");
@@ -73,13 +141,14 @@ namespace ProjectFreedom.Core
                 }
             }
             sb.AppendLine($"Survival={GameManager.Instance.ArenaMission?.Definition.id} Status={GameManager.Instance.ArenaMission?.Status}");
-            yield return MeasureAndCapture(sb, "CombatArena", 45);
+            Snapshot("Survival");
+            yield return MeasureAndCapture(sb, "CombatArena", 360);
 
             // 4. Garage
             GameManager.Instance.EnterGarage();
             yield return WaitForScene("Garage", 10f);
             yield return new WaitForSeconds(0.6f);
-            yield return MeasureAndCapture(sb, "Garage", 30);
+            yield return MeasureAndCapture(sb, "Garage", 62);
 
             // 5. Preset switching check + save
             foreach (var lvl in new[] { QualityPresetLevel.Low, QualityPresetLevel.Medium, QualityPresetLevel.High, QualityPresetLevel.Low })
@@ -92,12 +161,12 @@ namespace ProjectFreedom.Core
 
             GameManager.Instance.SaveNow();
             sb.AppendLine($"SaveExists={GameManager.Instance.HasSavedProgress()}");
-            File.WriteAllText(Path.Combine(_outDir, "smoke_metrics.txt"), sb.ToString());
+            File.WriteAllText(Path.Combine(_outDir, "smoke_metrics.txt"), sb.Append(_loads).ToString());
             Debug.Log("[RuntimeSmokeAuditor] Completed all-scene audit cleanly.");
             Application.Quit();
         }
 
-        public static IEnumerator DriveTutorial()
+        public static IEnumerator DriveTutorial(int goal=2)
         {
             var interaction = FindFirstObjectByType<VehicleInteraction>();
             var car = interaction?.FindNearestVehicle();
@@ -106,8 +175,8 @@ namespace ProjectFreedom.Core
             var input = InputManager.Instance;
             var gates = FindObjectsByType<ObjectiveGate>(FindObjectsSortMode.None);
             interaction.EnterVehicle(car);
-            float end = Time.time + 9f;
-            while (Time.time < end && mission.CurrentCount < 2)
+            float end = Time.time + (goal==2?9f:18f);
+            while (Time.time < end && mission.CurrentCount < goal)
             {
                 Vector3 direction = Vector3.zero;
                 float closest = float.MaxValue;
@@ -132,25 +201,36 @@ namespace ProjectFreedom.Core
 
         private IEnumerator WaitForScene(string sceneName, float timeout)
         {
+            float begin=Time.realtimeSinceStartup;
             float t = 0f;
             while (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != sceneName && t < timeout)
             {
                 t += Time.unscaledDeltaTime;
                 yield return null;
             }
+            _loads.AppendLine($"Wait={sceneName} elapsedMs={(Time.realtimeSinceStartup-begin)*1000:F1}");
         }
 
-        private IEnumerator MeasureAndCapture(StringBuilder sb, string label, int frames)
+        private IEnumerator MeasureAndCapture(StringBuilder sb, string label, int frames, Racing.RaceManager race=null)
         {
             float elapsed = 0f;
             float maxDt = 0f;
+            var samples=new float[frames];
             for (int i = 0; i < frames; i++)
             {
                 yield return null;
+                if(race) FollowCourse(race);
                 float dt = Time.unscaledDeltaTime;
+                samples[i]=dt;
                 elapsed += dt;
                 if (dt > maxDt) maxDt = dt;
             }
+            Array.Sort(samples);
+            AudioListener.GetOutputData(_audio,0);
+            float peak=0;
+            foreach(var v in _audio) peak=Mathf.Max(peak,Mathf.Abs(v));
+            var score=GameManager.Instance.GraphicsAndAudio;
+            sb.AppendLine($"Window={label} frames={frames} seconds={elapsed:F2} p95Ms={1000*samples[(int)(frames*.95f)]:F2} audioPeak={peak:F5} title={score.MenuMusic.time:F2}/{score.MenuMusic.volume:F2} game={score.WorldMusic.time:F2}/{score.WorldMusic.volume:F2}");
             float avgFps = elapsed > 0f ? frames / elapsed : 0f;
             float avgMs = elapsed > 0f ? (elapsed / frames) * 1000f : 0f;
             float allocMb = Profiler.GetTotalAllocatedMemoryLong() / (1024f * 1024f);

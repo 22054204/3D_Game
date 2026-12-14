@@ -34,6 +34,7 @@ namespace ProjectFreedom.Domain
         public float vehicleVolume = .5f;
         public float combatVolume = .5f;
         public bool learnedBasics;
+        public bool cornerAssist;
 
         public void ResetAudio()
         {

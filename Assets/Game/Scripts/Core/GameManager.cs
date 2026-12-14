@@ -73,7 +73,13 @@ namespace ProjectFreedom.Core
             GraphicsAndAudio.Initialize();
 
             LoadProfile();
+            UnityEngine.SceneManagement.SceneManager.sceneLoaded += OnSceneReady;
             if (smoke) gameObject.AddComponent<RuntimeSmokeAuditor>().Begin(args[audit + 1]);
+        }
+
+        private static void OnSceneReady(UnityEngine.SceneManagement.Scene scene, UnityEngine.SceneManagement.LoadSceneMode mode)
+        {
+            if (mode == UnityEngine.SceneManagement.LoadSceneMode.Single) World.Valley.Create(scene.name);
         }
 
         private void LoadProfile()
@@ -240,6 +246,13 @@ namespace ProjectFreedom.Core
             {
                 SaveNow();
             }
+        }
+
+        private void OnDestroy()
+        {
+            if (Instance != this) return;
+            UnityEngine.SceneManagement.SceneManager.sceneLoaded -= OnSceneReady;
+            Instance = null;
         }
 
         private void OnApplicationQuit()
