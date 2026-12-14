@@ -37,7 +37,45 @@ namespace ProjectFreedom.Vehicles
         private float _wheelSpinAngle, _nextSkid;
         private int _gear;
         private float _flippedTimer;
-        private float _lastCollisionSfxTime;
+        private float _lastCollisionSfxTime=-1, _nextPuff;
+        private MeshRenderer _lights;
+        public float Condition { get; private set; } = 100f;
+        public bool Disabled => Condition<=0;
+        public bool LightsOn => _lights && _lights.enabled;
+        public float RepairProgress { get; private set; }
+
+        private void ToggleLights()
+        {
+            if (!_lights)
+                _lights=World.RoadEffects.Pool.PoolOfLight(transform,new Vector3(0,.105f,6.5f),7,12,
+                    new Color(.86f,.93f,1,.54f));
+            else _lights.enabled=!_lights.enabled;
+        }
+
+        private void Service(InputManager input)
+        {
+            if (input.HornPressed) GameManager.Instance.GraphicsAndAudio.PlaySfx("car_horn");
+            if (input.LightsPressed) ToggleLights();
+            if (!input.RepairHeld || !IsGrounded || _rb.linearVelocity.sqrMagnitude>1 || Condition>=100 || !_canDrive)
+                RepairProgress=0;
+            else if ((RepairProgress+=Time.deltaTime/2.5f)>=1f)
+            {
+                Condition=100;
+                _impactPenalty=RepairProgress=0;
+                GameManager.Instance.GraphicsAndAudio.PlaySfx("car_start");
+            }
+            if (Disabled || RepairProgress>0)
+            {
+                ThrottleInput=BrakeReverseInput=0;
+                HandbrakeInput=true;
+                BoostInput=false;
+            }
+            if (Condition<=35 && Time.time>=_nextPuff)
+            {
+                _nextPuff=Time.time+.09f;
+                World.RoadEffects.Pool.Puff(transform.TransformPoint(.36f,Spec.BodyHeight*.82f,Spec.HalfLength*.74f),true);
+            }
+        }
         private bool _canDrive = true;
         private bool? _braking;
         private float _steering;
@@ -143,6 +181,8 @@ namespace ProjectFreedom.Vehicles
         {
             if (driven != IsPlayerDriven) GameManager.Instance?.GraphicsAndAudio.PlaySfx(driven ? "car_start" : "car_stop");
             IsPlayerDriven = driven;
+            RepairProgress=0;
+            if (!driven && _lights) _lights.enabled=false;
             if (!driven && !IsAiControlled)
             {
                 ThrottleInput = 0f;
@@ -171,6 +211,7 @@ namespace ProjectFreedom.Vehicles
                     HandbrakeInput = !_canDrive || input.VehicleHandbrake;
                     BoostInput = _canDrive && input.VehicleBoost;
 
+                    Service(input);
                     if (input.VehicleResetPressed)
                     {
                         ResetUpright();
@@ -376,8 +417,7 @@ namespace ProjectFreedom.Vehicles
             float speedRatio = Mathf.Clamp01(CurrentSpeedKmh / Mathf.Max(10f, Spec.maxSpeedKmh));
             var audio = GameManager.Instance.GraphicsAndAudio;
             bool driving = GameManager.Instance.State == GameState.Playing;
-            if (driving && UnityEngine.InputSystem.Keyboard.current?.hKey.wasPressedThisFrame == true)
-                audio.PlaySfx("car_horn");
+            if (Disabled || RepairProgress>0) { _engineAudio.volume=0; return; }
             int old = _gear;
             if (speedRatio > (_gear+1)*.2f && _gear<4) _gear++;
             if (speedRatio < _gear*.2f-.055f && _gear>0) _gear--;
@@ -387,6 +427,8 @@ namespace ProjectFreedom.Vehicles
             {
                 _nextSkid = Time.time+.19f;
                 audio.PlaySfx("car_skid");
+                if (IsPlayerDriven)
+                    World.RoadEffects.Pool.Puff(transform.TransformPoint(.76f,.19f,-Spec.HalfLength*.8f),false);
             }
             float revs = speedRatio*3.1f - _gear*.38f + .33f*ThrottleInput;
             _engineAudio.spatialBlend = .18f;
@@ -396,20 +438,25 @@ namespace ProjectFreedom.Vehicles
 
         private void OnCollisionEnter(Collision collision)
         {
-            if (collision.rigidbody && collision.rigidbody.TryGetComponent<World.LooseProp>(out var prop))
-                prop.Impact(collision);
-            if (collision.contactCount > 0)
-            {
-                float strike = Mathf.Abs(Vector3.Dot(collision.relativeVelocity, collision.GetContact(0).normal));
-                if (strike > 9f)
-                    _impactPenalty = Mathf.Max(_impactPenalty, Mathf.InverseLerp(9,30,strike) * (1f - Spec.Toughness*.009f));
-            }
-            if (!IsPlayerDriven || Time.unscaledTime - _lastCollisionSfxTime < 0.25f) return;
-            if (collision.relativeVelocity.magnitude > 4.5f)
-            {
-                _lastCollisionSfxTime = Time.unscaledTime;
-                GameManager.Instance?.GraphicsAndAudio.PlaySfx("car_bump", Mathf.Clamp01(collision.relativeVelocity.magnitude/12));
-            }
+            if (collision.contactCount==0) return;
+            var hit=collision.GetContact(0);
+            if (Mathf.Abs(hit.normal.y)>.65f) return; // Ground seams and landings.
+            float strike=Mathf.Abs(Vector3.Dot(collision.relativeVelocity,hit.normal));
+            if (strike<4.5f) return;
+
+            World.LooseProp prop=null;
+            if (collision.rigidbody && collision.rigidbody.TryGetComponent(out prop))
+                prop.Impact(hit.normal,strike,_rb.mass);
+            if (strike>9)
+                _impactPenalty=Mathf.Max(_impactPenalty,Mathf.InverseLerp(9,30,strike)*(1f-Spec.Toughness*.009f));
+            if (!IsPlayerDriven || Time.time-_lastCollisionSfxTime<.25f) return;
+            _lastCollisionSfxTime=Time.time;
+            GameManager.Instance?.GraphicsAndAudio.PlaySfx("car_bump",Mathf.Clamp01(strike/12));
+            if (strike<=8) return;
+            float loss=(strike-8)*Mathf.Lerp(2.4f,1.25f,Spec.Toughness*.01f);
+            if (prop && prop.Broken) loss*=.56f;
+            Condition=Mathf.Max(0,Condition-loss);
+            World.RoadEffects.Pool.Hit(hit.point,strike,prop ? prop.Metal : collision.rigidbody!=null);
         }
     }
 }

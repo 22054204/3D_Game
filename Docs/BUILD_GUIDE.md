@@ -1,5 +1,9 @@
 # Build Guide — Project Freedom
 
+## 0.12.0 / Street impacts and mission signs
+
+0.12.0 source only. Retain 0.11.0 until both packages are ready. No scene regeneration needed.
+
 ## 0.11.0 / Offline test release / 14 December 2026
 
 Unity 6000.3.30f1 built both 0.11.0 players using -ReuseScenes from 4d00e176f80c1cc4f0a4ce919a060494d11c8a8e. The source ZIP comment matches REVISION.txt. All three archives passed CRC and music credit checks. The release directory is Builds/Archive/v0.11.0/. Keep it intact along with the older builds. Extract the entire Windows ZIP and launch ProjectFreedom.exe. On Android 7.1+ ARM64 open ProjectFreedom.apk and choose Update. If the upgrade fails, keep the previous installation and save in place. See PLAYING_0.11.md.

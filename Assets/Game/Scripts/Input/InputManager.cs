@@ -49,7 +49,13 @@ namespace ProjectFreedom.Input
         private bool _touchSprint;
         private bool _touchCrouch;
         private bool _touchCamera;
-        private bool _touchReset;
+        private bool _touchReset, _touchLights, _touchHorn, _touchRepair;
+        public bool HornPressed { get; private set; }
+        public bool LightsPressed { get; private set; }
+        public bool RepairHeld { get; private set; }
+        public void TriggerLights() => _touchLights=true;
+        public void TriggerHorn() => _touchHorn=true;
+        public void SetRepair(bool held) => _touchRepair=held;
         private bool _touchFire;
         private bool _touchFireDown;
         private bool _touchAim;
@@ -133,8 +139,8 @@ namespace ProjectFreedom.Input
         public void ClearTransientInputs()
         {
             _touchMove = Vector2.zero;
-            _touchSprint = _touchCrouch = _touchAim = _touchFire = false;
-            _touchCamera = _touchReset = false;
+            _touchRepair = _touchSprint = _touchCrouch = _touchAim = _touchFire = false;
+            _touchCamera = _touchReset = _touchLights = _touchHorn = false;
             SetTouchVehicleControls(0f, 0f, 0f, false, false);
             MoveInput = Vector2.zero;
             LookDelta = Vector2.zero;
@@ -155,7 +161,7 @@ namespace ProjectFreedom.Input
             VehicleHandbrake = false;
             VehicleBoost = false;
             CameraSwitchPressed = false;
-            VehicleResetPressed = false;
+            VehicleResetPressed = HornPressed = LightsPressed = RepairHeld = false;
             _touchLookAccum = Vector2.zero;
             _touchJump = false;
             _touchFireDown = false;
@@ -230,7 +236,7 @@ namespace ProjectFreedom.Input
             }
 
             // Reset single-frame touch flags
-            _touchCamera = _touchReset = false;
+            _touchCamera = _touchReset = _touchLights = _touchHorn = false;
             _touchJump = false;
             _touchFireDown = false;
             _touchReload = false;
@@ -300,6 +306,9 @@ namespace ProjectFreedom.Input
 
         private void ReadVehicle(Keyboard kb, Gamepad pad, ProjectFreedom.Domain.GameSettingsData settings)
         {
+            HornPressed = _touchHorn || kb != null && kb.hKey.wasPressedThisFrame;
+            LightsPressed = _touchLights || kb != null && kb.lKey.wasPressedThisFrame;
+            RepairHeld = _touchRepair || kb != null && kb.fKey.isPressed;
             float throttle = _touchThrottle;
             float brake = _touchBrake;
             float steer = _touchSteer;

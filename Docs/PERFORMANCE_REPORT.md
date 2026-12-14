@@ -1,5 +1,9 @@
 # Performance Report — Project Freedom
 
+## 0.12.0 / Street impacts and mission signs
+
+Simulated W for 95 frames at fixed 30 Hz capture reached 116.8 km/h with 0.053 m peak frame change in camera arm length. This is a stability check. Low limits are 36 smoke and 40 spark particles plus eight fallen props per scene.
+
 ## 0.11.0 / Offline test release / 14 December 2026
 
 Final Windows test release 4d00e17, 14 December 2026. The isolated scripted player ran at 1280 x 720, Low with a 30 fps cap on Intel Iris Xe, Direct3D 11, 15,931 MB system RAM. All steady samples averaged 30.0 fps. This records capped frame pacing. It does not measure headroom or a long session.

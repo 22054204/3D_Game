@@ -96,8 +96,8 @@ namespace ProjectFreedom.Editor
             EditorSettings.serializationMode = SerializationMode.ForceText;
             PlayerSettings.companyName = "ProjectFreedomStudio";
             PlayerSettings.productName = "Project Freedom";
-            PlayerSettings.bundleVersion = "0.11.0";
-            PlayerSettings.Android.bundleVersionCode = 4;
+            PlayerSettings.bundleVersion = "0.12.0";
+            PlayerSettings.Android.bundleVersionCode = 5;
             PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.Standalone, "com.projectfreedom.game");
             PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.Android, "com.projectfreedom.game");
             PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.iOS, "com.projectfreedom.game");
@@ -642,7 +642,7 @@ namespace ProjectFreedom.Editor
                 var b = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
                 b.name = $"MissionBeacon_{missions[i].id}";
                 b.GetComponent<Collider>().isTrigger = true;
-                b.GetComponent<Renderer>().sharedMaterial = mats["Beacon"];
+                b.GetComponent<Renderer>().enabled = false; // MissionBeacon creates the overhead sign.
                 float angle = (i / (float)missions.Count) * Mathf.PI * 2f;
                 float radius = i < 3 ? 22f : 115f;
                 b.transform.position = new Vector3(Mathf.Cos(angle) * radius, 1.5f, Mathf.Sin(angle) * radius);

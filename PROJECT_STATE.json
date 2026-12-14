@@ -5,7 +5,7 @@
   "repositoryVisibility": "PRIVATE",
   "workspacePath": "C:\\Users\\KIIT\\Downloads\\3D_Game",
   "branch": "main",
-  "lastPushedCommit": "4d00e17",
+  "lastPushedCommit": "9a7c900",
   "unityVersion": "6000.3.30f1",
   "unityExecutable": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.3.30f1\\Editor\\Unity.exe",
   "renderPipeline": "URP 17.3.0",
@@ -13,8 +13,8 @@
     "windowsStandalone": "Mono2x",
     "android": "IL2CPP (arm64-v8a, minSdk 25, targetSdk 36)"
   },
-  "currentVersion": "0.11.0",
-  "releaseClassification": "Offline test release / 14 December 2026",
+  "currentVersion": "0.12.0",
+  "releaseClassification": "Street impacts and mission signs",
   "activeBackgroundProcess": null,
   "v02AndroidApk": {
     "path": "Builds/Archive/v0.2/ProjectFreedom.apk",
@@ -418,7 +418,7 @@
   ],
   "nextPendingTask": {
     "step": 1,
-    "action": "Test an in-place update over 0.10.0 on a physical ARM64 phone while offline. Verify balance and unlocked items before spending, then collect one token, buy a car, restart and confirm both persist. Hold acceleration through the plaza, approach a visitor and a bench, use two fingers to steer and look, and collect frame pacing and temperature over 15 minutes. Also check held W on a physical keyboard. Use Docs/PLAYING_0.11.md and keep the archived releases intact."
+    "action": "Integrate touch and desktop controls, repair HUD and display persistence before grouped packaging."
   },
   "revisionNote": "lastPushedCommit records the base before this checkpoint. Use git log -1 and git rev-parse origin/main for current revisions.",
   "sourceArchive": {
@@ -541,6 +541,22 @@
       "base": "4d00e17",
       "changes": "Released the grouped 0.11.0 offline test pair from 4d00e17. The change set covers the acceleration camera, collision responses, visitors, connected roads and minimap, exploration credits, Garage, all 18 cars and the Club 17 driver. The earlier source changes for beacon previews, race turns and bot sidesteps are included. See Docs/PLAYING_0.11.md. Archived the 27-image Windows review, metrics, grouped tests, source and APK inspection under Builds/Archive/v0.11.0.",
       "tests": "The grouped source (f056369) passed 9/9 domain and 24/24 affected PlayMode checks with no skips. The final changes in 4d00e17 adjusted lettering and cab supports only. The packaged Windows ZIP was extracted and tested in TestResults/Smoke-20261214-130324-49CA88AF with a disposable profile. The audit exercised the real scenes and save service with scripted controls, scene entry, Garage button callbacks and selected starting positions.\n\n* All four training gates credited once. The profile went from 250 to 400 CR. The circuit registered five gates during sampling and survival started with the right mission.\n* All 18 vehicle previews matched. The Finch Club cost 180 CR, appeared in the plaza and collected a 75 CR urban token, leaving 295 CR. The two separate PlayMode pickups stayed claimed after loading. Button tests used simulated touch.\n* Reviewed corrected suit front and back, pickup supports and token orientation in the packaged images. Windows-evidence/index.html browses the 27 original screenshots. The packaged log check found no runtime exceptions.\n* The collision regression targeted actual trunk, post and bench shapes. The high-speed check released the bench. The pedestrian check covered a clear escape path and return. The road checks sampled the main outer and district lane corridors. No exhaustive test of every obstacle, vehicle combination or blocked pedestrian route was performed."
+    }
+  ],
+  "roadmap": {
+    "path": "Docs/ROADMAP.md",
+    "base": "9a7c900",
+    "phase": 1,
+    "status": "Street changes passed 6/6. Integrate HUD, display and keys. Packages still 0.11.0.",
+    "tests": [
+      "TestResults/Night-streets/results.xml"
+    ]
+  },
+  "nightfall": [
+    {
+      "base": "9a7c900",
+      "changes": "Replaced the 14 visible start cylinders with floating category signs and landing rings, moving starts clear of the main lanes. Removed duplicate post and fence colliders. Lamps, benches, bins, signs, barriers, selected young trees and fence sections release under different loads. Normal impact speed and vehicle toughness govern damage. Added capped sparks, dust, smoke, lamp spill, headlights and a free 2.5 second stationary repair. See Docs/PLAYING_0.12.md and Docs/ROADMAP.md.",
+      "tests": "Unity PlayMode passed 6/6 in TestResults/Night-streets/results.xml including all five arena routes and rewards, 14 nonblocking starts, low-speed resistance, high-speed releases, breakdown, interrupted and completed repair, camera, walkers and tokens. Inputs were simulated."
     }
   ]
 }

@@ -120,6 +120,76 @@ namespace ProjectFreedom.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator Valley_CrestsImpactsAndRepair()
+        {
+            GameManager.Instance.EnterFreeRoam();
+            yield return Arrive(GameManager.SceneOpenWorld);
+            var beacons=Object.FindObjectsByType<ProjectFreedom.World.MissionBeacon>(FindObjectsSortMode.None);
+            Assert.AreEqual(14,beacons.Length);
+            foreach (var zone in beacons)
+            {
+                Assert.IsFalse(zone.GetComponent<Renderer>().enabled);
+                Assert.IsTrue(zone.GetComponent<Collider>().isTrigger);
+                Assert.AreEqual(1,zone.GetComponentsInChildren<Collider>(true).Length);
+                Assert.IsNotNull(zone.transform.Find("Mission crest"));
+                Assert.IsNotNull(zone.transform.Find("Mission landing"));
+                Assert.Greater(Mathf.Min(Mathf.Abs(zone.transform.position.x),Mathf.Abs(zone.transform.position.z)),8);
+            }
+            var link=Object.FindFirstObjectByType<ProjectFreedom.Vehicles.VehicleInteraction>();
+            var car=link.FindNearestVehicle();
+            link.EnterVehicle(car);
+            var body=car.GetComponent<Rigidbody>();
+            var props=Object.FindObjectsByType<ProjectFreedom.World.LooseProp>(FindObjectsSortMode.None);
+            var lamp=System.Array.Find(props,p=>Vector3.Distance(p.transform.position,new Vector3(8.6f,0,36))<.1f);
+            var tree=System.Array.Find(props,p=>Vector3.Distance(p.transform.position,new Vector3(15,0,44))<.1f);
+            void Hit(float x,float z,float speed)
+            {
+                body.position=new Vector3(x,.07f,z-5);
+                body.rotation=Quaternion.identity;
+                body.angularVelocity=Vector3.zero;
+                body.linearVelocity=Vector3.forward*speed;
+            }
+            yield return new WaitForSeconds(.6f);
+            Assert.IsTrue(lamp.Lit);
+            Hit(8.6f,36,7);
+            yield return new WaitForSeconds(.7f);
+            Assert.IsTrue(lamp.Lit);
+            Assert.AreEqual(100,car.Condition);
+            Hit(8.6f,36,27);
+            yield return new WaitForSeconds(.5f);
+            Assert.IsTrue(lamp.Broken);
+            Assert.IsFalse(lamp.Lit);
+            Assert.Less(car.Condition,100);
+            Hit(15,44,34);
+            yield return new WaitForSeconds(.5f);
+            Assert.IsTrue(tree.Broken);
+            var wall=GameObject.CreatePrimitive(PrimitiveType.Cube);
+            wall.transform.position=new Vector3(0,1,67);
+            wall.transform.localScale=new Vector3(6,2,1);
+            for(int i=0;i<4 && !car.Disabled;i++)
+            {
+                Hit(0,67,38);
+                yield return new WaitForSeconds(.45f);
+            }
+            Assert.IsTrue(car.Disabled);
+            InputSystem.QueueStateEvent(keyboard,new KeyboardState(Key.W,Key.L));
+            yield return new WaitForSeconds(.35f);
+            Assert.AreEqual(0,car.ThrottleInput);
+            Assert.IsTrue(car.LightsOn);
+            InputSystem.QueueStateEvent(keyboard,new KeyboardState(Key.F));
+            yield return new WaitForSeconds(.7f);
+            Assert.Greater(car.RepairProgress,0);
+            InputSystem.QueueStateEvent(keyboard,new KeyboardState());
+            yield return new WaitForSeconds(.2f);
+            Assert.IsTrue(car.Disabled);
+            Assert.AreEqual(0,car.RepairProgress);
+            InputSystem.QueueStateEvent(keyboard,new KeyboardState(Key.F));
+            yield return new WaitForSeconds(2.85f);
+            Assert.AreEqual(100,car.Condition);
+            InputSystem.QueueStateEvent(keyboard,new KeyboardState());
+        }
+
+        [UnityTest]
         public IEnumerator Valley_StreetsAndPhysicalProps()
         {
             GameManager.Instance.EnterFreeRoam();
@@ -128,7 +198,7 @@ namespace ProjectFreedom.Tests.PlayMode
             var car = link.FindNearestVehicle();
             var body = car.GetComponent<Rigidbody>();
             var bench = System.Array.Find(Object.FindObjectsByType<ProjectFreedom.World.LooseProp>(FindObjectsSortMode.None),
-                prop => prop.transform.position.x > 0).GetComponent<Rigidbody>();
+                prop => prop.name=="Plaza bench" && prop.transform.position.x > 0).GetComponent<Rigidbody>();
             var start = bench.position;
             Assert.IsTrue(bench.isKinematic);
             foreach (int x in new[]{ -207,207 })

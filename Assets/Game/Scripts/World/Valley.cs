@@ -101,7 +101,11 @@ namespace ProjectFreedom.World
                 if(label=="Desert_ZonePad") Surface(r,0xcd8852);
                 if(label.StartsWith("Stripe_") || label.StartsWith("TreeTop_") || label.StartsWith("TreeTrunk_")) r.enabled=false;
                 if(label.StartsWith("TreeTrunk_")) blocks.Tree(x,z,1.22f);
-                if(label.StartsWith("StreetLight_")) { r.enabled=false; blocks.Lamp(x,z); }
+                if(label.StartsWith("StreetLight_")) {
+                    r.enabled=false;
+                    if (r.TryGetComponent<Collider>(out var oldPost)) oldPost.enabled=false;
+                    blocks.Lamp(x,z,transform);
+                }
                 if(label.StartsWith("UrbanBldg_")) { r.enabled=false; blocks.Tower(x,z,p.y*2); }
                 if(label.StartsWith("Warehouse_")) { r.enabled=false; blocks.Mill(x,z); }
                 if(label.StartsWith("Container_") || label.StartsWith("Cover_"))
@@ -159,9 +163,6 @@ namespace ProjectFreedom.World
                 blocks.Plaza(transform);
                 b.Bake(transform,"Avenues");
                 blocks.Country();
-                var fence=gameObject.AddComponent<BoxCollider>();
-                fence.center=new Vector3(-148,.65f,-196);
-                fence.size=new Vector3(96,1.3f,.2f);
                 // These new solid buildings sit beyond the mission corridor.
                 for(int i=0;i<3;i++)
                 {

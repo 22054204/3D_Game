@@ -79,16 +79,37 @@ namespace ProjectFreedom.World
             post.center = new Vector3(x,height*.5f,z);
         }
 
-        internal void Lamp(float x,float z)
+        internal void Lamp(float x,float z,Transform owner=null)
         {
-            Post(x,z,5.9f,.14f);
-            b.Tube(new Vector3(x,0,z),new Vector3(x,5.9f,z),.135f,.077f,Iron,7);
-            b.Box(x-.58f,5.87f,z,1.24f,.141f,.247f,Iron);
-            b.Box(x-1,5.764f,z,.723f,.092f,.314f,0xffefa3);
+            if (!owner && solids) owner=solids.transform;
+            var pole=owner ? new Forms() : b;
+            float a=owner ? 0 : x, c=owner ? 0 : z;
+            pole.Tube(new Vector3(a,0,c),new Vector3(a,5.9f,c),.135f,.077f,Iron,7);
+            pole.Box(a-.58f,5.87f,c,1.24f,.141f,.247f,Iron);
+            pole.Tube(new Vector3(a,0,c),new Vector3(a,.65f,c),.206f,.165f,Iron,7);
+            pole.Tube(new Vector3(a,.5f,c),new Vector3(a,.61f,c),.183f,.178f,0xffab33,7);
+            if (!owner)
+            {
+                pole.Box(a-1,5.764f,c,.723f,.092f,.314f,0xffefa3);
+                return;
+            }
+            var node=pole.Bake(owner,"Streetlight",new Vector3(x,0,z));
+            pole.Box(0,0,0,.723f,.092f,.314f,Forms.Paint);
+            var bulb=pole.Bake(node,"Lamp",new Vector3(-1,5.764f,0)).GetComponent<MeshRenderer>();
+            Forms.Finish(bulb,new Color(1.85f,1.54f,.74f));
+            node.gameObject.AddComponent<LooseProp>().Anchor(new Vector3(.16f,5.9f,0),14,108,true,bulb);
         }
 
         internal void Tree(float x,float z,float h)
         {
+            if (solids && (Mathf.Abs(x)==15 && z==44 || Mathf.Abs(x)==13 && z==25))
+            {
+                var sapling=new Architecture();
+                sapling.Tree(0,0,h);
+                var node=sapling.b.Bake(solids.transform,"Young tree",new Vector3(x,0,z));
+                node.gameObject.AddComponent<LooseProp>().Anchor(new Vector3(.245f*h,4*h,0),22,230,false);
+                return;
+            }
             Post(x,z,4*h,.245f*h);
             int leaf=Mathf.Sin(x)>0?0x719446:0x477853;
             b.Tube(new Vector3(x,0,z),new Vector3(x,4*h,z),.252f*h,.126f*h,0x704834,7);
@@ -138,7 +159,26 @@ namespace ProjectFreedom.World
                 bench.Box(0,.89f,.35f,4,.54f,.116f,0x8c5938);
                 for(int k=-1;k<=1;k+=2) bench.Box(k*1.56f,.22f,0,.18f,.45f,.54f,Iron);
                 var prop = bench.Bake(owner,"Plaza bench",new Vector3(s*17,0,21));
-                prop.gameObject.AddComponent<LooseProp>().Anchor();
+                prop.gameObject.AddComponent<LooseProp>().Anchor(new Vector3(4,1.15f,.77f),12,85,false);
+                var street=new Forms();
+                void Place(string name,float z,Vector3 size,float release,float mass)
+                {
+                    var item=street.Bake(owner,name,new Vector3(s*11,0,z));
+                    item.gameObject.AddComponent<LooseProp>().Anchor(size,release,mass,true);
+                }
+                street.Tube(Vector3.zero,Vector3.up,.32f,.39f,0x28746e,10);
+                street.Tube(Vector3.up,Vector3.up*1.1f,.42f,.38f,Iron,10);
+                street.Box(0,.75f,0,.33f,.14f,.76f,Cream);
+                Place("Recycling bin",48,new Vector3(.39f,1.1f,0),5,28);
+                street.Box(0,1.33f,0,.12f,2.66f,.12f,Steel);
+                street.Box(0,2.36f,0,1.21f,.79f,.12f,0x135473);
+                for(int j=-1;j<=1;j+=2)
+                    street.Tube(new Vector3(-.17f,2.36f+j*.21f,-.08f),new Vector3(.17f,2.36f,-.08f),.06f,.06f,Cream);
+                Place("Direction sign",57,new Vector3(.095f,2.68f,0),9,47);
+                street.Box(0,.68f,0,2.5f,.47f,.18f,Orange);
+                for(int j=-2;j<=2;j++) street.Box(.48f*j,.68f,0,.21f,.46f,.19f,Cream);
+                for(int j=-1;j<=1;j+=2) street.Box(j,.224f,0,.21f,.45f,.55f,Iron);
+                Place("Work barrier",67,new Vector3(2.5f,.92f,.53f),7,66);
                 for(int i=0;i<6;i++) b.Box((3.3f+i*2.51f)*s,.074f,6.6f,.081f,.009f,5.2f,Cream);
                 b.Box(s*9.6f,.075f,9.18f,12.65f,.009f,.113f,Cream);
             }
@@ -161,12 +201,16 @@ namespace ProjectFreedom.World
                 b.Tube(new Vector3(x+11,0,z),new Vector3(x+11,9,z),2,2,Steel,12);
                 b.Tube(new Vector3(x+11,9,z),new Vector3(x+11,11,z),2.3f,.14f,Iron,12);
             }
-            for(int i=0;i<24;i++)
+            var rails=new Forms();
+            for(int i=0;i<12;i++)
             {
-                float x=-196+i*4;
-                b.Box(x,.6f,-196,.18f,1.32f,.19f,0x775134);
-                for(int j=0;j<2;j++) b.Box(x+2,.44f+j*.54f,-196,4,.149f,.135f,0xad8157);
-
+                for(int k=-4;k<4;k+=4)
+                {
+                    rails.Box(k,.66f,0,.18f,1.32f,.19f,0x775134);
+                    for(int j=0;j<2;j++) rails.Box(k+2,.44f+j*.54f,0,4,.149f,.135f,0xad8157);
+                }
+                var node=rails.Bake(solids.transform,"Fence panel",new Vector3(-192+i*8,0,-196));
+                node.gameObject.AddComponent<LooseProp>().Anchor(new Vector3(7.99f,1.32f,.2f),10,95,false);
             }
             for(int i=0;i<8;i++)
             {
