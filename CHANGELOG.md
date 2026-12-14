@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.0 / Source after release / beacon previews and race turns
+
+Free Roam now previews the nearest challenge, distance, first or replay reward and entry action before contact, up to 12 m on foot and 28 m in a vehicle. Fixed the two corrupted separators. A shared route rule tells rivals and the HUD when another lap follows. Drivers see upcoming turns and a finish cue. Rivals no longer brake for a fictitious turn back to gate one at the finish.
+
 ## 0.10.0 / Archived offline test release, 14 December 2026
 
 Archived the revised Windows and Android players and matching source from 19cb87f, plus 40 images, metrics, test logs, instructions and offline credits. Keep the earlier Windows review candidate, 0.9.1 players and player saves intact.

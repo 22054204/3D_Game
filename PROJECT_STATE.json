@@ -5,7 +5,7 @@
   "repositoryVisibility": "PRIVATE",
   "workspacePath": "C:\\Users\\KIIT\\Downloads\\3D_Game",
   "branch": "main",
-  "lastPushedCommit": "19cb87f",
+  "lastPushedCommit": "40e30e2",
   "unityVersion": "6000.3.30f1",
   "unityExecutable": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.3.30f1\\Editor\\Unity.exe",
   "renderPipeline": "URP 17.3.0",
@@ -14,7 +14,7 @@
     "android": "IL2CPP (arm64-v8a, minSdk 25, targetSdk 36)"
   },
   "currentVersion": "0.10.0",
-  "releaseClassification": "Archived offline test release, 14 December 2026",
+  "releaseClassification": "Source after release / beacon previews and race turns",
   "activeBackgroundProcess": null,
   "v02AndroidApk": {
     "path": "Builds/Archive/v0.2/ProjectFreedom.apk",
@@ -199,6 +199,13 @@
       "windows": "Builds/Archive/v0.10.0/Windows-evidence/smoke_metrics.txt",
       "android": "Builds/Archive/v0.10.0/package-Android.txt",
       "checksums": "Builds/Archive/v0.10.0/SHA256SUMS.txt"
+    },
+    "beaconsAndTurns": {
+      "playMode": [
+        "TestResults/Horizon-beacons/results.xml",
+        "TestResults/Horizon-turns/results.xml"
+      ],
+      "domain": "TestResults/Horizon-turns-domain.txt"
     }
   },
   "preservedArtifacts": {
@@ -352,7 +359,7 @@
   ],
   "nextPendingTask": {
     "step": 1,
-    "action": "Fix the two menu separators, verify dragging the stick through the UI, and show challenge and replay terms before entering world beacons. Bundle these with the next gameplay batch."
+    "action": "Check bot sidestep orientation and reaction timing. Keep 0.10.0 immutable and group source improvements for the next player builds."
   },
   "revisionNote": "lastPushedCommit records the base before this checkpoint. Use git log -1 and git rev-parse origin/main for current revisions.",
   "sourceArchive": {
@@ -367,7 +374,7 @@
     "builtLocal": "2026-12-14T07:44:51+05:30",
     "commit": "19cb87fc2e0b8f8fa39198a872030520e3f0fe9a"
   },
-  "postReleaseChanges": "None at packaging. See git log 19cb87f..HEAD for later source work.",
+  "postReleaseChanges": "Free Roam now previews the nearest challenge, distance, first or replay reward and entry action before contact, up to 12 m on foot and 28 m in a vehicle. Fixed the two corrupted separators. A shared route rule tells rivals and the HUD when another lap follows. Drivers see upcoming turns and a finish cue. Rivals no longer brake for a fictitious turn back to gate one at the finish.",
   "latestPlayerBuild": {
     "sourceCommit": "19cb87fc2e0b8f8fa39198a872030520e3f0fe9a",
     "windows": {
@@ -443,6 +450,11 @@
       "base": "19cb87f",
       "changes": "Archived the revised Windows and Android players and matching source from 19cb87f, plus 40 images, metrics, test logs, instructions and offline credits. Keep the earlier Windows review candidate, 0.9.1 players and player saves intact.",
       "tests": "Integrated PlayMode 38/38, then 27/27 targeted PlayMode on the revised build including the physical training gates. Pure C# suite 7/7 at integration. These suites overlap. See PlayMode-integrated.xml, PlayMode-final.xml and Domain-results.txt. The packaged audit from TestResults/Smoke-20261214-074554-DEF4DFEF used isolated progress and scripted inputs. It recorded six startup samples, all districts, four training gates, completion saved (250 to 400 CR), a race, survival, Garage and Low / Medium / High / Low preset switching. District visits and car entry were scripted. See Windows-evidence/index.html.\n\nSeparate Windows launch without audit flags loaded the existing level 4 profile. Mouse navigation, slider persistence, camera, quality switch, Jump, Fire, Pause, lesson skip, return to menu and three Garage previews worked. The original save and backup were restored and matched their pre-test hashes. An injected brief W press and short mouse drags did not demonstrate sustained movement in the native player. Held W and simulated multitouch passed in PlayMode. No physical phone or keyboard verification in this run."
+    },
+    {
+      "base": "40e30e2",
+      "changes": "Free Roam now previews the nearest challenge, distance, first or replay reward and entry action before contact, up to 12 m on foot and 28 m in a vehicle. Fixed the two corrupted separators. A shared route rule tells rivals and the HUD when another lap follows. Drivers see upcoming turns and a finish cue. Rivals no longer brake for a fictitious turn back to gate one at the finish.",
+      "tests": "TestResults/Horizon-beacons/results.xml passed 13/13 in 54.59 s. The test held a virtual mouse drag through the actual joystick UI, verified walking, release and no firing and checked five replay previews. Horizon-turns-domain.txt passed 8/8. Horizon-turns/results.xml passed 6/6 in 64.17 s with 12/12 medium rivals finishing, a corner preview between laps, finish prompts on all routes and saved mission credit."
     }
   ]
 }

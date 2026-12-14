@@ -11,6 +11,7 @@ namespace ProjectFreedom.AI
         private DifficultyLevel _difficulty;
         private AiPersonality _personality;
         private RacerProgress _progress;
+        private RaceProgressTracker _tracker;
         private int _lastGate = -1;
         private float _closest;
         private Vector3 _approach;
@@ -20,12 +21,13 @@ namespace ProjectFreedom.AI
         private float _speedFactor;
         private float _reactionLerp;
 
-        public void Initialize(VehicleController vehicle, Transform[] waypoints, DifficultyLevel difficulty, AiPersonality personality, RacerProgress progress)
+        public void Initialize(VehicleController vehicle, Transform[] waypoints, DifficultyLevel difficulty, AiPersonality personality, RaceProgressTracker tracker, RacerProgress progress)
         {
             _vehicle = vehicle;
             _waypoints = waypoints;
             _difficulty = difficulty;
             _personality = personality;
+            _tracker = tracker;
             _progress = progress;
             _lane = Mathf.Clamp(Vector3.Dot(transform.position - waypoints[0].position, transform.right), -3, 3);
 
@@ -114,8 +116,10 @@ namespace ProjectFreedom.AI
             }
             float angle = Vector3.SignedAngle(transform.forward, toTarget, Vector3.up);
             float desiredSteer = Mathf.Clamp(angle / 28f, -1f, 1f);
-            Vector3 nextSeg = _waypoints[(index + 1) % _waypoints.Length].position - targetPos;
-            float bend = Vector3.Angle(toTarget, nextSeg);
+            int? following = _tracker.FollowingCheckpoint(_progress);
+            float bend = following.HasValue
+                ? Vector3.Angle(toTarget, _waypoints[following.Value].position - targetPos)
+                : 0f;
             float approach = 1f - Mathf.InverseLerp(8f, 43f, distance);
             float upcomingBend = Mathf.InverseLerp(5f, 68f, bend) * approach;
 

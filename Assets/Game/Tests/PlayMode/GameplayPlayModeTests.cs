@@ -392,8 +392,17 @@ namespace ProjectFreedom.Tests.PlayMode
                     {
                         gm.EnterFreeRoam();
                         yield return WaitForActivity("OpenWorld");
+                        var beacon = GameObject.Find("MissionBeacon_" + id).transform.position;
+                        var walker = Object.FindFirstObjectByType<PlayerController>();
+                        walker.TeleportTo(Vector3.MoveTowards(beacon, Vector3.zero, 5f));
+                        yield return new WaitForSeconds(.2f);
+                        string preview = GameObject.Find("Obj").GetComponent<UnityEngine.UI.Text>().text;
+                        StringAssert.Contains(def.title, preview);
+                        StringAssert.Contains("Enter to replay", preview);
+                        StringAssert.Contains($"{(int)(def.rewardCredits * MissionInstanceState.ReplayRate)} CR", preview);
+                        Assert.AreEqual("OpenWorld", SceneManager.GetActiveScene().name);
                         var probe = CreateTriggerProbe();
-                        probe.position = GameObject.Find("MissionBeacon_" + id).transform.position;
+                        probe.position = beacon;
                         yield return new WaitForFixedUpdate();
                         yield return null;
                     }
@@ -418,6 +427,29 @@ namespace ProjectFreedom.Tests.PlayMode
                         Assert.AreEqual(modes[index], gm.SelectedRaceMode);
                         Assert.AreEqual(index == 0 ? 2 : 1, race.Tracker.TotalLaps);
                         yield return StartRace(race);
+                        if (pass == 0)
+                        {
+                            var driver = race.Tracker.GetRacer("player");
+                            var gates = race.ActiveTrack.checkpoints;
+                            for (int lap = 1; lap <= race.Tracker.TotalLaps; lap++)
+                            {
+                                for (int gate = driver.NextCheckpointIndex; gate < gates.Length - 1; gate++)
+                                    race.HandleCheckpointEntered(race.PlayerVehicle, driver.NextCheckpointIndex);
+                                var end = gates[gates.Length - 1].transform.position;
+                                var heading = (end - gates[gates.Length - 2].transform.position).normalized;
+                                var body = race.PlayerVehicle.GetComponent<Rigidbody>();
+                                body.position = end - heading * 11f;
+                                body.rotation = Quaternion.LookRotation(heading);
+                                yield return new WaitForSeconds(.15f);
+                                string cue = GameObject.Find("CenterPrompt").GetComponent<UnityEngine.UI.Text>().text;
+                                if (lap == race.Tracker.TotalLaps) Assert.AreEqual("Finish ahead", cue, id);
+                                else
+                                {
+                                    StringAssert.Contains("after gate", cue);
+                                    race.HandleCheckpointEntered(race.PlayerVehicle, driver.NextCheckpointIndex);
+                                }
+                            }
+                        }
                         FinishTrack(race);
                     }
                     else

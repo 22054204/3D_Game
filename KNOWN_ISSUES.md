@@ -1,5 +1,9 @@
 # Known Issues & Blockers
 
+## 0.10.0 / Source after release / beacon previews and race turns
+
+The separator fix, beacon previews and revised turns are source changes after 19cb87f. The archived pair is unchanged. Physical input coverage remains open.
+
 ## 0.10.0 / Archived offline test release, 14 December 2026
 
 The packaged Challenges and Credits menus contain two misencoded separators. A short Windows input injection could not verify sustained walking. Test a held W and the mobile overlay stick on hardware. Verify Android update, save migration, audio, simultaneous gestures, safe area, heat and frame times on a physical phone. Both Unity build logs reported a temporary allocator warning at editor shutdown after successful builds. No corresponding runtime exception was observed in Windows. The scenery, traffic and character motion are stylized and procedural. Ambient vehicles follow decorative paths.
@@ -22,12 +26,12 @@ Input guard retained. Idle-car regression moved from 99.03 m with three contacts
 
 | ID | Severity | Component | Description | Status / Workaround |
 |---|---|---|---|---|
-| KI-011 | **P0 release blocker** | Native input | 732d499 ignored clicks and taps. 0.9.1 accepted Windows clicks. Desktop key injection did not verify movement or Escape. | Manually verify physical keyboard and Android taps. Use middle click for Pause. See Docs/TESTING_GUIDE.md. |
-| KI-012 | Minor | Touch overlay | Stats text appeared behind Jump in Windows preview. Jump responded. | Recheck readability at phone resolution. |
-| KI-013 | QA | Circuit | An idle car moved down the track with rivals behind it. | Check launch contact and throttle on hardware. |
+| KI-011 | Hardware QA | Native input | 0.9.1 restored native input. Windows 0.10.0 mouse and overlay buttons responded. | Confirm sustained hardware keyboard input and Android gestures. |
+| KI-012 | Fixed in 0.10.0 | Touch overlay | Moved stats clear of Jump. PlayMode checks their bounds. | Check phone safe areas. |
+| KI-013 | Fixed in 0.10.0 | Circuit | Separated grid lanes. The stationary car held position with no rival contact in the measured start. | Keep the grid regression. |
 | KI-001 | **Resolved** | Environment / Toolchain | Unity `6000.3.30f1`, Windows Build Support, Android Build Support (SDK/NDK/OpenJDK), and Visual Studio 2026 are installed and verified. | Keep Unity Hub running before invoking CLI `-batchmode` commands so the MSIX licensing client serves `UnityEntitlementLicense.xml` (`exit code 198` occurs if Hub is closed). |
 | KI-002 | **Blocker** | macOS / iOS Builds | Current host is Windows 11 x64. Compiling/signing macOS `.app` notarization or iOS `.ipa` requires a Mac with Xcode and Apple Developer provisioning. | `BuildScripts/build-macos.sh`, `BuildScripts/build-ios.sh`, and compatible `PlayerSettings` are provided for Mac execution; macOS/iOS runtime remains unverified. |
-| KI-003 | P0 | Android runtime | The owner confirmed 732d499 ignores taps. | Retest the corrected build on hardware. See KI-011. |
+| KI-003 | Hardware QA | Android runtime | Legacy input failure in 732d499. New native input selected in 0.9.1 and 0.10.0. | Verify the 0.10.0 update on a phone. See KI-011. |
 | KI-004 | Resolved | Android permissions | The custom launcher manifest removes INTERNET. | Always check the final APK. Earlier builds predate the input fix. |
 | KI-005 | Unverified | Sensors | Optional gyro and tilt default to off. | Check separately on a supported device. |
 | KI-006 | Medium | Performance and playthrough | The 14 challenge progression paths have automated coverage. Scripted events cannot assess difficulty or sustained performance. | Profile full races and a 30-minute soak. See [performance report](Docs/PERFORMANCE_REPORT.md). |

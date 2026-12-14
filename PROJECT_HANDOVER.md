@@ -1,5 +1,15 @@
 # PROJECT HANDOVER — Project Freedom (`3D_Game`)
 
+## 0.10.0 / Source after release / beacon previews and race turns
+
+Current work from 40e30e2. Free Roam now previews the nearest challenge, distance, first or replay reward and entry action before contact, up to 12 m on foot and 28 m in a vehicle. Fixed the two corrupted separators. A shared route rule tells rivals and the HUD when another lap follows. Drivers see upcoming turns and a finish cue. Rivals no longer brake for a fictitious turn back to gate one at the finish.
+
+TestResults/Horizon-beacons/results.xml passed 13/13 in 54.59 s. The test held a virtual mouse drag through the actual joystick UI, verified walking, release and no firing and checked five replay previews. Horizon-turns-domain.txt passed 8/8. Horizon-turns/results.xml passed 6/6 in 64.17 s with 12/12 medium rivals finishing, a corner preview between laps, finish prompts on all routes and saved mission credit.
+
+The packaged pair stays at 19cb87f. Use the latest git source for beacon previews, separators and the shared lap rule. Bundle these with further gameplay changes before the next release.
+
+Next work. Check bot sidestep orientation and reaction timing. Keep 0.10.0 immutable and group source improvements for the next player builds.
+
 ## 0.10.0 / Archived offline test release, 14 December 2026
 
 Current work from 19cb87f. Archived the revised Windows and Android players and matching source from 19cb87f, plus 40 images, metrics, test logs, instructions and offline credits. Keep the earlier Windows review candidate, 0.9.1 players and player saves intact.

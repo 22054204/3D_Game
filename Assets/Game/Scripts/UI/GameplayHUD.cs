@@ -7,6 +7,7 @@ using ProjectFreedom.Missions;
 using ProjectFreedom.Player;
 using ProjectFreedom.Racing;
 using ProjectFreedom.Vehicles;
+using ProjectFreedom.World;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -39,6 +40,10 @@ namespace ProjectFreedom.UI
 
         private CombatActor _playerCombat;
         private VehicleInteraction _vehInteraction;
+        private MissionBeacon[] _beacons;
+        private Transform _walker;
+        private float _nextPreview;
+        private string _preview;
         private RaceManager _raceManager;
         private CombatArenaManager _combatManager;
 
@@ -59,6 +64,11 @@ namespace ProjectFreedom.UI
                 }
             }
             _vehInteraction = FindFirstObjectByType<VehicleInteraction>();
+            if (_vehInteraction != null)
+            {
+                _walker = FindFirstObjectByType<PlayerController>()?.transform;
+                _beacons = FindObjectsByType<MissionBeacon>(FindObjectsSortMode.None);
+            }
             _raceManager = FindFirstObjectByType<RaceManager>();
             _combatManager = FindFirstObjectByType<CombatArenaManager>();
 
@@ -469,9 +479,10 @@ namespace ProjectFreedom.UI
             else
             {
                 var last = MissionManager.Instance != null ? MissionManager.Instance.ActiveMission : null;
-                _objectiveText.text = last?.Status == MissionStatus.Failed ? "Time expired. Pause to restart." :
+                _objectiveText.text = NearbyChallenge() ??
+                    (last?.Status == MissionStatus.Failed ? "Time expired. Pause to restart." :
                     last?.Status == MissionStatus.Completed ? $"{last.Definition.title} complete!\nProgress saved" :
-                    "Free Roam — Drive, Explore, or Visit Beacons";
+                    "Free Roam — Drive, Explore, or Visit Beacons");
                 _countdownBanner.text = "";
             }
 
@@ -487,16 +498,9 @@ namespace ProjectFreedom.UI
                 _crosshair.SetActive(false);
                 var playerVeh = _raceManager.PlayerVehicle;
                 float kmh = playerVeh != null ? playerVeh.CurrentSpeedKmh : 0f;
-                var tracker = _raceManager.Tracker?.GetRacer("player");
-                if(playerVeh && tracker!=null && _raceManager.IsRaceRunning)
-                {
-                    var points = _raceManager.ActiveTrack.checkpoints;
-                    var delta = points[Mathf.Clamp(tracker.NextCheckpointIndex,0,points.Length-1)].transform.position-playerVeh.transform.position;
-                    float angle = Vector3.SignedAngle(playerVeh.transform.forward,Vector3.ProjectOnPlane(delta,Vector3.up),Vector3.up);
-                    _contextCenterText.text = Mathf.Abs(angle)<16 ? "" :
-                        Mathf.Abs(angle)>114 ? "Turn around" : angle<0 ? "<   Left" : "Right   >";
-                }
-                else _contextCenterText.text="";
+                var racer = _raceManager.Tracker?.GetRacer("player");
+                _contextCenterText.text = playerVeh && racer != null && _raceManager.IsRaceRunning
+                    ? RacePrompt(playerVeh.transform, kmh, racer) : "";
                 _bottomRightStats.text = _touchEnabled ? $"{kmh:F0} KM/H" : $"{kmh:F0} KM/H\n[V] Cam | [R] Reset";
             }
             else
@@ -514,6 +518,59 @@ namespace ProjectFreedom.UI
                     ? $"{(_touchEnabled ? "Tap Use" : "Press E")} to drive {_vehInteraction.NearbyVehicle.Spec.displayName}"
                     : "";
             }
+        }
+
+        private string RacePrompt(Transform car, float kmh, RacerProgress racer)
+        {
+            var gates = _raceManager.ActiveTrack.checkpoints;
+            var target = gates[racer.NextCheckpointIndex].transform.position;
+            var delta = Vector3.ProjectOnPlane(target - car.position, Vector3.up);
+            float angle = Vector3.SignedAngle(car.forward, delta, Vector3.up);
+            if (Mathf.Abs(angle) > 114f) return "Turn around";
+            if (Mathf.Abs(angle) >= 16f) return angle < 0f ? "<   Left" : "Right   >";
+
+            // While aligned, give roughly 1.5 seconds of notice for the bend beyond the gate.
+            float range = Mathf.Clamp(kmh / 3.6f * 1.5f, 15f, 42f);
+            if (delta.sqrMagnitude > range * range) return "";
+            int? following = _raceManager.Tracker.FollowingCheckpoint(racer);
+            if (!following.HasValue) return "Finish ahead";
+            var exit = gates[following.Value].transform.position - target;
+            float bend = Vector3.SignedAngle(delta, exit, Vector3.up);
+            if (Mathf.Abs(bend) < 24f) return "";
+            return bend < 0f ? "Left after gate" : "Right after gate";
+        }
+
+        // The beacon starts a challenge on contact. Show its terms before the player crosses it.
+        private string NearbyChallenge()
+        {
+            var missions = MissionManager.Instance;
+            if (_beacons == null || missions == null || _walker == null) return null;
+            if (Time.time < _nextPreview) return _preview;
+            _nextPreview = Time.time + 0.1f;
+            var car = _vehInteraction.CurrentVehicle;
+            Vector3 origin = car != null ? car.transform.position : _walker.position;
+            float nearestSq = car != null ? 28f * 28f : 12f * 12f;
+            MissionBeacon closest = null;
+            foreach (var beacon in _beacons)
+            {
+                if (beacon == null || !beacon.isActiveAndEnabled) continue;
+                var delta = beacon.transform.position - origin;
+                delta.y = 0f;
+                float sq = delta.sqrMagnitude;
+                if (sq >= nearestSq) continue;
+                nearestSq = sq;
+                closest = beacon;
+            }
+            _preview = null;
+            var mission = closest != null ? missions.GetDefinition(closest.missionId) : null;
+            if (mission == null) return null;
+            var history = GameManager.Instance.CurrentSave?.progression?.completedMissions;
+            bool replay = history != null && history.Contains(mission.id);
+            float rate = replay ? MissionInstanceState.ReplayRate : 1f;
+            string action = replay ? "replay" : "start";
+            _preview = $"{mission.title}   {Mathf.CeilToInt(Mathf.Sqrt(nearestSq))} m\n" +
+                $"Enter to {action}   {(int)(mission.rewardCredits * rate)} CR / {(int)(mission.rewardXp * rate)} XP";
+            return _preview;
         }
 
         private void ClearTouch()

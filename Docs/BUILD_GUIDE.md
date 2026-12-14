@@ -1,5 +1,9 @@
 # Build Guide — Project Freedom
 
+## 0.10.0 / Source after release / beacon previews and race turns
+
+The packaged pair stays at 19cb87f. Use the latest git source for beacon previews, separators and the shared lap rule. Bundle these with further gameplay changes before the next release.
+
 ## 0.10.0 / Archived offline test release, 14 December 2026
 
 The local test release is in Builds/Archive/v0.10.0/ from Unity 6000.3.30f1 with -ReuseScenes. REVISION.txt and the source ZIP comment identify 19cb87fc2e0b8f8fa39198a872030520e3f0fe9a. Preserve this directory. Extract the entire Windows ZIP and open ProjectFreedom.exe. On Android 7.1+ ARM64, open the APK and choose Update over 0.9.1. Keep the installed copy if the phone rejects the update. See PLAYING_0.10.md.

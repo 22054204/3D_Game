@@ -315,7 +315,7 @@ namespace ProjectFreedom.UI
                 string missionId = m.id;
                 float rate = done ? MissionInstanceState.ReplayRate : 1f;
                 UIBuilderHelper.CreateButton(content, m.id,
-                    $"{tag}{m.title} ({m.districtName}) â€” {(int)(m.rewardCredits * rate)} CR / {(int)(m.rewardXp * rate)} XP",
+                    $"{tag}{m.title} ({m.districtName}) / {(int)(m.rewardCredits * rate)} CR / {(int)(m.rewardXp * rate)} XP",
                     btnCol,
                     () => GameManager.Instance?.EnterChallenge(missionId), 40f, 14);
             }
@@ -458,7 +458,7 @@ namespace ProjectFreedom.UI
                 "  Left Virtual Joystick, Right Drag-Look Pad, Dedicated Fire/Aim/Reload/Jump/Interact buttons.\n" +
                 "  Optional Gyro Aim & Tilt Steering with touch fallback in Settings.\n\n" +
                 "CREDITS:\n" +
-                "  Project Freedom â€” Original Offline 3D Action & Racing Sandbox (Unity 6 LTS / URP).\n" +
+                "  Project Freedom / Original Offline 3D Action & Racing Sandbox (Unity 6 LTS / URP).\n" +
                 "  Electric Dreams and Twilight Echo by Scott Buckley - released under CC BY 4.0.\n  www.scottbuckley.com.au   /   https://creativecommons.org/licenses/by/4.0/\n  Streaming conversion, looping and fades. Sunset artwork supplied by the project owner.",
                 15, TextAnchor.UpperLeft, Color.white, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             txt.gameObject.AddComponent<LayoutElement>().preferredHeight = 420f;

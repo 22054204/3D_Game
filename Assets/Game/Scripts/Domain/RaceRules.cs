@@ -49,6 +49,16 @@ namespace ProjectFreedom.Domain
             IsCircuit = isCircuit;
         }
 
+        // Look beyond the target gate, wrapping only if there is another lap to drive.
+        public int? FollowingCheckpoint(RacerProgress racer)
+        {
+            if (racer == null || racer.Finished) return null;
+            int following = racer.NextCheckpointIndex + 1;
+            if (following < CheckpointCount) return following;
+            if (IsCircuit && racer.CurrentLap < TotalLaps) return 0;
+            return null;
+        }
+
         public RacerProgress RegisterRacer(string id, string displayName, bool isPlayer)
         {
             var racer = new RacerProgress(id, displayName, isPlayer);

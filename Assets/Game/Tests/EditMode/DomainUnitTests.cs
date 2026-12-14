@@ -59,6 +59,28 @@ namespace ProjectFreedom.Tests.EditMode
         }
 
         [Test]
+        public void Racing_LookAheadEndsAtTheFinish()
+        {
+            foreach (bool circuit in new[] { false, true })
+            {
+                var race = new RaceProgressTracker(3, circuit ? 2 : 1, circuit);
+                var driver = race.RegisterRacer("ai", "Rival", false);
+                for (int lap = 1; lap <= race.TotalLaps; lap++)
+                {
+                    Assert.AreEqual(1, race.FollowingCheckpoint(driver).Value);
+                    race.PassCheckpoint("ai", 0, 10f * lap);
+                    Assert.AreEqual(2, race.FollowingCheckpoint(driver).Value);
+                    race.PassCheckpoint("ai", 1, 10f * lap + 1f);
+                    if (lap < race.TotalLaps) Assert.AreEqual(0, race.FollowingCheckpoint(driver).Value);
+                    else Assert.IsFalse(race.FollowingCheckpoint(driver).HasValue);
+                    race.PassCheckpoint("ai", 2, 10f * lap + 2f);
+                }
+                Assert.IsTrue(driver.Finished);
+                Assert.IsFalse(race.FollowingCheckpoint(driver).HasValue);
+            }
+        }
+
+        [Test]
         public void Racing_OrderedCheckpointsRejectsSkipAndRanksCorrectly()
         {
             var tracker = new RaceProgressTracker(checkpointCount: 3, totalLaps: 2, isCircuit: true);

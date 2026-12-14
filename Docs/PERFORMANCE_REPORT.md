@@ -1,5 +1,9 @@
 # Performance Report — Project Freedom
 
+## 0.10.0 / Source after release / beacon previews and race turns
+
+The beacon search caches scene references and refreshes at 10 Hz in idle Free Roam. There are no new packaged frame measurements.
+
 ## 0.10.0 / Archived offline test release, 14 December 2026
 
 Windows ZIP 19cb87f, Intel Iris Xe, Direct3D 11, 15,931 MB system RAM, Low at 1280 x 720 with 0.70 render scale and 30 fps cap. All sampled windows averaged 30.0 fps. These are steady samples, excluding loads and screenshots.

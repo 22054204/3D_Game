@@ -104,7 +104,7 @@ namespace ProjectFreedom.Racing
                 aiVeh.IsAiControlled = true;
                 aiVeh.CanDrive = false;
                 var aiCtrl = aiVeh.gameObject.AddComponent<RacingAIController>();
-                aiCtrl.Initialize(aiVeh, ActiveTrack.aiWaypoints, diff, (AiPersonality)(i % 5), Tracker.GetRacer(aiId));
+                aiCtrl.Initialize(aiVeh, ActiveTrack.aiWaypoints, diff, (AiPersonality)(i % 5), Tracker, Tracker.GetRacer(aiId));
             }
 
             StartCoroutine(CountdownRoutine());

@@ -273,9 +273,29 @@ namespace ProjectFreedom.Tests.PlayMode
             yield return EnableTouch();
             var hint=GameObject.Find("Hint").GetComponent<Text>();
             StringAssert.Contains("left stick",hint.text);
-            InputManager.Instance.SetTouchMove(Vector2.up);
-            yield return new WaitForSecondsRealtime(.55f);
-            InputManager.Instance.SetTouchMove(Vector2.zero);
+            var player = Object.FindFirstObjectByType<ProjectFreedom.Player.PlayerController>().transform;
+            var start = player.position;
+            var centre = Hit("JoystickBG");
+            var drag = centre + Vector2.up * 80f;
+            InputSystem.QueueStateEvent(mouse, new MouseState { position = centre });
+            yield return null;
+            InputSystem.QueueStateEvent(mouse, new MouseState { position = centre }.WithButton(MouseButton.Left));
+            yield return null;
+            yield return null;
+            InputSystem.QueueStateEvent(mouse, new MouseState { position = drag }.WithButton(MouseButton.Left));
+            float until = Time.realtimeSinceStartup + .55f;
+            while (Time.realtimeSinceStartup < until)
+            {
+                yield return null;
+                Assert.IsFalse(InputManager.Instance.FirePressed || InputManager.Instance.FireHeld);
+            }
+            Assert.Greater(InputManager.Instance.MoveInput.y, .5f);
+            Assert.Greater(Vector3.ProjectOnPlane(player.position - start, Vector3.up).magnitude, .3f);
+            InputSystem.QueueStateEvent(mouse, new MouseState { position = drag });
+            yield return null;
+            yield return null;
+            yield return null;
+            Assert.AreEqual(Vector2.zero, InputManager.Instance.MoveInput);
             StringAssert.Contains("Swipe",hint.text);
             var stats=GameObject.Find("BottomRight").GetComponent<RectTransform>();
             var jump=GameObject.Find("Touch_JUMP").GetComponent<RectTransform>();
