@@ -287,6 +287,42 @@ namespace ProjectFreedom.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator CombatArena_SidestepFacesPlayerThenResumesPatrol()
+        {
+            var gm = GameManager.Instance;
+            gm.EnterCombat(CombatModeType.Survival, DifficultyLevel.Easy);
+            yield return WaitForActivity("CombatArena");
+            var bot = Object.FindFirstObjectByType<ProjectFreedom.AI.EnemyAIController>();
+            var agent = bot.GetComponent<UnityEngine.AI.NavMeshAgent>();
+            var walker = Object.FindFirstObjectByType<PlayerController>();
+            var start = walker.transform.position;
+            var actor = bot.GetComponent<CombatActor>();
+            int initial = actor.ActiveWeapon.AmmoInClip;
+            walker.TeleportTo(bot.transform.position + Vector3.back * 8f);
+            float deadline = Time.time + 1f;
+            while (bot.State != ProjectFreedom.AI.BotFsmState.Attack && Time.time < deadline) yield return null;
+            Assert.AreEqual(ProjectFreedom.AI.BotFsmState.Attack, bot.State);
+            Assert.IsFalse(agent.updateRotation);
+            Vector3 origin = bot.transform.position;
+            yield return new WaitForSeconds(.32f);
+            Assert.AreEqual(initial, actor.ActiveWeapon.AmmoInClip, "Easy reaction window");
+            yield return new WaitForSeconds(.6f);
+            var direction = Vector3.ProjectOnPlane(walker.transform.position - bot.transform.position, Vector3.up);
+            float angle = Vector3.Angle(bot.transform.forward, direction);
+            float travel = Vector3.Distance(origin, bot.transform.position);
+            Debug.Log($"[Sidestep] nav={agent.isOnNavMesh} angle={angle:F1} distance={travel:F2}");
+            Assert.Less(angle, 25f);
+            Assert.Greater(travel, .35f);
+            Assert.Less(actor.ActiveWeapon.AmmoInClip, initial);
+            walker.TeleportTo(start);
+            yield return new WaitForSeconds(.35f);
+            Assert.AreEqual(ProjectFreedom.AI.BotFsmState.Patrol, bot.State);
+            Assert.IsTrue(agent.updateRotation);
+            gm.EnterMainMenu();
+            yield return WaitForActivity("MainMenu");
+        }
+
+        [UnityTest]
         public IEnumerator SaveService_UnityJsonRoundTripAndBackupRecovery()
         {
             yield return null;

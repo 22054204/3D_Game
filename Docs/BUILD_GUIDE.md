@@ -1,5 +1,9 @@
 # Build Guide — Project Freedom
 
+## 0.10.0 / Source after release / combat movement
+
+Play the archived 19cb87f release in Builds/Archive/v0.10.0. Its Windows ZIP, Android APK and matching source are frozen. Builds/ProjectFreedom-Source.zip tracks the newer development source. Its ZIP comment and adjacent .sha256 identify the checkpoint. Use git log -1 for current HEAD. No second package build for this follow-up.
+
 ## 0.10.0 / Source after release / beacon previews and race turns
 
 The packaged pair stays at 19cb87f. Use the latest git source for beacon previews, separators and the shared lap rule. Bundle these with further gameplay changes before the next release.

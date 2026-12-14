@@ -5,7 +5,7 @@
   "repositoryVisibility": "PRIVATE",
   "workspacePath": "C:\\Users\\KIIT\\Downloads\\3D_Game",
   "branch": "main",
-  "lastPushedCommit": "40e30e2",
+  "lastPushedCommit": "05eac41",
   "unityVersion": "6000.3.30f1",
   "unityExecutable": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.3.30f1\\Editor\\Unity.exe",
   "renderPipeline": "URP 17.3.0",
@@ -14,7 +14,7 @@
     "android": "IL2CPP (arm64-v8a, minSdk 25, targetSdk 36)"
   },
   "currentVersion": "0.10.0",
-  "releaseClassification": "Source after release / beacon previews and race turns",
+  "releaseClassification": "Source after release / combat movement",
   "activeBackgroundProcess": null,
   "v02AndroidApk": {
     "path": "Builds/Archive/v0.2/ProjectFreedom.apk",
@@ -206,6 +206,13 @@
         "TestResults/Horizon-turns/results.xml"
       ],
       "domain": "TestResults/Horizon-turns-domain.txt"
+    },
+    "horizonCombatMovement": {
+      "path": "TestResults/Horizon-movement/results.xml",
+      "passed": 6,
+      "failed": 0,
+      "sidestepMetres": 1.4,
+      "facingErrorDegrees": 2.2
     }
   },
   "preservedArtifacts": {
@@ -359,7 +366,7 @@
   ],
   "nextPendingTask": {
     "step": 1,
-    "action": "Check bot sidestep orientation and reaction timing. Keep 0.10.0 immutable and group source improvements for the next player builds."
+    "action": "Continue the next gameplay batch by timing untouched Easy and Hard opponents on all three routes, checking how often they recover or stall and balancing acceleration and corner entry against player times. Test the new cues and sidesteps together in the next package audit. Physical Android update, simultaneous touch, audio, heat and a held hardware keyboard check remain open. Preserve Builds/Archive/v0.10.0 and keep grouping changes before the next version bump."
   },
   "revisionNote": "lastPushedCommit records the base before this checkpoint. Use git log -1 and git rev-parse origin/main for current revisions.",
   "sourceArchive": {
@@ -374,7 +381,7 @@
     "builtLocal": "2026-12-14T07:44:51+05:30",
     "commit": "19cb87fc2e0b8f8fa39198a872030520e3f0fe9a"
   },
-  "postReleaseChanges": "Free Roam now previews the nearest challenge, distance, first or replay reward and entry action before contact, up to 12 m on foot and 28 m in a vehicle. Fixed the two corrupted separators. A shared route rule tells rivals and the HUD when another lap follows. Drivers see upcoming turns and a finish cue. Rivals no longer brake for a fictitious turn back to gate one at the finish.",
+  "postReleaseChanges": "Free Roam now previews the nearest challenge, distance, first or replay reward and entry action before contact, up to 12 m on foot and 28 m in a vehicle. Fixed the two corrupted separators. A shared route rule tells rivals and the HUD when another lap follows. Drivers see upcoming turns and a finish cue. Rivals no longer brake for a fictitious turn back to gate one at the finish. Opponents now keep facing the player while stepping sideways. Patrol restores navigation steering. New opponents receive a difficulty-based reaction window even on the first frame. The fallback animation follows actual travel instead of a stationary pose. The separate source checkpoint 05eac41 added beacon terms, corrected menu separators, turn cues and finish-aware rival driving.",
   "latestPlayerBuild": {
     "sourceCommit": "19cb87fc2e0b8f8fa39198a872030520e3f0fe9a",
     "windows": {
@@ -423,7 +430,8 @@
     "firstWindowsCandidate": "The 9a81151 ZIP restored Settings, mute, Free Roam and camera rotation under desktop automation. Keyboard injection did not establish movement or pause. Preserved in Builds/Archive/ui-input-fix/windows-candidate-9a81151.",
     "windowsResults": "Windows desktop automation launched the fresh ZIP extraction in TestResults/P0-Windows/Windows with no debug arguments. Clicks opened Settings, Racing, Combat, Challenges, Garage, Stats and Help. Next Vehicle changed the preview. New Game displayed the prompt and Cancel kept progress. Continue and Free Roam entered the world. A mouse action rotated the camera and changed ammo from 18 to 17. Middle click opened Pause, Resume returned to play, and the on-screen Jump, Pause and Map buttons responded with the touch overlay enabled. A waypoint appeared. Circuit selection, restart, combat deployment, Save & Return and Exit worked. The player log showed native devices and clean shutdown. Original Windows save and backup hashes matched after restoring the pre-test files.",
     "limitations": "The Windows player detected a keyboard. Injected W, Escape and Down did not produce an observable response. Unity PlayMode keyboard tests passed. Hold WASD, press Space and Esc, and test arrow keys and Enter with a physical keyboard. Middle click opens Pause without a keyboard. The on-screen Jump button worked but ammo text appeared behind it. On the circuit, the idle car advanced with rivals behind it. Check rival contact and vehicle input manually. Neither desktop overlay clicks nor simulated multi-touch establish Android hardware support. No phone or emulator was available. Verify offline launch, multi-touch, sensors, safe areas and saves on the phone before closing KI-011.",
-    "status": "User confirmed 0.9.1. Windows 0.10.0 mouse navigation verified. Sustained physical keyboard and phone checks pending."
+    "status": "User confirmed 0.9.1. Windows 0.10.0 mouse navigation verified. Sustained physical keyboard and phone checks pending.",
+    "windows010": "Native Windows overlay buttons and menu mouse navigation passed. Simulated held W and a sustained mouse stick drag passed in PlayMode. Physical tests still needed. The earlier limitations describe 0.9.1."
   },
   "horizon": [
     {
@@ -455,6 +463,11 @@
       "base": "40e30e2",
       "changes": "Free Roam now previews the nearest challenge, distance, first or replay reward and entry action before contact, up to 12 m on foot and 28 m in a vehicle. Fixed the two corrupted separators. A shared route rule tells rivals and the HUD when another lap follows. Drivers see upcoming turns and a finish cue. Rivals no longer brake for a fictitious turn back to gate one at the finish.",
       "tests": "TestResults/Horizon-beacons/results.xml passed 13/13 in 54.59 s. The test held a virtual mouse drag through the actual joystick UI, verified walking, release and no firing and checked five replay previews. Horizon-turns-domain.txt passed 8/8. Horizon-turns/results.xml passed 6/6 in 64.17 s with 12/12 medium rivals finishing, a corner preview between laps, finish prompts on all routes and saved mission credit."
+    },
+    {
+      "base": "05eac41",
+      "changes": "Opponents now keep facing the player while stepping sideways. Patrol restores navigation steering. New opponents receive a difficulty-based reaction window even on the first frame. The fallback animation follows actual travel instead of a stationary pose. The separate source checkpoint 05eac41 added beacon terms, corrected menu separators, turn cues and finish-aware rival driving.",
+      "tests": "TestResults/Horizon-movement/results.xml passed 6/6 in 37.37 s. The new Survival check waits for a nearby opponent to sidestep, measures facing and displacement, checks Easy reaction time, and verifies that moving away restores patrol steering. Also covered combat initialization, standalone mode isolation, both mission entry paths, failure, restart, abandonment and simultaneous touch."
     }
   ]
 }

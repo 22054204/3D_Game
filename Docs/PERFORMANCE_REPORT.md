@@ -1,5 +1,9 @@
 # Performance Report — Project Freedom
 
+## 0.10.0 / Source after release / combat movement
+
+The Easy sidestep test measured 1.40 m of movement with a 2.2 degree facing error on the arena NavMesh. This is a movement check. Use the 19cb87f entry for measured Windows frame timing.
+
 ## 0.10.0 / Source after release / beacon previews and race turns
 
 The beacon search caches scene references and refreshes at 10 Hz in idle Free Roam. There are no new packaged frame measurements.

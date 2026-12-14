@@ -1,5 +1,9 @@
 # Known Issues & Blockers
 
+## 0.10.0 / Source after release / combat movement
+
+The latest source contains unshipped bot, beacon, menu and race fixes. One measured sidestep is covered. Crowded patrol routes, difficulty balance and sustained physical Android play need assessment. See the release entry for the immutable 0.10.0 limitations.
+
 ## 0.10.0 / Source after release / beacon previews and race turns
 
 The separator fix, beacon previews and revised turns are source changes after 19cb87f. The archived pair is unchanged. Physical input coverage remains open.

@@ -71,12 +71,22 @@ namespace ProjectFreedom.AI
             }
             if (GameManager.Instance != null && GameManager.Instance.State != GameState.Playing) return;
 
-            if (_rig) _rig.Pose(_agent ? _agent.velocity.magnitude : 0,true,false,_state==BotFsmState.Attack,0,_state==BotFsmState.Reload);
+            var previous = _target;
             if (_target != null && (!_target.isActiveAndEnabled || _target.Health.IsDefeated)) _target = null;
             if (Time.time >= _nextScan)
             {
                 AcquireNearestTarget();
                 _nextScan = Time.time + 0.18f;
+            }
+            // Give the player the same warning on first sight and on a change of opponent.
+            if (_target != null && previous != _target)
+            {
+                _reactionTimer = _difficulty switch
+                {
+                    DifficultyLevel.Easy => 0.65f,
+                    DifficultyLevel.Hard => 0.15f,
+                    _ => 0.35f
+                };
             }
             if (_target != null && _actor.Health.CurrentHealth < _actor.Health.MaxHealth * 0.28f && Time.time >= _nextRetreat)
             {
@@ -84,15 +94,16 @@ namespace ProjectFreedom.AI
                 _nextRetreat = Time.time + 6f;
             }
 
+            bool visible = _target != null && HasLineOfSight(_target.transform);
             if (_actor.ActiveWeapon != null && _actor.ActiveWeapon.IsReloading)
             {
                 _state = BotFsmState.Reload;
             }
-            else if (Time.time < _retreatUntil && _target != null && HasLineOfSight(_target.transform))
+            else if (Time.time < _retreatUntil && visible)
             {
                 _state = BotFsmState.Retreat;
             }
-            else if (_target != null && HasLineOfSight(_target.transform))
+            else if (visible)
             {
                 float dist = Vector3.Distance(transform.position, _target.transform.position);
                 _state = dist <= _attackRange ? BotFsmState.Attack : BotFsmState.Chase;
@@ -102,7 +113,17 @@ namespace ProjectFreedom.AI
                 _state = BotFsmState.Patrol;
             }
 
+            // The navigator controls travel direction. While sidestepping, keep the torso
+            // facing the opponent instead of turning to follow each lateral path.
+            bool sidestep = _state == BotFsmState.Attack;
+            if (_agent != null && _agent.updateRotation == sidestep)
+                _agent.updateRotation = !sidestep;
+            Vector3 before = transform.position;
             ExecuteState();
+            float speed = _agent != null && _agent.enabled && _agent.isOnNavMesh
+                ? _agent.velocity.magnitude
+                : (transform.position - before).magnitude / Mathf.Max(.001f, Time.deltaTime);
+            if (_rig) _rig.Pose(speed, true, false, sidestep, 0, _state == BotFsmState.Reload);
         }
 
         private void AcquireNearestTarget()
@@ -144,12 +165,6 @@ namespace ProjectFreedom.AI
             switch (_state)
             {
                 case BotFsmState.Patrol:
-                    _reactionTimer = _difficulty switch
-                    {
-                        DifficultyLevel.Easy => 0.65f,
-                        DifficultyLevel.Hard => 0.15f,
-                        _ => 0.35f
-                    };
                     if (_patrolPoints != null && _patrolPoints.Length > 0)
                     {
                         Vector3 wp = _patrolPoints[_patrolIndex].position;
@@ -184,7 +199,7 @@ namespace ProjectFreedom.AI
                     MoveToward(strafeTarget, 3.2f);
 
                     _reactionTimer -= Time.deltaTime;
-                    if (_reactionTimer <= 0f)
+                    if (_reactionTimer <= 0f && Vector3.Angle(transform.forward, toTarget) < 25f)
                     {
                         Vector3 fireOrigin = transform.position + Vector3.up * 1.3f + transform.forward * 0.5f;
                         Vector3 fireDir = ((_target.transform.position + Vector3.up * 1.1f) - fireOrigin).normalized;
@@ -232,8 +247,10 @@ namespace ProjectFreedom.AI
             if (dir.sqrMagnitude > 0.04f)
             {
                 dir.Normalize();
-                transform.position += dir * (speed * Time.deltaTime);
-                transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(dir), 8f * Time.deltaTime);
+                transform.position = Vector3.MoveTowards(transform.position,
+                    new Vector3(destination.x, transform.position.y, destination.z), speed * Time.deltaTime);
+                if (_state != BotFsmState.Attack)
+                    transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(dir), 8f * Time.deltaTime);
             }
         }
     }

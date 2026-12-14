@@ -1,5 +1,13 @@
 # Development Status — Project Freedom (`3D_Game`)
 
+## 0.10.0 / Source after release / combat movement
+
+Opponents now keep facing the player while stepping sideways. Patrol restores navigation steering. New opponents receive a difficulty-based reaction window even on the first frame. The fallback animation follows actual travel instead of a stationary pose. The separate source checkpoint 05eac41 added beacon terms, corrected menu separators, turn cues and finish-aware rival driving.
+
+TestResults/Horizon-movement/results.xml passed 6/6 in 37.37 s. The new Survival check waits for a nearby opponent to sidestep, measures facing and displacement, checks Easy reaction time, and verifies that moving away restores patrol steering. Also covered combat initialization, standalone mode isolation, both mission entry paths, failure, restart, abandonment and simultaneous touch.
+
+Continue the next gameplay batch by timing untouched Easy and Hard opponents on all three routes, checking how often they recover or stall and balancing acceleration and corner entry against player times. Test the new cues and sidesteps together in the next package audit. Physical Android update, simultaneous touch, audio, heat and a held hardware keyboard check remain open. Preserve Builds/Archive/v0.10.0 and keep grouping changes before the next version bump.
+
 ## 0.10.0 / Source after release / beacon previews and race turns
 
 Free Roam now previews the nearest challenge, distance, first or replay reward and entry action before contact, up to 12 m on foot and 28 m in a vehicle. Fixed the two corrupted separators. A shared route rule tells rivals and the HUD when another lap follows. Drivers see upcoming turns and a finish cue. Rivals no longer brake for a fictitious turn back to gate one at the finish.
