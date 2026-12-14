@@ -1,5 +1,9 @@
 # Performance Report — Project Freedom
 
+## 0.12.0 / Windows player verified
+
+The scripted Windows ZIP run used Intel Iris Xe, D3D11 at 1280 x 720, Low, capped at 30 FPS. All ten sampled windows averaged 30.0 FPS. Frame time p95 ranged from 33.35 to 33.56 ms. The worst sampled frame was 34.42 ms in Industrial. Reported Unity allocated memory ranged from 66.8 to 74.0 MB. First OpenWorld transition wait was 536 ms. Race and combat windows lasted 20.01 and 12.01 s. These short samples exclude load transitions and the staged lamp impact. They do not measure sustained device performance.
+
 ## 0.12.0 / Touch controls and display preferences
 
 No new frame-rate claims from PlayMode. Pilot the packaged Windows sample for 0.12.0. Touch plate geometry is static apart from press feedback.

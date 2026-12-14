@@ -1,5 +1,9 @@
 # Testing Guide — Project Freedom
 
+## 0.12.0 / Windows player verified
+
+Windows ZIP SHA256 45842104A29AABEBDE46EE254BC06BF2F730AAA34A5EC139CC918497BD87E273 passed BuildScripts/Test-WindowsPlayer.ps1. TestResults/Smoke-20261214-233205-45842104 contains the original metrics and player log. The packaged audit used a disposable profile with scripted driving and a staged 29 m/s collision. The lamp fell, car condition read 82.6%, and Fix appeared. All four training gates and save passed, five race gates were traversed, survival activated, 18 garage choices were present, Finch cost 180 CR and was delivered, and the road token paid 75 CR. No player log exceptions. No human keyboard or touchscreen run.
+
 ## 0.12.0 / Touch controls and display preferences
 
 TestResults/Night-controls/results.xml passed 7/8. The remaining test checked InteractPressed after vehicle entry cleared it. Night-service verifies actual vehicle entry, HUD and exit instead. TestResults/Night-service/results.xml passed 2/2, including bin, sign, work barrier and fence impacts plus touch repair paused and resumed. Across both runs and Night-streets, 15 distinct tests passed on their latest run. Simulated input only. Preferences and a legacy settings sample round-tripped without touching a personal save.

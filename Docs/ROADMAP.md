@@ -1,6 +1,6 @@
 # Project Freedom development checklist
 
-Start from 9a7c900 on main. See PROJECT_STATE.json for test paths, the packaged revision and the current step. The Git log identifies the newest commit. [x] denotes verified work, [~] denotes partial work, [ ] denotes pending work. Original offline content only. Windows and Android are the primary targets. Keep optional LAN play deferred.
+Baseline 9a7c900 on main. Street checkpoint 4b388e9 and player checkpoint 8f95afc passed 15 distinct PlayMode tests on their latest runs. Windows ZIP passed its scripted audit. Android verification is next. See PROJECT_STATE.json for test paths, the packaged revision and the current step. The Git log identifies the newest commit. [x] denotes verified work, [~] denotes partial work, [ ] denotes pending work. Original offline content only. Windows and Android are the primary targets. Keep optional LAN play deferred.
 
 ## Active session
 

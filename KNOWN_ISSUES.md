@@ -1,5 +1,9 @@
 # Known Issues & Blockers
 
+## 0.12.0 / Windows player verified
+
+Windows editor shutdown logged an ALLOC_TEMP_MAIN stack allocator warning. No such message was present in the Windows player log. Headlight spill is bright on pale pavements and the lesson still names Gas where the HUD shows chevrons. Physical keyboard and device checks remain open.
+
 ## 0.12.0 / Touch controls and display preferences
 
 Only the four driving movement keys are rebindable. No mounted actions are defined for the current cars. Physical sustained input, Alt+Enter, display changes, notch and system bar behavior need device testing. ADB listed no devices.

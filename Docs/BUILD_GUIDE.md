@@ -1,5 +1,9 @@
 # Build Guide — Project Freedom
 
+## 0.12.0 / Windows player verified
+
+Use Builds/Archive/v0.12.0/ProjectFreedom-Windows-x64.zip and ProjectFreedom-Source.zip at 8f95afc. Android packaging initiated from that same commit.
+
 ## 0.12.0 / Touch controls and display preferences
 
 0.12.0 packaged tests require the new street audit and a separate output folder. Prior source ZIP and unpacked Windows files preserved at Builds/Archive/before-night-9a7c900.
