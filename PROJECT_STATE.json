@@ -5,7 +5,7 @@
   "repositoryVisibility": "PRIVATE",
   "workspacePath": "C:\\Users\\KIIT\\Downloads\\3D_Game",
   "branch": "main",
-  "lastPushedCommit": "4aeec4a",
+  "lastPushedCommit": "f056369",
   "unityVersion": "6000.3.30f1",
   "unityExecutable": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.3.30f1\\Editor\\Unity.exe",
   "renderPipeline": "URP 17.3.0",
@@ -14,7 +14,7 @@
     "android": "IL2CPP (arm64-v8a, minSdk 25, targetSdk 36)"
   },
   "currentVersion": "0.11.0",
-  "releaseClassification": "Club 17 and valley economy",
+  "releaseClassification": "Windows review and trim corrections",
   "activeBackgroundProcess": null,
   "v02AndroidApk": {
     "path": "Builds/Archive/v0.2/ProjectFreedom.apk",
@@ -372,7 +372,7 @@
   ],
   "nextPendingTask": {
     "step": 1,
-    "action": "Build both platforms together from the grouped source. Audit Windows camera, driver, fleet delivery and pickup credit, inspect Android and archive the matching source."
+    "action": "Package the corrected Windows and Android players and inspect the new screenshots."
   },
   "revisionNote": "lastPushedCommit records the base before this checkpoint. Use git log -1 and git rev-parse origin/main for current revisions.",
   "sourceArchive": {
@@ -486,6 +486,11 @@
       "base": "4aeec4a",
       "changes": "18 original vehicles across nine classes. Preserved the original three ids, prices, upgrades and local credit ledger. The Garage now displays costs, ownership and the equipped car. Buy once and equip for the plaza and starting grid. A dozen gold tokens pay 1,200 CR in total. Loose ground changes grip and acceleration. Toughness affects recovery from impacts. The original Club 17 driver has a race suit, gloves, boots, swept hair, visor, movement-based stride and turn lean. See Docs/PLAYING_0.11.md.",
       "tests": "TestResults/Apex-domain.txt passed 9/9. Apex-shop passed 3/4. A previous purchase left the shared test profile low on funds at Lime. Start the navigation test at Azure and separately check refusal of unaffordable paint. TestResults/Apex-group/results.xml passed all 24 affected PlayMode tests in 110.17 s, including 18 previews, purchase, save/load, driving and collision checks, all 12 rival finishes, mission payouts, walking, the new suit and both token entry paths."
+    },
+    {
+      "base": "f056369",
+      "changes": "The f056369 Windows audit verified all 18 previews, a 180 CR purchase, plaza delivery, 75 CR token pickup, saved training credit and five race gates. Captured frames showed reversed suit and token inscriptions and a floating pickup bar. Corrected the geometry on both faces and tied the bar to the actual cab roof.",
+      "tests": "The initial Windows package audit passed from TestResults/Smoke-20261214-125814-7954666D. Verify the corrected geometry with a fresh package capture."
     }
   ]
 }

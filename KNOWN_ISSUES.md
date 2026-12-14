@@ -1,5 +1,9 @@
 # Known Issues & Blockers
 
+## 0.11.0 / Windows review and trim corrections
+
+Use the revised build after review. The earlier Windows-only candidate has mirrored lettering and a pickup brace gap.
+
 ## 0.11.0 / Club 17 and valley economy
 
 Art and animations are procedural. District cars are loaners. Paint, outfit and equipment buttons spend the displayed price immediately. Hardware touch and sustained physical keyboard testing remain pending.

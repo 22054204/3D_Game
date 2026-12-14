@@ -135,7 +135,8 @@ namespace ProjectFreedom.Vehicles
                 b.Box(.58f*s,belt-.14f,-end,.434f,.119f,.045f,Tyre);
                 b.Tube(new Vector3(.58f*s,baseY+.109f,-end),new Vector3(.58f*s,baseY+.109f,-end-.101f),.072f,.071f,Steel);
                 if(sport || exotic && trimLevel>0) b.Box(s*.57f,belt+.12f,-1.878f,.06f,.23f,.17f,Tyre);
-                if(trail) b.Tube(new Vector3(s*.76f,belt,-1.78f),new Vector3(.704f*s,roof,-.83f),.052f,.052f,Tyre);
+                if (trail && !suv)
+                    b.Tube(new Vector3(s*.76f,belt,-1.78f),new Vector3(.704f*s,roof-.045f,topBack),.052f,.052f,Tyre);
             }
             // Tail trim and rear-window heating elements follow the slope of the glass.
             b.Box(0,belt-.142f,-end-.024f,.72f,.057f,.036f,Tyre);

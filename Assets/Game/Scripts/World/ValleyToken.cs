@@ -33,9 +33,9 @@ namespace ProjectFreedom.World
                 for (int s=-1;s<=1;s+=2)
                 {
                     mesh.Tube(Vector3.forward*s*.074f,Vector3.forward*s*.088f,.57f,.57f,0xba6207,24);
-                    mesh.Box(-.2f*s,0,s*.105f,.117f,.62f,.05f,0xffed8d);
-                    mesh.Box(.035f*s,.255f,s*.105f,.51f,.121f,.05f,0xffed8d);
-                    mesh.Box(-.012f*s,.02f,s*.105f,.386f,.106f,.05f,0xffed8d);
+                    mesh.Box(.2f*s,0,s*.105f,.117f,.62f,.05f,0xffed8d);
+                    mesh.Box(-.035f*s,.255f,s*.105f,.51f,.121f,.05f,0xffed8d);
+                    mesh.Box(.012f*s,.02f,s*.105f,.386f,.106f,.05f,0xffed8d);
                 }
                 token._coin = mesh.Bake(root.transform,"Gold token");
             }

@@ -1,5 +1,9 @@
 # Performance Report — Project Freedom
 
+## 0.11.0 / Windows review and trim corrections
+
+The f056369 Windows review sampled 30 fps on Low, 1280x720 on Intel Iris Xe. See the archived metrics for timings.
+
 ## 0.11.0 / Club 17 and valley economy
 
 Apex-group measured a peak chase arm step of 0.058 m with a tier-one sedan at 126.2 km/h. Tree, pole and bench stops at 10 m/s left 2.37, 2.23 and 2.51 m from the chassis centre. PlayMode measurements do not establish device performance.

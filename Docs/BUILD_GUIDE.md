@@ -1,5 +1,9 @@
 # Build Guide — Project Freedom
 
+## 0.11.0 / Windows review and trim corrections
+
+Preserved the complete initial 0.11.0 review at Builds/Archive/apex-review-f056369. Android has not been built for the review version.
+
 ## 0.11.0 / Club 17 and valley economy
 
 Version 0.11.0, Android code 4. Runtime-generated original art, no new external assets. Build with -ReuseScenes and store the pair in Builds/Archive/v0.11.0. The packaged audit now checks 18 vehicles, a 180 CR purchase, plaza delivery and 75 CR from a city token in its isolated profile.

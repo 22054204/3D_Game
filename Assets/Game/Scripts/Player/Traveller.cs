@@ -78,10 +78,10 @@ namespace ProjectFreedom.Player
                 {
                     b.Box(0,.298f,f*.153f,.218f,.186f,.018f,0x101d2c);
                     b.Box(0,.377f,f*.165f,.215f,.018f,.008f,stripe);
-                    b.Box(-.05f*f,.287f,f*.168f,.031f,.121f,.01f,sole);
-                    b.Box(-.064f*f,.338f,f*.168f,.04f,.022f,.01f,sole);
-                    b.Box(.036f*f,.336f,f*.168f,.083f,.026f,.01f,sole);
-                    b.Tube(new Vector3(f*.064f,.333f,f*.168f),new Vector3(f*.018f,.23f,f*.168f),.015f,.014f,sole,8);
+                    b.Box(.05f*f,.287f,f*.168f,.031f,.121f,.01f,sole);
+                    b.Box(.064f*f,.338f,f*.168f,.04f,.022f,.01f,sole);
+                    b.Box(-.036f*f,.336f,f*.168f,.083f,.026f,.01f,sole);
+                    b.Tube(new Vector3(-f*.064f,.333f,f*.168f),new Vector3(-f*.018f,.23f,f*.168f),.015f,.014f,sole,8);
                 }
             }
             _torso=b.Bake(_hips,style==0?"Apex racing suit":"Field jacket");
