@@ -1,5 +1,9 @@
 # Testing Guide — Project Freedom
 
+## 0.10.0 / Character and vehicle checkpoint
+
+TestResults/Horizon-models/results.xml passed 13/13 including UI, three-track rival finishes and idle car regression.
+
 ## 0.10.0 / Audio and grid checkpoint
 
 TestResults/Horizon-grid-2 passed 2/2 including 12 rival finishes. TestResults/Horizon-score passed 14/14 including simulated touch slider persistence, mute and restore, startup progress, streaming imports and existing interactions. Check actual sound on speakers separately.

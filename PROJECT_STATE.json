@@ -5,7 +5,7 @@
   "repositoryVisibility": "PRIVATE",
   "workspacePath": "C:\\Users\\KIIT\\Downloads\\3D_Game",
   "branch": "main",
-  "lastPushedCommit": "34e517c",
+  "lastPushedCommit": "e21fb41",
   "unityVersion": "6000.3.30f1",
   "unityExecutable": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.3.30f1\\Editor\\Unity.exe",
   "renderPipeline": "URP 17.3.0",
@@ -14,7 +14,7 @@
     "android": "IL2CPP (arm64-v8a, minSdk 25, targetSdk 36)"
   },
   "currentVersion": "0.10.0",
-  "releaseClassification": "Audio and grid checkpoint",
+  "releaseClassification": "Character and vehicle checkpoint",
   "activeBackgroundProcess": null,
   "v02AndroidApk": {
     "path": "Builds/Archive/v0.2/ProjectFreedom.apk",
@@ -289,7 +289,7 @@
   ],
   "nextPendingTask": {
     "step": 1,
-    "action": "Build the vehicle, character, district and tutorial updates. Verify the integrated release and archive packages."
+    "action": "Finish district visuals, HUD and interactive coach, then run integrated regressions and package both players."
   },
   "revisionNote": "lastPushedCommit records the base before this checkpoint. Use git log -1 and git rev-parse origin/main for current revisions.",
   "sourceArchive": {
@@ -359,6 +359,11 @@
       "base": "34e517c",
       "changes": "The owner confirmed the 0.9.1 features they tried now work and resumed development. Earlier P0 holds below are historical. Added Sunset Valley startup, live scene progress, redesigned menu with icons, six mixer sliders, settings migration, district ambience, footsteps and vehicle cues. Electric Dreams and Twilight Echo stream locally with crossfades. See THIRD_PARTY_NOTICES.md for credits. Separated rival launch lanes.",
       "tests": "TestResults/Horizon-grid-2 passed 2/2 including 12 rival finishes. TestResults/Horizon-score passed 14/14 including simulated touch slider persistence, mute and restore, startup progress, streaming imports and existing interactions. Check actual sound on speakers separately."
+    },
+    {
+      "base": "e21fb41",
+      "changes": "Added procedural articulated characters, three vehicle bodies with alloy wheels and lights, camera framing and steering response. Reused the existing prefab collision geometry.",
+      "tests": "TestResults/Horizon-models/results.xml passed 13/13 including UI, three-track rival finishes and idle car regression."
     }
   ]
 }

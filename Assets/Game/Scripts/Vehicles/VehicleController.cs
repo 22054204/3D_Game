@@ -31,6 +31,8 @@ namespace ProjectFreedom.Vehicles
 
         private static PhysicsMaterial _tireContact;
         private Rigidbody _rb;
+        private Coachwork _model;
+        private Color _paint = new Color(.09f,.43f,.76f);
         private AudioSource _engineAudio;
         private float _wheelSpinAngle, _nextSkid;
         private int _gear;
@@ -82,13 +84,29 @@ namespace ProjectFreedom.Vehicles
             vehicleId = string.IsNullOrEmpty(id) ? "veh_sedan" : id;
             Spec = GameCatalog.GetVehicleById(vehicleId).WithUpgradeTier(upgradeTier);
             _rb.mass = Spec.mass;
+            if (_model?.Model == vehicleId) return;
+            if (_model != null)
+            {
+                _model.shell.gameObject.SetActive(false);
+                Destroy(_model.shell.gameObject);
+            }
+            else
+            {
+                foreach (var r in GetComponentsInChildren<MeshRenderer>()) r.enabled=false;
+            }
+            _model = new Coachwork(transform,vehicleId);
+            _model.PaintBody(_paint);
+            wheelVisuals = _model.wheels;
+            brakeLightRenderers = new[]{_model.brakes};
+            _braking = null;
         }
 
         public void ApplyPaintColor(Color color)
         {
             if (bodyRenderer != null)
             {
-                bodyRenderer.material.color = color;
+                _paint = color;
+                _model?.PaintBody(color);
             }
         }
 
@@ -147,6 +165,13 @@ namespace ProjectFreedom.Vehicles
                 }
             }
 
+            if (!_rb.isKinematic && (IsPlayerDriven || IsAiControlled))
+            {
+                float motion = Mathf.InverseLerp(0,55,CurrentSpeedKmh);
+                var load = Quaternion.Euler(1.35f*(BrakeReverseInput-ThrottleInput)*motion,0,2.9f*_steering*motion);
+                var shell = _model.shell.GetChild(0);
+                shell.localRotation = Quaternion.Slerp(shell.localRotation,load,8*Time.deltaTime);
+            }
             UpdateWheelVisuals();
             UpdateBrakeLights();
             UpdateEngineAudio();
@@ -187,7 +212,7 @@ namespace ProjectFreedom.Vehicles
 
             if (IsGrounded)
             {
-                if (ThrottleInput > 0.01f)
+                if (ThrottleInput > 0.01f && BrakeReverseInput <= .01f)
                 {
                     if (forwardSpeed < maxSpeedMs)
                     {
@@ -227,6 +252,8 @@ namespace ProjectFreedom.Vehicles
                 float speedFactor = Mathf.Clamp01(Mathf.Abs(forwardSpeed) / 4.0f);
                 float dirSign = forwardSpeed >= -0.5f ? 1f : -1f;
                 float agility = HandbrakeInput ? 1.22f : Mathf.Lerp(1f, 0.78f, Mathf.InverseLerp(55f, 135f, CurrentSpeedKmh));
+                if (IsPlayerDriven && !HandbrakeInput)
+                    agility *= Mathf.Lerp(1.08f,.86f,Mathf.InverseLerp(25,115,CurrentSpeedKmh));
                 float turnDeg = _steering * Spec.steeringAngle * 2.1f * speedFactor * dirSign * dt * agility;
                 if (Mathf.Abs(turnDeg) > 0.001f)
                 {
@@ -318,7 +345,7 @@ namespace ProjectFreedom.Vehicles
             Color c = braking ? new Color(1f, 0.12f, 0.12f) : new Color(0.35f, 0.05f, 0.05f);
             for (int i = 0; i < brakeLightRenderers.Length; i++)
             {
-                if (brakeLightRenderers[i] != null) brakeLightRenderers[i].material.color = c;
+                if (brakeLightRenderers[i] != null) World.Forms.Finish(brakeLightRenderers[i],c);
             }
         }
 

@@ -28,7 +28,9 @@ namespace ProjectFreedom.CameraSystem
 
         private float _yaw;
         private float _freeLookUntil;
-        private float _pitch = 16f;
+        private float _pitch = 11f;
+        private Vehicles.VehicleController _vehicle;
+        private bool _snap;
         private float _shakeTimer;
         private float _shakeIntensity;
         private CameraViewMode _viewMode = CameraViewMode.OnFootThirdPerson;
@@ -47,12 +49,14 @@ namespace ProjectFreedom.CameraSystem
         public void SetTarget(Transform newTarget, bool isVehicle)
         {
             target = newTarget;
+            _snap = true;
+            _vehicle = isVehicle && target ? target.GetComponent<Vehicles.VehicleController>() : null;
             _isVehicleMode = isVehicle;
             if (newTarget != null)
             {
                 _yaw = newTarget.eulerAngles.y;
                 _freeLookUntil = 0f;
-                if (isVehicle) _pitch = 16f;
+                _pitch = isVehicle ? 14f : 11f;
             }
             _viewMode = isVehicle ? CameraViewMode.VehicleChase : CameraViewMode.OnFootThirdPerson;
         }
@@ -108,7 +112,7 @@ namespace ProjectFreedom.CameraSystem
 
             if (_viewMode == CameraViewMode.VehicleHood)
             {
-                Vector3 hoodPos = target.TransformPoint(new Vector3(0f, 1.35f, 0.85f));
+                Vector3 hoodPos = target.TransformPoint(new Vector3(0f, 1.27f, 1.23f));
                 transform.position = hoodPos;
                 transform.rotation = target.rotation;
                 ApplyShake();
@@ -117,7 +121,7 @@ namespace ProjectFreedom.CameraSystem
 
             if (_viewMode == CameraViewMode.VehicleFirstPerson)
             {
-                Vector3 cockpitPos = target.TransformPoint(new Vector3(-0.32f, 1.25f, 0.15f));
+                Vector3 cockpitPos = target.TransformPoint(new Vector3(-0.32f, 1.102f, 0.18f));
                 transform.position = cockpitPos;
                 transform.rotation = Quaternion.Euler(_pitch * 0.4f, target.eulerAngles.y, 0f);
                 ApplyShake();
@@ -133,11 +137,12 @@ namespace ProjectFreedom.CameraSystem
             };
             Vector3 pivot = target.position + pivotOffset;
 
+            float pace = _vehicle && GameManager.Instance.CurrentSave.settings.reducedMotion == false ? Mathf.InverseLerp(30,125,_vehicle.CurrentSpeedKmh) : 0;
             float desiredDist = _viewMode switch
             {
                 CameraViewMode.OnFootAim => aimDistance,
-                CameraViewMode.VehicleChase => vehicleChaseDistance,
-                _ => onFootDistance
+                CameraViewMode.VehicleChase => vehicleChaseDistance-.55f+pace*.75f,
+                _ => onFootDistance*.82f
             };
 
             Vector3 dir = rot * Vector3.back;
@@ -150,13 +155,15 @@ namespace ProjectFreedom.CameraSystem
             }
 
             Vector3 desiredPos = pivot + dir * desiredDist;
-            transform.position = Vector3.Lerp(transform.position, desiredPos, 1f - Mathf.Exp(-followLerp * Time.deltaTime));
+            transform.position = _snap || (transform.position-pivot).sqrMagnitude > (desiredDist+1.5f)*(desiredDist+1.5f)
+                ? desiredPos : Vector3.Lerp(transform.position, desiredPos, 1f - Mathf.Exp(-followLerp * Time.deltaTime));
+            _snap = false;
             transform.LookAt(pivot + rot * Vector3.forward * 2f);
 
             if (_cam != null && GameManager.Instance != null && GameManager.Instance.CurrentSave != null)
             {
                 float baseFov = GameManager.Instance.CurrentSave.settings.fov;
-                float targetFov = _viewMode == CameraViewMode.OnFootAim ? Mathf.Max(42f, baseFov - 14f) : baseFov;
+                float targetFov = _viewMode == CameraViewMode.OnFootAim ? Mathf.Max(42f, baseFov - 14f) : baseFov + pace*5;
                 _cam.fieldOfView = Mathf.Lerp(_cam.fieldOfView, targetFov, 10f * Time.deltaTime);
             }
 

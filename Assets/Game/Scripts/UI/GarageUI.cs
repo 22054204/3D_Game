@@ -127,7 +127,7 @@ namespace ProjectFreedom.UI
             }
             if (characterPreviewRenderer != null)
             {
-                characterPreviewRenderer.material.color = new Color(outfitOpt.primaryR, outfitOpt.primaryG, outfitOpt.primaryB);
+                Player.Traveller.Fit(characterPreviewRenderer.transform.root,new Color(outfitOpt.primaryR, outfitOpt.primaryG, outfitOpt.primaryB));
             }
         }
 

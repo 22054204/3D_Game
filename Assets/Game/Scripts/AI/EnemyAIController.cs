@@ -19,6 +19,7 @@ namespace ProjectFreedom.AI
     public class EnemyAIController : MonoBehaviour
     {
         private CombatActor _actor;
+        private Player.Traveller _rig;
         private NavMeshAgent _agent;
         private DifficultyLevel _difficulty;
         private Transform[] _patrolPoints;
@@ -39,6 +40,7 @@ namespace ProjectFreedom.AI
 
         public void Initialize(DifficultyLevel difficulty, Transform[] patrolPoints, int index = 0)
         {
+            _rig = Player.Traveller.Fit(transform,new Color(.72f,.16f,.073f),0xffb83b,2);
             _actor = GetComponent<CombatActor>();
             _agent = GetComponent<NavMeshAgent>();
             _difficulty = difficulty;
@@ -69,6 +71,7 @@ namespace ProjectFreedom.AI
             }
             if (GameManager.Instance != null && GameManager.Instance.State != GameState.Playing) return;
 
+            if (_rig) _rig.Pose(_agent ? _agent.velocity.magnitude : 0,true,false,_state==BotFsmState.Attack,0,_state==BotFsmState.Reload);
             if (_target != null && (!_target.isActiveAndEnabled || _target.Health.IsDefeated)) _target = null;
             if (Time.time >= _nextScan)
             {

@@ -1,5 +1,9 @@
 # Build Guide — Project Freedom
 
+## 0.10.0 / Character and vehicle checkpoint
+
+Keep generated scenes and reuse Unity caches. Runtime visual components are attached to the existing controllers. Packages still at 0.9.1.
+
 ## 0.10.0 / Audio and grid checkpoint
 
 0.10.0 (3) in development from 34e517c. Previous playable packages remain in Builds/Archive/ui-input-fix. Keep the generated scenes. Include Resources/Score and StreamingAssets/MusicCredits.txt in both players.

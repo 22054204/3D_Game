@@ -1,5 +1,15 @@
 # PROJECT HANDOVER — Project Freedom (`3D_Game`)
 
+## 0.10.0 / Character and vehicle checkpoint
+
+Current work from e21fb41. Added procedural articulated characters, three vehicle bodies with alloy wheels and lights, camera framing and steering response. Reused the existing prefab collision geometry.
+
+TestResults/Horizon-models/results.xml passed 13/13 including UI, three-track rival finishes and idle car regression.
+
+Keep generated scenes and reuse Unity caches. Runtime visual components are attached to the existing controllers. Packages still at 0.9.1.
+
+Next work. Finish district visuals, HUD and interactive coach, then run integrated regressions and package both players.
+
 ## 0.10.0 / Audio and grid checkpoint
 
 The owner confirmed the 0.9.1 features they tried now work and resumed development. Earlier P0 holds below are historical. Added Sunset Valley startup, live scene progress, redesigned menu with icons, six mixer sliders, settings migration, district ambience, footsteps and vehicle cues. Electric Dreams and Twilight Echo stream locally with crossfades. See THIRD_PARTY_NOTICES.md for credits. Separated rival launch lanes.

@@ -1,5 +1,9 @@
 # Performance Report — Project Freedom
 
+## 0.10.0 / Character and vehicle checkpoint
+
+Part meshes share a surface material and discard readable CPU geometry. Packaged frame times pending.
+
 ## 0.10.0 / Audio and grid checkpoint
 
 Both music tracks use streaming Vorbis. Profile actual frame times and loading on the integrated players before drawing conclusions.

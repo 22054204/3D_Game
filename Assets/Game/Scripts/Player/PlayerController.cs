@@ -32,9 +32,8 @@ namespace ProjectFreedom.Player
         private float _verticalVel;
         private Vector3 _lastSafePosition;
         private float _coyoteTimer;
-        private float _animTime;
-        private float _idleTime;
-        private float _strideWeight;
+        private Traveller _rig;
+        private Combat.CombatActor _actor;
         private float _landingSquash;
         private bool _wasGrounded = true;
         private bool _controlsEnabled = true;
@@ -66,14 +65,8 @@ namespace ProjectFreedom.Player
         {
             if (GameManager.Instance == null || GameManager.Instance.CurrentSave == null) return;
             var outfit = GameCatalog.GetOutfitById(GameManager.Instance.CurrentSave.selectedOutfitId);
-            if (bodyRenderer != null)
-            {
-                bodyRenderer.material.color = new Color(outfit.primaryR, outfit.primaryG, outfit.primaryB);
-            }
-            if (accentRenderer != null)
-            {
-                accentRenderer.material.color = new Color(outfit.accentR, outfit.accentG, outfit.accentB);
-            }
+            _rig=Traveller.Fit(transform,new Color(outfit.primaryR,outfit.primaryG,outfit.primaryB));
+            _actor=GetComponent<Combat.CombatActor>();
         }
 
         public void SetSafeSpawn(Vector3 pos)
@@ -182,62 +175,8 @@ namespace ProjectFreedom.Player
                 transform.rotation = Quaternion.Slerp(transform.rotation, moveRot, 12f * Time.deltaTime);
             }
 
-            AnimateProceduralRig(crouch, aim, sprint);
-        }
-
-        private void AnimateProceduralRig(bool crouch, bool aim, bool sprint)
-        {
-            _idleTime += Time.deltaTime * 2.4f;
-            float speed = _horizontalVel.magnitude;
-
-            float stride = _cc.isGrounded ? Mathf.Clamp01(speed / walkSpeed) : 0f;
-            _strideWeight = Mathf.MoveTowards(_strideWeight, stride, 7f * Time.deltaTime);
-            _animTime += Time.deltaTime * speed * (sprint ? 1.65f : 2.15f);
-            bool bob = GameManager.Instance?.CurrentSave?.settings?.reducedMotion != true;
-            if (visualRoot != null)
-            {
-                float targetScaleY = (crouch ? 0.72f : 1.0f) - _landingSquash * 0.5f;
-                float targetScaleXZ = 1.0f + _landingSquash * 0.25f;
-                Vector3 s = visualRoot.localScale;
-                s.x = Mathf.Lerp(s.x, targetScaleXZ, 14f * Time.deltaTime);
-                s.y = Mathf.Lerp(s.y, targetScaleY, 14f * Time.deltaTime);
-                s.z = Mathf.Lerp(s.z, targetScaleXZ, 14f * Time.deltaTime);
-                visualRoot.localScale = s;
-
-                float forwardLean = (speed > 0.5f && _cc.isGrounded) ? (sprint ? 11f : 5f) : 0f;
-                float breatheY = speed < 0.2f ? Mathf.Sin(_idleTime) * 0.02f : 0f;
-                float lift = bob ? Mathf.Abs(Mathf.Sin(_animTime)) * _strideWeight * (sprint ? 0.064f : 0.035f) : 0f;
-                visualRoot.localPosition = new Vector3(0f, breatheY + lift, 0f);
-                visualRoot.localRotation = Quaternion.Slerp(visualRoot.localRotation, Quaternion.Euler(forwardLean, 0f, 0f), 10f * Time.deltaTime);
-            }
-
-            if (!_cc.isGrounded)
-            {
-                if (leftLeg != null) leftLeg.localRotation = Quaternion.Lerp(leftLeg.localRotation, Quaternion.Euler(24f, 0f, 0f), 10f * Time.deltaTime);
-                if (rightLeg != null) rightLeg.localRotation = Quaternion.Lerp(rightLeg.localRotation, Quaternion.Euler(-18f, 0f, 0f), 10f * Time.deltaTime);
-                if (leftArm != null) leftArm.localRotation = Quaternion.Lerp(leftArm.localRotation, Quaternion.Euler(-30f, 0f, -12f), 10f * Time.deltaTime);
-                if (rightArm != null) rightArm.localRotation = Quaternion.Lerp(rightArm.localRotation, aim ? Quaternion.Euler(-85f, 0f, 0f) : Quaternion.Euler(-30f, 0f, 12f), 10f * Time.deltaTime);
-            }
-            else if (speed > 0.25f)
-            {
-                float swing = Mathf.Sin(_animTime) * (sprint ? 42f : 30f) * _strideWeight;
-                if (leftLeg != null) leftLeg.localRotation = Quaternion.Euler(swing, 0f, 0f);
-                if (rightLeg != null) rightLeg.localRotation = Quaternion.Euler(-swing, 0f, 0f);
-                if (leftArm != null) leftArm.localRotation = Quaternion.Euler(-swing * 0.75f, 0f, 0f);
-                if (rightArm != null) rightArm.localRotation = aim ? Quaternion.Euler(-82f, 0f, 0f) : Quaternion.Euler(swing * 0.75f, 0f, 0f);
-            }
-            else
-            {
-                float idleArm = Mathf.Sin(_idleTime) * 2.5f;
-                if (leftLeg != null) leftLeg.localRotation = Quaternion.Lerp(leftLeg.localRotation, Quaternion.identity, 10f * Time.deltaTime);
-                if (rightLeg != null) rightLeg.localRotation = Quaternion.Lerp(rightLeg.localRotation, Quaternion.identity, 10f * Time.deltaTime);
-                if (leftArm != null) leftArm.localRotation = Quaternion.Lerp(leftArm.localRotation, Quaternion.Euler(idleArm, 0f, -3f), 10f * Time.deltaTime);
-                if (rightArm != null)
-                {
-                    Quaternion targetArm = aim ? Quaternion.Euler(-85f, 0f, 0f) : Quaternion.Euler(-idleArm, 0f, 3f);
-                    rightArm.localRotation = Quaternion.Lerp(rightArm.localRotation, targetArm, 12f * Time.deltaTime);
-                }
-            }
+            if (_rig) _rig.Pose(_horizontalVel.magnitude,_cc.isGrounded,crouch,aim || input?.FireHeld == true,
+                _landingSquash,_actor?.ActiveWeapon?.IsReloading == true);
         }
     }
 }

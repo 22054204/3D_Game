@@ -1,5 +1,9 @@
 # Known Issues & Blockers
 
+## 0.10.0 / Character and vehicle checkpoint
+
+Models are stylized. Inspect lighting, contacts, sightlines, garage and HUD on actual players.
+
 ## 0.10.0 / Audio and grid checkpoint
 
 Input guard retained. Idle-car regression moved from 99.03 m with three contacts to 0.00 m with zero in six seconds. Touch ammo overlap, integrated play and hardware checks still pending.
