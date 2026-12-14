@@ -84,6 +84,105 @@ namespace ProjectFreedom.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator Valley_HeldAccelerationKeepsChaseDistance()
+        {
+            GameManager.Instance.EnterFreeRoam();
+            yield return Arrive(GameManager.SceneOpenWorld);
+            var link = Object.FindFirstObjectByType<ProjectFreedom.Vehicles.VehicleInteraction>();
+            var car = link.FindNearestVehicle();
+            link.EnterVehicle(car);
+            var camera = UnityEngine.Camera.main.transform;
+            float peak = 0, previous = 0, speed = 0;
+            int frames = 0;
+            int original = Time.captureFramerate;
+            try
+            {
+                Time.captureFramerate = 30;
+                yield return new WaitForSeconds(.55f);
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.W));
+                while (car.transform.position.z < 88 && frames++ < 175)
+                {
+                    yield return null;
+                    float arm = Vector3.Distance(camera.position, car.transform.position + Vector3.up * 2f);
+                    if (previous > 0) peak = Mathf.Max(peak, Mathf.Abs(arm - previous));
+                    previous = arm;
+                    speed = Mathf.Max(speed, car.CurrentSpeedKmh);
+                }
+            }
+            finally
+            {
+                Time.captureFramerate = original;
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+            }
+            Debug.Log($"[Chase] frames={frames} speed={speed:F1} peak change={peak:F3} m");
+            Assert.Greater(speed, 65f);
+            Assert.Less(peak, .12f);
+        }
+
+        [UnityTest]
+        public IEnumerator Valley_StreetsAndPhysicalProps()
+        {
+            GameManager.Instance.EnterFreeRoam();
+            yield return Arrive(GameManager.SceneOpenWorld);
+            var link = Object.FindFirstObjectByType<ProjectFreedom.Vehicles.VehicleInteraction>();
+            var car = link.FindNearestVehicle();
+            var body = car.GetComponent<Rigidbody>();
+            var bench = System.Array.Find(Object.FindObjectsByType<ProjectFreedom.World.LooseProp>(FindObjectsSortMode.None),
+                prop => prop.transform.position.x > 0).GetComponent<Rigidbody>();
+            var start = bench.position;
+            Assert.IsTrue(bench.isKinematic);
+            foreach (int x in new[]{ -207,207 })
+                Assert.IsFalse(Physics.CheckBox(new Vector3(x,1,2),new Vector3(4,.8f,205),Quaternion.identity,~0,QueryTriggerInteraction.Ignore), "Outer avenue " + x);
+            foreach (int z in new[]{ -203,-132,108,207 })
+                foreach (var hit in Physics.OverlapBox(new Vector3(0,1,z),new Vector3(207,.8f,3.5f),Quaternion.identity,~0,QueryTriggerInteraction.Ignore))
+                    Assert.IsNotNull(hit.attachedRigidbody, $"Connector {z} blocked by {hit.name} at {hit.bounds.center}");
+            void Drive(float x, float z, float speed)
+            {
+                body.position = new Vector3(x,.04f,z);
+                body.rotation = Quaternion.identity;
+                body.angularVelocity = Vector3.zero;
+                body.linearVelocity = Vector3.forward * speed;
+            }
+            foreach (var obstacle in new[]{new Vector2(15,44),new Vector2(8.6f,36),new Vector2(17,21)})
+            {
+                Drive(obstacle.x,obstacle.y-6,10);
+                yield return new WaitForSeconds(.67f);
+                Debug.Log($"[Street] {obstacle} gap={obstacle.y-body.position.z:F2} speed={body.linearVelocity.magnitude:F2}");
+                Assert.Less(body.position.z,obstacle.y-1.9f);
+                Assert.Less(body.linearVelocity.magnitude,2f);
+            }
+            Assert.IsTrue(bench.isKinematic);
+            Drive(17,13,25);
+            yield return new WaitForSeconds(.6f);
+            Assert.IsFalse(bench.isKinematic);
+            Assert.Greater((bench.position-start).magnitude,.45f);
+            Assert.IsTrue(GameObject.Find("Commuter").GetComponent<Collider>().enabled);
+        }
+
+        [UnityTest]
+        public IEnumerator Valley_PedestrianYieldsAndReturns()
+        {
+            GameManager.Instance.EnterFreeRoam();
+            yield return Arrive(GameManager.SceneOpenWorld);
+            var link = Object.FindFirstObjectByType<ProjectFreedom.Vehicles.VehicleInteraction>();
+            var car = link.FindNearestVehicle();
+            var walker = System.Array.Find(Object.FindObjectsByType<ProjectFreedom.World.Visitor>(FindObjectsSortMode.None),
+                v => v.transform.position.x == 10);
+            link.EnterVehicle(car);
+            var body = car.GetComponent<Rigidbody>();
+            body.position = new Vector3(10,.04f,walker.transform.position.z-9);
+            body.linearVelocity = Vector3.forward * 11;
+            yield return new WaitForSeconds(.65f);
+            Assert.IsTrue(walker.Yielding);
+            Assert.Greater(Mathf.Abs(walker.transform.position.x-10),1.5f);
+            body.position = new Vector3(4,.04f,35);
+            body.linearVelocity = Vector3.zero;
+            yield return new WaitForSeconds(2.1f);
+            Assert.IsFalse(walker.Yielding);
+            Assert.AreEqual(10,walker.transform.position.x,.1f);
+        }
+
+        [UnityTest]
         public IEnumerator MixersDragSaveAndRestore()
         {
             var gm = GameManager.Instance;

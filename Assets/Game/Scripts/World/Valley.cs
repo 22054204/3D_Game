@@ -14,9 +14,9 @@ namespace ProjectFreedom.World
         private readonly Dictionary<int,Material> surfaces=new Dictionary<int,Material>();
         private Material _sky;
         private GameObject[] _groves;
-        private readonly List<Traveller> _walkers=new List<Traveller>();
-        private readonly List<Transform> _cars=new List<Transform>();
-        private float _tick;
+        private readonly List<Visitor> _walkers=new List<Visitor>();
+        private readonly List<Rigidbody> _cars=new List<Rigidbody>();
+        private Vehicles.VehicleInteraction _link;
 
         public static void Create(string scene)
         {
@@ -83,6 +83,17 @@ namespace ProjectFreedom.World
                 string label=r.name;
                 var p=r.transform.position;
                 float x=p.x,z=p.z;
+                if (world && (label=="Road_NS" || label=="Road_EW" || label=="Hub_Pad" ||
+                    label.EndsWith("_ZonePad") || label=="Countryside_Meadow"))
+                {
+                    r.GetComponent<Collider>().enabled=false;
+                    if (label=="Road_NS" || label=="Road_EW")
+                    {
+                        bool ns = label=="Road_NS";
+                        r.transform.position = new Vector3(0,.02f,ns ? 2 : 0);
+                        r.transform.localScale = ns ? new Vector3(14,.05f,410) : new Vector3(414,.05f,14);
+                    }
+                }
                 if(label=="Road_NS" || label=="Road_EW" || label=="Urban_ZonePad") Surface(r,0x484953);
                 if(label=="ArenaGround" || label.StartsWith("Ground_")) Surface(r,0x839454);
                 if(label=="Hub_Pad" || label=="Floor" || label=="Industrial_ZonePad") Surface(r,0x777675,true);
@@ -116,7 +127,14 @@ namespace ProjectFreedom.World
                         }
                     arrows.Bake(transform,"Run-up",r.transform.position).rotation=r.transform.rotation;
                 }
-                if(label.StartsWith("CanyonRock_")) { r.enabled=false; blocks.Rock(x,z,7,p.y+r.transform.localScale.y*.5f); }
+                if(label.StartsWith("CanyonRock_"))
+                {
+                    // Leave the east return lane clear of the last outcrop.
+                    x=Mathf.Min(x,193);
+                    r.transform.position=new Vector3(x,p.y,z);
+                    r.enabled=false;
+                    blocks.Rock(x,z,7,p.y+r.transform.localScale.y*.5f);
+                }
                 if(label.StartsWith("Wall_"))
                 {
                     if(world) Surface(r,0x876c57);
@@ -137,9 +155,13 @@ namespace ProjectFreedom.World
             if(world)
             {
                 b.Bake(transform,"District architecture");
-                blocks.Plaza();
+                blocks.solids=gameObject;
+                blocks.Plaza(transform);
                 b.Bake(transform,"Avenues");
                 blocks.Country();
+                var fence=gameObject.AddComponent<BoxCollider>();
+                fence.center=new Vector3(-148,.65f,-196);
+                fence.size=new Vector3(96,1.3f,.2f);
                 // These new solid buildings sit beyond the mission corridor.
                 for(int i=0;i<3;i++)
                 {
@@ -154,15 +176,25 @@ namespace ProjectFreedom.World
                 _groves=new GameObject[3];
                 for(int j=0;j<3;j++)
                 {
-                    for(int i=0;i<18;i++) blocks.Tree(-210+j*7+6*i,-38-j*24,.72f+.41f*Mathf.Abs(Mathf.Sin(i*6.7f)));
-                    _groves[j]=b.Bake(transform,"Hedgerow").gameObject;
+                    var grove=new GameObject("Hedgerow");
+                    grove.transform.SetParent(transform,false);
+                    blocks.solids=grove;
+                    for(int i=0;i<16;i++)
+                    {
+                        float x=-196+j*7+6*i, z=-38-j*24;
+                        if (Mathf.Abs(x+z+210) > 6) blocks.Tree(x,z,.72f+.41f*Mathf.Abs(Mathf.Sin(i*6.7f)));
+                    }
+                    b.Bake(grove.transform,"Foliage");
+                    _groves[j]=grove;
                 }
+                blocks.solids=null;
                 for(int s=-1;s<=1;s+=2)
                     for(int i=-9;i<=9;i++)
                     {
                         blocks.Rock(i*28,s*266,19,15+8*Mathf.Cos(i*10));
                         blocks.Rock(s*266,i*28,19,18+6*Mathf.Sin(i*7));
                     }
+                _link=FindFirstObjectByType<Vehicles.VehicleInteraction>();
                 Life();
             }
             else if(race) Track();
@@ -208,7 +240,9 @@ namespace ProjectFreedom.World
             {
                 var walker=new GameObject("Visitor").transform;
                 walker.SetParent(transform,false);
-                _walkers.Add(Traveller.Fit(walker,Ink(palette[i]),Cream,1+i%2*2));
+                var visitor=walker.gameObject.AddComponent<Visitor>();
+                visitor.Begin(Traveller.Fit(walker,Ink(palette[i]),Cream,1+i%2*2),i);
+                _walkers.Add(visitor);
             }
             for(int i=0;i<2;i++)
             {
@@ -218,14 +252,21 @@ namespace ProjectFreedom.World
                 body.PaintBody(Ink(i==0?0x965141:0xe0dfcb));
                 Finish(body.brakes,Ink(0xc4191d));
                 car.position=new Vector3(i==0?3:-3,.065f,110+i*60);
-                _cars.Add(car);
+                car.forward=i==0?Vector3.forward:Vector3.back;
+                var hull=car.gameObject.AddComponent<BoxCollider>();
+                hull.center=Vector3.up*.69f;
+                hull.size=new Vector3(1.92f,1.36f,4.3f);
+                var rb=car.gameObject.AddComponent<Rigidbody>();
+                rb.isKinematic=true;
+                rb.interpolation=RigidbodyInterpolation.Interpolate;
+                _cars.Add(rb);
             }
         }
 
         private void Update()
         {
             if(_groves==null || Time.timeScale==0) return;
-            _tick+=Time.deltaTime;
+
             var cam=UnityEngine.Camera.main;
             if(!cam) return;
             float density=GameManager.Instance.CurrentSave.settings.vegetationDensity;
@@ -235,28 +276,36 @@ namespace ProjectFreedom.World
             for(int i=0;i<_walkers.Count;i++)
             {
                 var walker=_walkers[i];
-                Vector3 a=i<2 ? new Vector3((i==0?-1:1)*10,.07f,1) : new Vector3(-181, .06f,92+i*1.48f);
-                float t=_tick*1.47f+i*9;
-                float len=i<2?23:98;
-                Vector3 axis=i<2?Vector3.forward:Vector3.right;
-                Vector3 p=a+axis*Mathf.PingPong(t,len);
-                bool visible=i<groups+3 && (p-cam.transform.position).sqrMagnitude<64*64;
-                if(walker.gameObject.activeSelf!=visible) walker.gameObject.SetActive(visible);
-                if(!visible) continue;
-                walker.transform.position=p;
-                walker.transform.forward=t%(len*2)<len ? axis:-axis;
-                walker.Pose(1.47f,true);
+                bool visible=(walker.transform.position-cam.transform.position).sqrMagnitude<70*70;
+                if (walker.gameObject.activeSelf!=visible) walker.gameObject.SetActive(visible);
             }
-            for(int i=0;i<2;i++)
+        }
+
+        private void FixedUpdate()
+        {
+            if (!_link) return;
+            var driver=_link.CurrentVehicle;
+            Rigidbody rb=driver ? driver.GetComponent<Rigidbody>() : null;
+            foreach (var visitor in _walkers)
+                if (visitor.isActiveAndEnabled) visitor.Walk(rb);
+
+            var cam=UnityEngine.Camera.main;
+            for (int i=0;i<_cars.Count;i++)
             {
                 var car=_cars[i];
-                float sign=i==0?1:-1;
-                var next=car.position+Vector3.forward*(sign*Time.deltaTime*8);
-                if((next-cam.transform.position).sqrMagnitude<14*14) continue;
-                car.forward=sign*Vector3.forward;
-                if(next.z>236 || next.z<95) next.z=sign==1?95:236;
-                if(Mathf.Abs(next.z-car.position.z)>50 && (next-cam.transform.position).sqrMagnitude<85*85) continue;
-                car.position=next;
+                float sign=i==0 ? 1 : -1;
+                var next=car.position+Vector3.forward*(sign*Time.fixedDeltaTime*8);
+                bool wrap=next.z>194 || next.z<95;
+                if (wrap)
+                {
+                    next.z=sign==1 ? 95 : 194;
+                    if (cam && ((next-cam.transform.position).sqrMagnitude<75*75 ||
+                        (car.position-cam.transform.position).sqrMagnitude<75*75)) continue;
+                }
+                var probe=next + Vector3.up*.72f + Vector3.forward*sign*(wrap ? 0 : 4.7f);
+                if (Physics.CheckBox(probe,new Vector3(1.35f,.65f,2.43f),Quaternion.identity,~0,QueryTriggerInteraction.Ignore)) continue;
+                if (wrap) car.position=next;
+                else car.MovePosition(next);
             }
         }
     }

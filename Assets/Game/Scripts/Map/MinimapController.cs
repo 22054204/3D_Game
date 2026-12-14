@@ -60,8 +60,10 @@ namespace ProjectFreedom.Map
             }
             else if (MissionManager.Instance != null)
             {
-                Road(Vector3.left * 240, Vector3.right * 240);
-                Road(Vector3.back * 240, Vector3.forward * 240);
+                var xs = World.ValleyRoads.Columns;
+                var zs = World.ValleyRoads.Rows;
+                foreach (int x in xs) Road(new Vector3(x,0,zs[0]), new Vector3(x,0,zs[zs.Length-1]));
+                foreach (int z in zs) Road(new Vector3(xs[0],0,z), new Vector3(xs[xs.Length-1],0,z));
                 District(-130, 120, new Color(0.22f, 0.43f, 0.64f, 0.6f));
                 District(130, 120, new Color(0.65f, 0.33f, 0.21f, 0.6f));
                 District(-130, -120, new Color(0.24f, 0.55f, 0.39f, 0.6f));

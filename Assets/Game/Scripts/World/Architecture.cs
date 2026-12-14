@@ -68,8 +68,20 @@ namespace ProjectFreedom.World
             for(int i=0;i<2;i++) b.Box(x,i*(size.y-.14f)+.07f,z,size.x+.14f,.14f,size.z+.18f,Iron);
         }
 
+        internal GameObject solids;
+
+        private void Post(float x,float z,float height,float radius)
+        {
+            if (!solids) return;
+            var post = solids.AddComponent<CapsuleCollider>();
+            post.radius = radius;
+            post.height = height;
+            post.center = new Vector3(x,height*.5f,z);
+        }
+
         internal void Lamp(float x,float z)
         {
+            Post(x,z,5.9f,.14f);
             b.Tube(new Vector3(x,0,z),new Vector3(x,5.9f,z),.135f,.077f,Iron,7);
             b.Box(x-.58f,5.87f,z,1.24f,.141f,.247f,Iron);
             b.Box(x-1,5.764f,z,.723f,.092f,.314f,0xffefa3);
@@ -77,6 +89,7 @@ namespace ProjectFreedom.World
 
         internal void Tree(float x,float z,float h)
         {
+            Post(x,z,4*h,.245f*h);
             int leaf=Mathf.Sin(x)>0?0x719446:0x477853;
             b.Tube(new Vector3(x,0,z),new Vector3(x,4*h,z),.252f*h,.126f*h,0x704834,7);
             b.Oval(x,4.64f*h,z,1.96f*h,2*h,1.78f*h,leaf,7);
@@ -86,6 +99,12 @@ namespace ProjectFreedom.World
 
         internal void Rock(float x,float z,float w,float h)
         {
+            if (solids)
+            {
+                var rock = solids.AddComponent<BoxCollider>();
+                rock.center = new Vector3(x,h*.5f,z);
+                rock.size = new Vector3(w*1.64f,h,w*1.5f);
+            }
             for(int j=0;j<4;j++)
             {
                 float t=j*.25f;
@@ -95,14 +114,9 @@ namespace ProjectFreedom.World
             }
         }
 
-        internal void Plaza()
+        internal void Plaza(Transform owner)
         {
-            for(int i=-29;i<30;i++)
-            {
-                if(Mathf.Abs(i)<2) continue;
-                b.Box(0,.075f,i*8,.16f,.012f,3.72f,Mark);
-                b.Box(i*8,.075f,0,3.72f,.012f,.16f,Mark);
-            }
+            ValleyRoads.Paint(b);
             for(int s=-1;s<=1;s+=2)
             {
                 for(int i=0;i<12;i++)
@@ -110,34 +124,24 @@ namespace ProjectFreedom.World
                     b.Box(s*11,.082f,i-5.5f,3,.012f,.51f,Cream);
                     b.Box(i-5.5f,.082f,s*11,.51f,.012f,3,Cream);
                 }
-                for(int i=-6;i<=6;i++)
+                for(int i=-5;i<=5;i++)
                 {
                     if(i==0) continue;
-                    Lamp(s*8.6f,i*36);
+                    if (i != 3) Lamp(s*8.6f,i*36);
                     Lamp(i*36,s*8.6f);
-                    Tree(s*15,i*36+8,1.16f);
+                    if (i != -4) Tree(s*15,i*36+8,1.16f);
                     Tree(i*36+8,s*15,1.06f);
                 }
-                for(int j=-1;j<=1;j+=2)
-                {
-                    b.Box(6.7f*s,.078f,j*123,.141f,.011f,232,Cream);
-                    b.Box(j*123,.078f,6.7f*s,232,.011f,.141f,Cream);
-                    b.Box(s*9,.021f,j*134,3.86f,.034f,213,0xb7a897);
-                    b.Box(j*134,.021f,s*9,213,.034f,3.86f,0xb7a897);
-                }
                 for(int k=0;k<3;k++) Tree(s*(13+k*5),25,.77f+.15f*k);
-                b.Box(s*17,.48f,21,4,.174f,.67f,0x8c5938);
-                b.Box(s*17,.89f,21.35f,4,.54f,.116f,0x8c5938);
-                for(int k=-1;k<=1;k+=2) b.Box(s*17+k*1.56f,.22f,21,.18f,.45f,.54f,Iron);
+                var bench = new Forms();
+                bench.Box(0,.48f,0,4,.174f,.67f,0x8c5938);
+                bench.Box(0,.89f,.35f,4,.54f,.116f,0x8c5938);
+                for(int k=-1;k<=1;k+=2) bench.Box(k*1.56f,.22f,0,.18f,.45f,.54f,Iron);
+                var prop = bench.Bake(owner,"Plaza bench",new Vector3(s*17,0,21));
+                prop.gameObject.AddComponent<LooseProp>().Anchor();
                 for(int i=0;i<6;i++) b.Box((3.3f+i*2.51f)*s,.074f,6.6f,.081f,.009f,5.2f,Cream);
                 b.Box(s*9.6f,.075f,9.18f,12.65f,.009f,.113f,Cream);
             }
-            for(int j=-1;j<=1;j+=2)
-                for(int s=-1;s<=1;s+=2)
-                {
-                    b.Box(s*98,.052f,j*104,185,.009f,10,j>0?0x545863:0x997955);
-                    for(int i=1;i<22;i++) b.Box(s*(5+i*8),.062f,j*104,3.25f,.007f,.135f,Mark);
-                }
         }
 
         internal void Country()
@@ -162,7 +166,7 @@ namespace ProjectFreedom.World
                 float x=-196+i*4;
                 b.Box(x,.6f,-196,.18f,1.32f,.19f,0x775134);
                 for(int j=0;j<2;j++) b.Box(x+2,.44f+j*.54f,-196,4,.149f,.135f,0xad8157);
-                b.Box(x,.11f,-202,3.1f,.24f,8,0xd6a343);
+
             }
             for(int i=0;i<8;i++)
             {

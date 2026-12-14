@@ -1,5 +1,9 @@
 # Performance Report — Project Freedom
 
+## 0.11.0 / Driving and street contact
+
+Held W at simulated 30 Hz from the plaza reached 116.8 km/h in both runs. Largest frame change in chase distance fell from 0.859 m to 0.053 m. The previous world-space lag repeatedly tripped a 1.5 m snap threshold.
+
 ## 0.10.0 / Source after release / combat movement
 
 The Easy sidestep test measured 1.40 m of movement with a 2.2 degree facing error on the arena NavMesh. This is a movement check. Use the 19cb87f entry for measured Windows frame timing.

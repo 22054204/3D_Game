@@ -1,5 +1,9 @@
 # Known Issues & Blockers
 
+## 0.11.0 / Driving and street contact
+
+The kinematic visitors step clear when space permits and stop the car as a fallback. Commuters yield and may wait for their loop to clear. Scene props reset on re-entry.
+
 ## 0.10.0 / Source after release / combat movement
 
 The latest source contains unshipped bot, beacon, menu and race fixes. One measured sidestep is covered. Crowded patrol routes, difficulty balance and sustained physical Android play need assessment. See the release entry for the immutable 0.10.0 limitations.

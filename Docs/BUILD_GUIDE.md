@@ -1,5 +1,9 @@
 # Build Guide — Project Freedom
 
+## 0.11.0 / Driving and street contact
+
+Runtime additions preserve existing generated scenes. The current packaged pair remains 0.10.0. Use -ReuseScenes for the next batch.
+
 ## 0.10.0 / Source after release / combat movement
 
 Play the archived 19cb87f release in Builds/Archive/v0.10.0. Its Windows ZIP, Android APK and matching source are frozen. Builds/ProjectFreedom-Source.zip tracks the newer development source. Its ZIP comment and adjacent .sha256 identify the checkpoint. Use git log -1 for current HEAD. No second package build for this follow-up.

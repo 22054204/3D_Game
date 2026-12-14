@@ -75,6 +75,7 @@ namespace ProjectFreedom.Vehicles
             _rb.centerOfMass = new Vector3(0f, -0.20f, 0.1f);
             _rb.angularDamping = 3.5f;
             _rb.interpolation = RigidbodyInterpolation.Interpolate;
+            if (!_rb.isKinematic) _rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
             LoadSpec(vehicleId, 0);
             SetupEngineAudio();
         }
@@ -379,6 +380,8 @@ namespace ProjectFreedom.Vehicles
 
         private void OnCollisionEnter(Collision collision)
         {
+            if (collision.rigidbody && collision.rigidbody.TryGetComponent<World.LooseProp>(out var prop))
+                prop.Impact(collision);
             if (!IsPlayerDriven || Time.unscaledTime - _lastCollisionSfxTime < 0.25f) return;
             if (collision.relativeVelocity.magnitude > 4.5f)
             {

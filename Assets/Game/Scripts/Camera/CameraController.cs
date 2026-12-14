@@ -31,6 +31,8 @@ namespace ProjectFreedom.CameraSystem
         private float _pitch = 11f;
         private Vehicles.VehicleController _vehicle;
         private bool _snap;
+        private float _arm, _pace;
+        private readonly RaycastHit[] _hits = new RaycastHit[12];
         private float _shakeTimer;
         private float _shakeIntensity;
         private CameraViewMode _viewMode = CameraViewMode.OnFootThirdPerson;
@@ -50,6 +52,7 @@ namespace ProjectFreedom.CameraSystem
         {
             target = newTarget;
             _snap = true;
+            _pace = 0;
             _vehicle = isVehicle && target ? target.GetComponent<Vehicles.VehicleController>() : null;
             _isVehicleMode = isVehicle;
             if (newTarget != null)
@@ -64,6 +67,7 @@ namespace ProjectFreedom.CameraSystem
         public void CycleVehicleCameraMode()
         {
             if (!_isVehicleMode) return;
+            _snap = true;
             _viewMode = _viewMode switch
             {
                 CameraViewMode.VehicleChase => CameraViewMode.VehicleHood,
@@ -139,7 +143,9 @@ namespace ProjectFreedom.CameraSystem
             };
             Vector3 pivot = target.position + pivotOffset;
 
-            float pace = _vehicle && GameManager.Instance.CurrentSave.settings.reducedMotion == false ? Mathf.InverseLerp(30,125,_vehicle.CurrentSpeedKmh) : 0;
+            float speed = _vehicle && GameManager.Instance?.CurrentSave?.settings?.reducedMotion == false
+                ? Mathf.InverseLerp(30, 125, _vehicle.CurrentSpeedKmh) : 0f;
+            float pace = _pace = Mathf.Lerp(_pace, speed, 1f - Mathf.Exp(-6f * Time.deltaTime));
             float desiredDist = _viewMode switch
             {
                 CameraViewMode.OnFootAim => aimDistance,
@@ -148,17 +154,25 @@ namespace ProjectFreedom.CameraSystem
             };
 
             Vector3 dir = rot * Vector3.back;
-            if (Physics.SphereCast(pivot, 0.28f, dir, out RaycastHit hit, desiredDist, collisionMask, QueryTriggerInteraction.Ignore))
-            {
-                if (!hit.transform.IsChildOf(target))
-                {
-                    desiredDist = Mathf.Max(0.8f, hit.distance - 0.15f);
-                }
-            }
+            int count = Physics.SphereCastNonAlloc(pivot, .28f, dir, _hits, desiredDist, collisionMask, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; ++i)
+                if (!_hits[i].transform.IsChildOf(target))
+                    desiredDist = Mathf.Min(desiredDist, Mathf.Max(.8f, _hits[i].distance - .15f));
 
-            Vector3 desiredPos = pivot + dir * desiredDist;
-            transform.position = _snap || (transform.position-pivot).sqrMagnitude > (desiredDist+1.5f)*(desiredDist+1.5f)
-                ? desiredPos : Vector3.Lerp(transform.position, desiredPos, 1f - Mathf.Exp(-followLerp * Time.deltaTime));
+            float followStep = 1f - Mathf.Exp(-followLerp * Time.deltaTime);
+            if (_isVehicleMode)
+            {
+                // Translation is already interpolated by the rigidbody. Smooth the arm, not
+                // the world position, so sustained acceleration cannot trigger periodic snaps.
+                _arm = _snap || desiredDist < _arm ? desiredDist : Mathf.Lerp(_arm, desiredDist, followStep);
+                transform.position = pivot + dir * _arm;
+            }
+            else
+            {
+                Vector3 desiredPos = pivot + dir * desiredDist;
+                transform.position = _snap || (transform.position-pivot).sqrMagnitude > (desiredDist+1.5f)*(desiredDist+1.5f)
+                    ? desiredPos : Vector3.Lerp(transform.position, desiredPos, followStep);
+            }
             _snap = false;
             transform.LookAt(pivot + rot * Vector3.forward * 2f);
 
