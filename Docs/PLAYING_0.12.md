@@ -74,6 +74,12 @@ The 12 spinning gold tokens pay once per profile, on foot or in a vehicle. Colle
 | Nova Vector | Exotic | 2200 | 202 |
 | Zenith One | Exotic | 2750 | 214 |
 
+## Controls and display
+
+On Windows, open Settings, then Controls and display, then Display and driving keys. Cycle the mode and resolution, then choose Apply display. Alt+Enter switches window modes. To change one driving key, select its action and press an unused letter. Escape cancels. E, F, H, L, M, R and V are reserved. Arrow keys always work. Restore WASD resets the four driving keys.
+
+Use Touch buttons in Settings for size. Controls and display has independent opacity, joystick side and look speed. Switching sides also moves the drag area and pedals. Use appears within entry range and Fix appears with damage. Press multiple controls together. Sliding off a button releases it.
+
 ## Comfort and performance
 
 Start on Low at 30 FPS on integrated graphics or a budget phone. Try Medium after checking frame pacing. Settings includes reduced motion, touch button size, optional sensors, camera speed, vertical inversion, aim help and optional cornering help. Aim help works while aiming. Boost and drift override cornering help. On Windows enable the touch overlay in Pause for a visible pointer and on-screen controls.

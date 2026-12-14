@@ -1,5 +1,9 @@
 # Known Issues & Blockers
 
+## 0.12.0 / Touch controls and display preferences
+
+Only the four driving movement keys are rebindable. No mounted actions are defined for the current cars. Physical sustained input, Alt+Enter, display changes, notch and system bar behavior need device testing. ADB listed no devices.
+
 ## 0.12.0 / Street impacts and mission signs
 
 Wear and scenery reset with each scene. Spill is an inexpensive ground effect. Physical input and vehicle pileups still need testing. Use L for lights and hold F while stopped for repair.

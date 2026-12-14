@@ -5,7 +5,7 @@
   "repositoryVisibility": "PRIVATE",
   "workspacePath": "C:\\Users\\KIIT\\Downloads\\3D_Game",
   "branch": "main",
-  "lastPushedCommit": "9a7c900",
+  "lastPushedCommit": "4b388e9",
   "unityVersion": "6000.3.30f1",
   "unityExecutable": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.3.30f1\\Editor\\Unity.exe",
   "renderPipeline": "URP 17.3.0",
@@ -14,7 +14,7 @@
     "android": "IL2CPP (arm64-v8a, minSdk 25, targetSdk 36)"
   },
   "currentVersion": "0.12.0",
-  "releaseClassification": "Street impacts and mission signs",
+  "releaseClassification": "Touch controls and display preferences",
   "activeBackgroundProcess": null,
   "v02AndroidApk": {
     "path": "Builds/Archive/v0.2/ProjectFreedom.apk",
@@ -418,7 +418,7 @@
   ],
   "nextPendingTask": {
     "step": 1,
-    "action": "Integrate touch and desktop controls, repair HUD and display persistence before grouped packaging."
+    "action": "Package Windows from this checkpoint and verify the street audit, then build and verify Android and matching source. Use Docs/ROADMAP.md for the complete scope."
   },
   "revisionNote": "lastPushedCommit records the base before this checkpoint. Use git log -1 and git rev-parse origin/main for current revisions.",
   "sourceArchive": {
@@ -547,9 +547,11 @@
     "path": "Docs/ROADMAP.md",
     "base": "9a7c900",
     "phase": 1,
-    "status": "Street changes passed 6/6. Integrate HUD, display and keys. Packages still 0.11.0.",
+    "status": "Phase 1 controls and street physics verified in PlayMode. Windows and Android verification next.",
     "tests": [
-      "TestResults/Night-streets/results.xml"
+      "TestResults/Night-streets/results.xml",
+      "TestResults/Night-controls/results.xml",
+      "TestResults/Night-service/results.xml"
     ]
   },
   "nightfall": [
@@ -557,6 +559,11 @@
       "base": "9a7c900",
       "changes": "Replaced the 14 visible start cylinders with floating category signs and landing rings, moving starts clear of the main lanes. Removed duplicate post and fence colliders. Lamps, benches, bins, signs, barriers, selected young trees and fence sections release under different loads. Normal impact speed and vehicle toughness govern damage. Added capped sparks, dust, smoke, lamp spill, headlights and a free 2.5 second stationary repair. See Docs/PLAYING_0.12.md and Docs/ROADMAP.md.",
       "tests": "Unity PlayMode passed 6/6 in TestResults/Night-streets/results.xml including all five arena routes and rewards, 14 nonblocking starts, low-speed resistance, high-speed releases, breakdown, interrupted and completed repair, camera, walkers and tokens. Inputs were simulated."
+    },
+    {
+      "base": "4b388e9",
+      "changes": "Added independent finger capture, touch cancellation on pause and lost focus, mirrored steering and walking, context-sensitive entry and repair, a vehicle condition readout, headlight and horn buttons, and directional icons. Windows restores a saved display mode at startup unless a command-line override is present. Driving keys can be changed with duplicate and reserved letter checks. Added Windows street captures and legacy settings coverage.",
+      "tests": "TestResults/Night-controls/results.xml passed 7/8. The remaining test checked InteractPressed after vehicle entry cleared it. Night-service verifies actual vehicle entry, HUD and exit instead. TestResults/Night-service/results.xml passed 2/2, including bin, sign, work barrier and fence impacts plus touch repair paused and resumed. Across both runs and Night-streets, 15 distinct tests passed on their latest run. Simulated input only. Preferences and a legacy settings sample round-tripped without touching a personal save."
     }
   ]
 }

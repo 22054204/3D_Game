@@ -342,21 +342,21 @@ namespace ProjectFreedom.UI
             UIBuilderHelper.CreateButton(p, "PresetLow", "Preset: LOW (Recommended for Intel Iris Xe / Budget Mobile)", new Color(0.24f, 0.42f, 0.56f), () =>
             {
                 s.ApplyPresetDefaults(QualityPresetLevel.Low);
-                GameManager.Instance.GraphicsAndAudio.ApplySettings(s, true);
+                GameManager.Instance.GraphicsAndAudio.ApplySettings(s);
                 GameManager.Instance.SaveNow();
                 RefreshText();
             });
             UIBuilderHelper.CreateButton(p, "PresetMed", "Preset: MEDIUM", new Color(0.24f, 0.42f, 0.56f), () =>
             {
                 s.ApplyPresetDefaults(QualityPresetLevel.Medium);
-                GameManager.Instance.GraphicsAndAudio.ApplySettings(s, true);
+                GameManager.Instance.GraphicsAndAudio.ApplySettings(s);
                 GameManager.Instance.SaveNow();
                 RefreshText();
             });
             UIBuilderHelper.CreateButton(p, "PresetHigh", "Preset: HIGH", new Color(0.24f, 0.42f, 0.56f), () =>
             {
                 s.ApplyPresetDefaults(QualityPresetLevel.High);
-                GameManager.Instance.GraphicsAndAudio.ApplySettings(s, true);
+                GameManager.Instance.GraphicsAndAudio.ApplySettings(s);
                 GameManager.Instance.SaveNow();
                 RefreshText();
             });
@@ -382,11 +382,10 @@ namespace ProjectFreedom.UI
                 GameManager.Instance.SaveNow();
                 RefreshText();
             });
-            UIBuilderHelper.CreateButton(p,"Controls","Camera and assistance",new Color(.06f,.42f,.54f),()=>ShowControls(root));
+            UIBuilderHelper.CreateButton(p,"Controls","Controls and display",new Color(.06f,.42f,.54f),()=>ShowControls(root));
             UIBuilderHelper.CreateButton(p, "TouchSize", "Touch buttons   /   Compact, regular or bold", new Color(.21f,.31f,.41f), () =>
             {
                 s.touchControlScale = s.touchControlScale<1 ? 1 : s.touchControlScale>1 ? .86f : 1.03f;
-                s.touchOpacity = s.touchControlScale<1 ? .58f : s.touchControlScale>1 ? .95f : .75f;
                 GameManager.Instance.SaveNow();
                 RefreshText();
             });
@@ -402,7 +401,7 @@ namespace ProjectFreedom.UI
 
         private void ShowControls(Transform root)
         {
-            var p=CreateRightPanel(root,"Camera and assistance");
+            var p=CreateRightPanel(root,"Controls and display");
             var gm=GameManager.Instance;
             var s=gm.CurrentSave.settings;
             var teal=new Color(.06f,.4f,.54f);
@@ -414,14 +413,110 @@ namespace ProjectFreedom.UI
                     change();
                     gm.SaveNow();
                     button.GetComponentInChildren<Text>().text=label();
-                },54);
+                },40);
             }
             Option("Sensitivity",()=>$"Look speed   /   {s.cameraSensitivity:0.##}x",()=>
                 s.cameraSensitivity=s.cameraSensitivity>=2 ? .5f : s.cameraSensitivity+.25f);
             Option("Flip",()=>"Vertical look   /   "+(s.invertY?"Inverted":"Normal"),()=>s.invertY=!s.invertY);
             Option("AimHelp",()=>"Aim help   /   "+(s.aimAssistEnabled?"On":"Off"),()=>s.aimAssistEnabled=!s.aimAssistEnabled);
             Option("DriveHelp",()=>"Cornering help   /   "+(s.cornerAssist?"On":"Off"),()=>s.cornerAssist=!s.cornerAssist);
+            Option("Opacity",()=>$"Touch opacity   /   {s.touchOpacity:P0}",()=>
+                s.touchOpacity=s.touchOpacity>.8f ? .4f : s.touchOpacity<.6f ? .72f : .95f);
+            Option("Handedness",()=>"Steering and joystick   /   "+(s.leftHandedTouch?"Right":"Left"),
+                ()=>s.leftHandedTouch=!s.leftHandedTouch);
+            if (!Application.isMobilePlatform)
+                UIBuilderHelper.CreateButton(p,"DisplayKeys","Display and driving keys",teal,()=>ShowDisplay(root),40);
             UIBuilderHelper.CreateButton(p,"ControlsBack","Back",new Color(.2f,.27f,.39f),()=>ShowSettingsPanel(root));
+        }
+
+        private void ShowDisplay(Transform root)
+        {
+            var p=CreateRightPanel(root,"Display and driving keys");
+            var gm=GameManager.Instance;
+            var settings=gm.CurrentSave.settings;
+            Color tone=new Color(.08f,.36f,.48f);
+            string[] modes={"Windowed","Fullscreen","Borderless"};
+            int width=settings.resolutionWidth, height=settings.resolutionHeight, mode=settings.fullscreenMode;
+            Button resolution=null, window=null;
+            string Size() => $"Resolution   /   {width} x {height}";
+            window=UIBuilderHelper.CreateButton(p,"Window","Mode   /   "+modes[mode],tone,()=>
+            {
+                mode=(mode+1)%modes.Length;
+                window.GetComponentInChildren<Text>().text="Mode   /   "+modes[mode];
+            },38);
+            resolution=UIBuilderHelper.CreateButton(p,"Resolution",Size(),tone,()=>
+            {
+                var sizes=new System.Collections.Generic.List<Vector2Int>{new Vector2Int(1280,720)};
+                foreach (var res in Screen.resolutions)
+                {
+                    var size=new Vector2Int(res.width,res.height);
+                    if (size.x>=1024 && size.y>=600 && !sizes.Contains(size)) sizes.Add(size);
+                }
+                if (sizes.Count==1) sizes.Add(new Vector2Int(1600,900));
+                var next=sizes[(sizes.IndexOf(new Vector2Int(width,height))+1)%sizes.Count];
+                width=next.x;
+                height=next.y;
+                resolution.GetComponentInChildren<Text>().text=Size();
+            },38);
+            UIBuilderHelper.CreateButton(p,"ApplyDisplay","Apply display",new Color(.1f,.48f,.39f),()=>
+            {
+                settings.fullscreenMode=mode;
+                settings.resolutionWidth=width;
+                settings.resolutionHeight=height;
+                gm.GraphicsAndAudio.ApplySettings(settings,true);
+                gm.SaveNow();
+            },38);
+            string[] actions={"Accelerate","Brake / reverse","Steer left","Steer right"};
+            int waiting=-1;
+            for(int slot=0;slot<actions.Length;slot++)
+            {
+                int index=slot;
+                Button key=null;
+                string Label() => actions[index]+"   /   "+InputManager.DriveKey(settings,index);
+                key=UIBuilderHelper.CreateButton(p,"Bind"+slot,Label(),tone,()=>
+                {
+                    if (waiting!=-1) return;
+                    waiting=index;
+                    StartCoroutine(Capture());
+                },38);
+                System.Collections.IEnumerator Capture()
+                {
+                    Text label=key.GetComponentInChildren<Text>();
+                    label.text="Press a letter   /   Esc cancels";
+                    yield return null;
+                    while (p && p.gameObject.activeInHierarchy)
+                    {
+                        var kb=UnityEngine.InputSystem.Keyboard.current;
+                        if (kb!=null && kb.escapeKey.wasPressedThisFrame) break;
+                        if (kb!=null && kb.anyKey.wasPressedThisFrame)
+                        {
+                            foreach(var control in kb.allKeys)
+                            {
+                                if (!control.wasPressedThisFrame) continue;
+                                if (!InputManager.BindDriveKey(settings,index,control.keyCode))
+                                {
+                                    label.text="Choose an unused letter   /   Esc cancels";
+                                    continue;
+                                }
+                                gm.SaveNow();
+                                waiting=-1;
+                                label.text=Label();
+                                yield break;
+                            }
+                        }
+                        yield return null;
+                    }
+                    waiting=-1;
+                    if (label) label.text=Label();
+                }
+            }
+            UIBuilderHelper.CreateButton(p,"ResetDriving","Restore WASD",tone,()=>
+            {
+                settings.drivingKeys="WASD";
+                gm.SaveNow();
+                ShowDisplay(root);
+            },38);
+            UIBuilderHelper.CreateButton(p,"DisplayBack","Back",tone,()=>ShowControls(root),38);
         }
 
         private void ShowStatsPanel(Transform root)

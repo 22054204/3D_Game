@@ -1,5 +1,9 @@
 # Performance Report — Project Freedom
 
+## 0.12.0 / Touch controls and display preferences
+
+No new frame-rate claims from PlayMode. Pilot the packaged Windows sample for 0.12.0. Touch plate geometry is static apart from press feedback.
+
 ## 0.12.0 / Street impacts and mission signs
 
 Simulated W for 95 frames at fixed 30 Hz capture reached 116.8 km/h with 0.053 m peak frame change in camera arm length. This is a stability check. Low limits are 36 smoke and 40 spark particles plus eight fallen props per scene.

@@ -45,6 +45,8 @@ namespace ProjectFreedom.UI
             ResetStick();
         }
 
+        private void OnApplicationFocus(bool focused) { if (!focused) ResetStick(); }
+        private void OnApplicationPause(bool paused) { if (paused) ResetStick(); }
         private void OnDisable() => ResetStick();
 
         private void ResetStick()

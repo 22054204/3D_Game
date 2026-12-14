@@ -66,6 +66,14 @@ foreach ($entry in @("Circuit=mis_02_city_circuit Status=Active", "Survival=mis_
     "Shop=18 Selected=veh_finch Spent=180", "Delivery=veh_finch", "RoadToken=75")) {
     if ($report -notcontains $entry) { throw "Smoke report missing '$entry' in $metrics" }
 }
+$street = @($report -match "^StreetCondition=[0-9]{1,2}[.,][0-9] Lights=True$")
+if ($street.Count -ne 1) { throw "No damaging lamp impact with lights on. See $metrics" }
+foreach ($capture in @("Crests","TouchDrive","StreetImpact","AfterImpact")) {
+    $file = Join-Path $out "$capture.png"
+    if (!(Test-Path -LiteralPath $file) -or (Get-Item -LiteralPath $file).Length -eq 0) {
+        throw "Missing street capture $capture"
+    }
+}
 $errorsFound = Select-String -LiteralPath $log -Pattern "Exception:|^Error\b|Assertion failed|The referenced script .* is missing|Shader .* is not supported"
 if ($errorsFound) { throw "Player log contains errors. See $log" }
 Write-Host "Windows player smoke checks passed. Review screenshots and frame times in $out"

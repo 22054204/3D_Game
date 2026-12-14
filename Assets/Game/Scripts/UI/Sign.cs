@@ -49,6 +49,14 @@ namespace ProjectFreedom.UI
             }
             switch(_symbol)
             {
+                case "LEFT":Path(16,3,7,12,16,21);break;
+                case "RIGHT":Path(8,3,17,12,8,21);break;
+                case "GAS":Path(3,8,12,17,21,8);Path(3,14,12,23,21,14);break;
+                case "BRAKE":Path(3,16,12,7,21,16);break;
+                case "LIGHT":Path(12,4,12,20,6,19,3,15,3,9,6,5,12,4);for(int i=6;i<20;i+=6)Line(15,i,22,i-2);break;
+                case "VIEW":Path(2,5,2,17,8,17,9,20,15,20,16,17,22,17,22,5,2,5);Ring(4);break;
+                case "FIX":Ring(10);Line(12,6,12,18);Line(6,12,18,12);break;
+                case "BOOST":Path(15,22,4,10,11,10,9,2,20,14,13,14,15,22);break;
                 case "Music": Path(6,5,6,19,19,22,19,8,15,7,15,9,19,10); Path(6,6,2,5,2,3,6,4); break;
                 case "Master": Path(2,9,2,15,6,15,12,20,12,4,6,9,2,9); Path(16,16,18,12,16,8); Path(19,20,22,12,19,4);break;
                 case "BtnNewGame": Line(12,3,12,21); Line(3,12,21,12);break;

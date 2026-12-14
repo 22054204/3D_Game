@@ -91,8 +91,39 @@ namespace ProjectFreedom.Core
                 var recommended = QualityRecommendation.RecommendPreset(SystemInfo.graphicsDeviceName, SystemInfo.systemMemorySize);
                 CurrentSave.settings.ApplyPresetDefaults(recommended);
             }
-            GraphicsAndAudio.ApplySettings(CurrentSave.settings, applyResolution: false);
+            bool restoreDisplay=false;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            restoreDisplay=!Array.Exists(Environment.GetCommandLineArgs(),arg=>
+                arg.StartsWith("-screen-",StringComparison.OrdinalIgnoreCase) || arg=="-pf-smoke-audit");
+#elif UNITY_ANDROID && !UNITY_EDITOR
+            Screen.fullScreen=true;
+#endif
+            GraphicsAndAudio.ApplySettings(CurrentSave.settings,restoreDisplay);
         }
+
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+        // Unity owns Alt+Enter. Read back the actual mode once the window has settled.
+        private float _displayCheck;
+        private void Update()
+        {
+            var kb=UnityEngine.InputSystem.Keyboard.current;
+            if (kb!=null && kb.altKey.isPressed && kb.enterKey.wasPressedThisFrame)
+                _displayCheck=Time.unscaledTime+.75f;
+            if (_displayCheck<=0 || Time.unscaledTime<_displayCheck) return;
+            _displayCheck=0;
+            var settings=CurrentSave.settings;
+            settings.fullscreenMode=Screen.fullScreenMode==FullScreenMode.Windowed ? 0 :
+                Screen.fullScreenMode==FullScreenMode.ExclusiveFullScreen ? 1 : 2;
+            settings.resolutionWidth=Screen.width;
+            settings.resolutionHeight=Screen.height;
+            SaveNow();
+        }
+#elif UNITY_ANDROID && !UNITY_EDITOR
+        private void OnApplicationFocus(bool focused)
+        {
+            if (focused) Screen.fullScreen=true;
+        }
+#endif
 
         public bool HasSavedProgress() => SaveService != null && SaveService.HasValidSaveFile();
 

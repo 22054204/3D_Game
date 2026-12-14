@@ -35,6 +35,7 @@ namespace ProjectFreedom.UI
         private Text _resultsTitle;
         private Text _resultsBody;
         private GameObject _fullMapPanel;
+        private GameObject _fix, _use;
         private GameObject _touchRoot;
         private GameObject _touchFootGroup;
         private GameObject _touchVehicleGroup;
@@ -174,6 +175,9 @@ namespace ProjectFreedom.UI
             // Right drag-look zone (behind buttons)
             var lookPad = UIBuilderHelper.CreatePanel(rt, "LookPad", new Color(1f, 1f, 1f, 0.01f),
                 new Vector2(0.35f, 0.15f), new Vector2(1f, 0.85f), Vector2.zero, Vector2.zero);
+            var prefs=GameManager.Instance.CurrentSave.settings;
+            if (prefs.leftHandedTouch)
+                lookPad.SetAnchorAndOffset(new Vector2(0,.15f),new Vector2(.65f,.85f),Vector2.zero,Vector2.zero);
             lookPad.gameObject.AddComponent<TouchLookPad>();
 
             // On-Foot Touch Group
@@ -185,6 +189,10 @@ namespace ProjectFreedom.UI
 
             var joyBg = UIBuilderHelper.CreatePanel(fRt, "JoystickBG", new Color(1f, 1f, 1f, 0.18f),
                 new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(30f, 30f), new Vector2(160f, 160f));
+            if (prefs.leftHandedTouch)
+                joyBg.SetAnchorAndOffset(Vector2.right,Vector2.right,new Vector2(-160,30),new Vector2(-30,160));
+            joyBg.localScale=Vector3.one*Mathf.Clamp(prefs.touchControlScale,.8f,1.03f);
+            joyBg.GetComponent<Image>().color=new Color(.15f,.31f,.42f,prefs.touchOpacity*.53f);
             var joyHandle = UIBuilderHelper.CreatePanel(joyBg, "Handle", new Color(0.2f, 0.85f, 1f, 0.65f),
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-24f, -24f), new Vector2(24f, 24f));
             var vj = joyBg.gameObject.AddComponent<VirtualJoystick>();
@@ -235,6 +243,17 @@ namespace ProjectFreedom.UI
                 CreateHoldTouchButton(vRt, "EXIT", new Vector2(1f, 0f), new Vector2(-120f, 210f), new Vector2(-24f, 260f),
                 new Color(0.75f, 0.45f, 0.18f, 0.78f), p => { if (p) InputManager.Instance?.TriggerTouchInteract(); });
 
+            void Accessory(string id,float x,float y,System.Action<bool> press)
+            {
+                var side=x<0 ? Vector2.right : Vector2.zero;
+                CreateHoldTouchButton(vRt,id,side,new Vector2(x,y),new Vector2(x+90,y+54),
+                    new Color(.15f,.59f,.63f),press);
+            }
+            Accessory("HORN",24,192,p=>{ if (p) InputManager.Instance?.TriggerHorn(); });
+            Accessory("LIGHT",128,192,p=>{ if (p) InputManager.Instance?.TriggerLights(); });
+            Accessory("FIX",-225,210,p=>InputManager.Instance?.SetRepair(p));
+            _fix=vRt.Find("Touch_FIX").gameObject;
+            _use=fRt.Find("Touch_USE").gameObject;
             _touchEnabled = Application.isMobilePlatform;
             UpdateShortcutLabels();
             InputManager.Instance?.SetOverlayState(_touchEnabled, false);
@@ -245,7 +264,7 @@ namespace ProjectFreedom.UI
         {
             var status = (RectTransform)_bottomRightStats.transform.parent;
             if (_touchEnabled)
-                status.SetAnchorAndOffset(new Vector2(.5f,0),new Vector2(.5f,0),new Vector2(-134,12),new Vector2(134,79));
+                status.SetAnchorAndOffset(new Vector2(.5f,0),new Vector2(.5f,0),new Vector2(-134,12),new Vector2(134,94));
             else
                 status.SetAnchorAndOffset(Vector2.right,Vector2.right,new Vector2(-280,14),new Vector2(-14,96));
             _bottomRightStats.alignment = _touchEnabled ? TextAnchor.MiddleCenter : TextAnchor.MiddleRight;
@@ -256,26 +275,39 @@ namespace ProjectFreedom.UI
 
         private static void CreateHoldTouchButton(Transform parent, string label, Vector2 anchor, Vector2 offsetMin, Vector2 offsetMax, Color col, System.Action<bool> onState)
         {
-            var panel = UIBuilderHelper.CreatePanel(parent, "Touch_" + label, col, anchor, anchor, offsetMin, offsetMax);
-            bool icon = label=="JUMP" || label=="FIRE" || label=="USE" || label=="AIM";
-            if(icon) Sign.Add(panel,label=="JUMP" ? "Jump" : label=="USE" ? "Vehicle" : "Combat",20);
-            UIBuilderHelper.CreateText(panel, "Txt", label, 15, TextAnchor.MiddleCenter, Color.white,
-                Vector2.zero, Vector2.one, icon ? new Vector2(29,0) : Vector2.zero, Vector2.zero);
-            var settings = GameManager.Instance.CurrentSave.settings;
+            var settings=GameManager.Instance.CurrentSave.settings;
+            if (settings.leftHandedTouch)
+            {
+                // Mirror the clusters, keeping left steering left of right steering.
+                anchor.x=1-anchor.x;
+                if (label=="LEFT" || label=="RIGHT")
+                {
+                    float shift=label=="LEFT"?104:-104;
+                    offsetMin.x+=shift;
+                    offsetMax.x+=shift;
+                }
+                (offsetMin.x,offsetMax.x)=(-offsetMax.x,-offsetMin.x);
+            }
+            var panel=UIBuilderHelper.CreatePanel(parent,"Touch_"+label,col,anchor,anchor,offsetMin,offsetMax);
             panel.localScale=Vector3.one*Mathf.Clamp(settings.touchControlScale,.8f,1.03f);
-            col.a=settings.touchOpacity;
-            panel.GetComponent<Image>().color=col;
-
-            var trigger = panel.gameObject.AddComponent<EventTrigger>();
-            var down = new EventTrigger.Entry { eventID = EventTriggerType.PointerDown };
-            down.callback.AddListener(_ => onState?.Invoke(true));
-            var up = new EventTrigger.Entry { eventID = EventTriggerType.PointerUp };
-            up.callback.AddListener(_ => onState?.Invoke(false));
-            var exit = new EventTrigger.Entry { eventID = EventTriggerType.PointerExit };
-            exit.callback.AddListener(_ => onState?.Invoke(false));
-            trigger.triggers.Add(down);
-            trigger.triggers.Add(up);
-            trigger.triggers.Add(exit);
+            panel.gameObject.AddComponent<HoldPad>().Configure(col,settings.touchOpacity,onState);
+            string glyph=label switch
+            {
+                "LEFT" or "RIGHT" or "GAS" or "BRAKE" or "LIGHT" or "FIX" or "VIEW" or "BOOST" => label,
+                "USE" => "Vehicle", "EXIT" => "BtnExit", "HORN" => "Master",
+                "JUMP" => "Jump", "AIM" or "FIRE" => "Combat", _ => null
+            };
+            bool large=label=="LEFT" || label=="RIGHT" || label=="GAS" || label=="BRAKE";
+            if (glyph!=null)
+            {
+                Sign.Add(panel,glyph,panel.sizeDelta.x*.5f);
+                var icon=(RectTransform)panel.Find("Icon");
+                if (large) icon.localScale=Vector3.one*1.68f;
+                else icon.anchoredPosition+=Vector2.up*9;
+            }
+            if (!large)
+                UIBuilderHelper.CreateText(panel,"Txt",label,14,TextAnchor.MiddleCenter,Color.white,
+                    Vector2.zero,Vector2.one,Vector2.zero,glyph==null?Vector2.zero:new Vector2(0,-26));
         }
 
         private void BuildFullMapPanel(Transform root)
@@ -399,6 +431,9 @@ namespace ProjectFreedom.UI
                 if (_touchRoot != null && _touchRoot.activeSelf)
                 {
                     bool inVehicle = input.CurrentMap == InputActionMapMode.Vehicle;
+                    var car=_vehInteraction ? _vehInteraction.CurrentVehicle : _raceManager?.PlayerVehicle;
+                    _fix.SetActive(inVehicle && car && car.Condition<100);
+                    _use.SetActive(!inVehicle && _vehInteraction && _vehInteraction.NearbyVehicle);
                     if (_touchVehicleGroup.activeSelf && !inVehicle)
                         _tGas = _tBrake = _tLeft = _tRight = _tHandbrake = _tBoost = false;
                     if (_touchFootGroup != null) _touchFootGroup.SetActive(!inVehicle);
@@ -423,6 +458,22 @@ namespace ProjectFreedom.UI
             if (_fpsText != null) _fpsText.text = _fpsDisplay;
 
             RefreshHudText();
+        }
+
+        private void DrivingStatus(VehicleController car,bool canExit)
+        {
+            if (!car) { _bottomRightStats.text=""; return; }
+            string condition=car.Disabled ? "STALL" : $"Car {Mathf.CeilToInt(car.Condition)}%";
+            string lights=car.LightsOn ? "  /  Lights" : "";
+            string data=$"{car.CurrentSpeedKmh:F0} KM/H   /   {condition}\nBoost {car.BoostEnergy:P0}{lights}";
+            string hint=canExit ? "[E] Exit   [V] Cam   [R] Reset" : "[V] Cam   [R] Reset";
+            if (car.Condition<100)
+            {
+                string key=_touchEnabled?"FIX":"F";
+                hint=car.RepairProgress>0 ? $"Repairing   {car.RepairProgress:P0}" :
+                    car.CurrentSpeedKmh>3 ? "Stop to repair" : $"Hold {key} to repair";
+            }
+            _bottomRightStats.text=_touchEnabled && car.Condition>=100 ? data : data+"\n"+hint;
         }
 
         private void RefreshHudText()
@@ -500,7 +551,7 @@ namespace ProjectFreedom.UI
             {
                 var v = _vehInteraction.CurrentVehicle;
                 _crosshair.SetActive(false);
-                _bottomRightStats.text = _touchEnabled ? $"{v.CurrentSpeedKmh:F0} KM/H   /   Boost {v.BoostEnergy:P0}" : $"{v.CurrentSpeedKmh:F0} KM/H\nBoost: {Mathf.RoundToInt(v.BoostEnergy * 100)}%\n[E] Exit | [V] Cam | [R] Reset";
+                DrivingStatus(v,true);
                 _contextCenterText.text = "";
             }
             else if (_raceManager != null)
@@ -511,7 +562,7 @@ namespace ProjectFreedom.UI
                 var racer = _raceManager.Tracker?.GetRacer("player");
                 _contextCenterText.text = playerVeh && racer != null && _raceManager.IsRaceRunning
                     ? RacePrompt(playerVeh.transform, kmh, racer) : "";
-                _bottomRightStats.text = _touchEnabled ? $"{kmh:F0} KM/H" : $"{kmh:F0} KM/H\n[V] Cam | [R] Reset";
+                DrivingStatus(playerVeh,false);
             }
             else
             {

@@ -28,6 +28,40 @@ namespace ProjectFreedom.Core
             ScreenCapture.CaptureScreenshot(Path.Combine(_outDir,name+".png"));
         }
 
+        private IEnumerator StreetAudit(StringBuilder sb)
+        {
+            var gm=GameManager.Instance;
+            gm.PauseGame();
+            yield return null;
+            GameObject.Find("ToggleTouch").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+            gm.ResumeGame();
+            var walker=FindFirstObjectByType<Player.PlayerController>();
+            walker.TeleportTo(new Vector3(21,.35f,1));
+            walker.transform.rotation=Quaternion.identity;
+            FindFirstObjectByType<CameraSystem.CameraController>().SetTarget(walker.transform,false);
+            yield return new WaitForSeconds(1);
+            Snapshot("Crests");
+            yield return new WaitForSeconds(.4f);
+            var link=FindFirstObjectByType<VehicleInteraction>();
+            var car=link.FindNearestVehicle();
+            link.EnterVehicle(car);
+            var body=car.GetComponent<Rigidbody>();
+            body.position=new Vector3(8.6f,.08f,25);
+            body.rotation=Quaternion.identity;
+            yield return new WaitForSeconds(.65f);
+            InputManager.Instance.TriggerLights();
+            yield return new WaitForSeconds(.35f);
+            Snapshot("TouchDrive");
+            yield return new WaitForSeconds(.4f);
+            body.linearVelocity=Vector3.forward*29;
+            yield return new WaitForSeconds(.54f);
+            Snapshot("StreetImpact");
+            sb.AppendLine($"StreetCondition={car.Condition:F1} Lights={car.LightsOn}");
+            yield return new WaitForSeconds(.8f);
+            Snapshot("AfterImpact");
+            yield return new WaitForSeconds(.3f);
+        }
+
         private IEnumerator Travel(StringBuilder sb)
         {
             var person=FindFirstObjectByType<Player.PlayerController>();
@@ -101,6 +135,7 @@ namespace ProjectFreedom.Core
             yield return new WaitForSeconds(1f);
             yield return MeasureAndCapture(sb,"Hub",65);
             yield return Travel(sb);
+            yield return StreetAudit(sb);
             // In-world challenges intentionally retain the current district. Start the
             // license check from the menu so the driver begins at the hub.
             GameManager.Instance.EnterMainMenu();

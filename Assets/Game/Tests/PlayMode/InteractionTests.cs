@@ -614,6 +614,124 @@ namespace ProjectFreedom.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator StreetFurnitureAndTouchService()
+        {
+            GameManager.Instance.EnterFreeRoam();
+            yield return Arrive(GameManager.SceneOpenWorld);
+            var link=Object.FindFirstObjectByType<ProjectFreedom.Vehicles.VehicleInteraction>();
+            var car=link.FindNearestVehicle();
+            link.EnterVehicle(car);
+            yield return EnableTouch();
+            var body=car.GetComponent<Rigidbody>();
+            var props=Object.FindObjectsByType<ProjectFreedom.World.LooseProp>(FindObjectsSortMode.None);
+            foreach(var name in new[]{"Recycling bin","Direction sign","Work barrier","Fence panel"})
+            {
+                var item=System.Array.Find(props,p=>p.name==name);
+                Assert.IsNotNull(item);
+                body.position=item.transform.position+new Vector3(0,.08f,-4);
+                body.rotation=Quaternion.identity;
+                body.angularVelocity=Vector3.zero;
+                body.linearVelocity=Vector3.forward*20;
+                yield return new WaitForSeconds(.47f);
+                Assert.IsTrue(item.Broken,name);
+            }
+            body.position=new Vector3(0,.08f,30);
+            body.rotation=Quaternion.identity;
+            body.angularVelocity=body.linearVelocity=Vector3.zero;
+            yield return new WaitForSeconds(.55f);
+            Assert.Less(car.Condition,100);
+            var fix=Hit("Touch_FIX");
+            Finger(4,fix,TouchPhase.Began);
+            yield return new WaitForSeconds(.45f);
+            Assert.Greater(car.RepairProgress,0);
+            GameManager.Instance.PauseGame();
+            yield return null;
+            Finger(4,fix,TouchPhase.Ended);
+            yield return null;
+            GameManager.Instance.ResumeGame();
+            yield return new WaitForSeconds(.2f);
+            Assert.AreEqual(0,car.RepairProgress);
+            Finger(5,fix,TouchPhase.Began);
+            yield return new WaitForSeconds(2.9f);
+            Finger(5,fix,TouchPhase.Ended);
+            Assert.AreEqual(100,car.Condition);
+            Assert.IsNull(GameObject.Find("Touch_FIX"));
+        }
+
+        [UnityTest]
+        public IEnumerator MirroredDriveAndDisplaySettingsPersist()
+        {
+            var gm=GameManager.Instance;
+            var old=JsonUtility.ToJson(gm.CurrentSave.settings);
+            try
+            {
+                var legacy=JsonUtility.FromJson<GameSettingsData>("{\"fullscreenMode\":1,\"resolutionWidth\":1366,\"resolutionHeight\":768}");
+                legacy.Sanitize();
+                Assert.AreEqual("WASD",legacy.drivingKeys);
+                Assert.AreEqual(1366,legacy.resolutionWidth);
+                Assert.AreEqual(1,legacy.fullscreenMode);
+                gm.CurrentSave.settings.leftHandedTouch=false;
+                gm.CurrentSave.settings.drivingKeys="WASD";
+                yield return Press("BtnSettings");
+                yield return Press("Controls");
+                float alpha=gm.CurrentSave.settings.touchOpacity;
+                yield return Press("Opacity");
+                yield return Press("Handedness");
+                yield return Press("DisplayKeys");
+                int mode=gm.CurrentSave.settings.fullscreenMode;
+                yield return Press("Window");
+                yield return Press("Resolution");
+                yield return Press("ApplyDisplay");
+                yield return Press("Bind0");
+                yield return KeyPress(Key.A);
+                Assert.AreEqual("WASD",gm.CurrentSave.settings.drivingKeys);
+                yield return KeyPress(Key.I);
+                var saved=gm.SaveService.LoadOrCreate().settings;
+                Assert.AreEqual("IASD",saved.drivingKeys);
+                Assert.AreEqual((mode+1)%3,saved.fullscreenMode);
+                Assert.AreEqual(gm.CurrentSave.settings.resolutionWidth,saved.resolutionWidth);
+                Assert.IsTrue(saved.leftHandedTouch);
+                Assert.AreNotEqual(alpha,saved.touchOpacity);
+                gm.EnterFreeRoam();
+                yield return Arrive(GameManager.SceneOpenWorld);
+                var link=Object.FindFirstObjectByType<ProjectFreedom.Vehicles.VehicleInteraction>();
+                var car=link.FindNearestVehicle();
+                link.EnterVehicle(car);
+                yield return EnableTouch();
+                var gas=Hit("Touch_GAS");
+                var steer=Hit("Touch_LEFT");
+                var boost=Hit("Touch_BOOST");
+                Assert.Less(gas.x,Screen.width*.5f);
+                Assert.Greater(steer.x,Screen.width*.5f);
+                Assert.Less(steer.x,Hit("Touch_RIGHT").x);
+                Finger(1,gas,TouchPhase.Began);
+                Finger(2,steer,TouchPhase.Began);
+                Finger(3,boost,TouchPhase.Began);
+                yield return new WaitForSeconds(.3f);
+                Assert.IsTrue(car.BoostInput && car.ThrottleInput==1 && car.SteerInput==-1);
+                Finger(3,boost,TouchPhase.Canceled);
+                yield return new WaitForSeconds(.2f);
+                Assert.IsFalse(car.BoostInput);
+                Assert.AreEqual(1,car.ThrottleInput);
+                Finger(1,gas,TouchPhase.Ended);
+                Finger(2,steer,TouchPhase.Ended);
+                yield return new WaitForSeconds(.2f);
+                Assert.AreEqual(0,car.ThrottleInput);
+                yield return Press("Touch_LIGHT",true);
+                Assert.IsTrue(car.LightsOn);
+                InputSystem.QueueStateEvent(keyboard,new KeyboardState(Key.I));
+                yield return new WaitForSeconds(.2f);
+                Assert.AreEqual(1,car.ThrottleInput);
+                InputSystem.QueueStateEvent(keyboard,new KeyboardState());
+            }
+            finally
+            {
+                gm.CurrentSave.settings=JsonUtility.FromJson<GameSettingsData>(old);
+                gm.SaveNow();
+            }
+        }
+
+        [UnityTest]
         public IEnumerator RaceControlsAndChallengeRestart()
         {
             yield return Press("BtnRacing");
@@ -718,16 +836,26 @@ namespace ProjectFreedom.Tests.PlayMode
             Finger(1, jump, TouchPhase.Ended);
             Assert.IsTrue(jumped);
             yield return null;
+            var link=Object.FindFirstObjectByType<ProjectFreedom.Vehicles.VehicleInteraction>();
+            var walker=Object.FindFirstObjectByType<ProjectFreedom.Player.PlayerController>();
+            var car=link.FindNearestVehicle();
+            walker.TeleportTo(new Vector3(-22,.5f,-23));
+            yield return new WaitForSeconds(.25f);
+            Assert.IsNull(GameObject.Find("Touch_USE"));
+            walker.TeleportTo(car.transform.position+Vector3.left*2f+Vector3.up*.4f);
+            yield return new WaitForSeconds(.25f);
             var use = Hit("Touch_USE");
             Finger(2, use, TouchPhase.Began);
-            bool used = false;
-            for (int i = 0; i < 4; i++)
-            {
-                yield return null;
-                used |= input.InteractPressed;
-            }
+            yield return new WaitForSeconds(.25f);
             Finger(2, use, TouchPhase.Ended);
-            Assert.IsTrue(used);
+            yield return null;
+            Assert.AreSame(car,link.CurrentVehicle);
+            Assert.AreEqual(InputActionMapMode.Vehicle,input.CurrentMap);
+            Assert.IsNull(GameObject.Find("Touch_USE"));
+            Assert.IsNull(GameObject.Find("Touch_FIX"));
+            yield return Press("Touch_EXIT",true);
+            Assert.IsFalse(link.IsInVehicle);
+            Assert.AreEqual(InputActionMapMode.OnFoot,input.CurrentMap);
         }
 
         [UnityTest]

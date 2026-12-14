@@ -15,7 +15,8 @@ namespace ProjectFreedom.Domain
         public bool vSync = false;
         public int resolutionWidth = 1280;
         public int resolutionHeight = 720;
-        public int fullscreenMode = 1;
+        public int fullscreenMode = 2;
+        public string drivingKeys = "WASD";
         public bool shadowsEnabled = false;
         public bool antiAliasing = false;
         public bool bloomEnabled = false;
@@ -70,6 +71,17 @@ namespace ProjectFreedom.Domain
         {
             renderScale = DomainMath.Clamp(renderScale, 0.5f, 1.0f);
             if (targetFps != 30 && targetFps != 60 && targetFps != 120) targetFps = 30;
+            if (fullscreenMode<0 || fullscreenMode>2) fullscreenMode=2;
+            if (string.IsNullOrEmpty(drivingKeys) || drivingKeys.Length!=4) drivingKeys="WASD";
+            for (int i=0;i<4;i++)
+            {
+                char c=drivingKeys[i];
+                if (c<'A' || c>'Z' || "EFHLMRV".IndexOf(c)>=0 || drivingKeys.IndexOf(c)!=i)
+                {
+                    drivingKeys="WASD";
+                    break;
+                }
+            }
             if (resolutionWidth < 640) resolutionWidth = 1280;
             if (resolutionHeight < 360) resolutionHeight = 720;
             viewDistance = DomainMath.Clamp(viewDistance, 100f, 600f);

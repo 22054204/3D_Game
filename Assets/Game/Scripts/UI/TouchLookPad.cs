@@ -9,6 +9,8 @@ namespace ProjectFreedom.UI
         private int _pointerId = int.MinValue;
         private Vector2 _lastPos;
 
+        private void OnApplicationFocus(bool focused) { if (!focused) OnDisable(); }
+        private void OnApplicationPause(bool paused) { if (paused) OnDisable(); }
         private void OnDisable() => _pointerId = int.MinValue;
 
         public void OnPointerDown(PointerEventData eventData)

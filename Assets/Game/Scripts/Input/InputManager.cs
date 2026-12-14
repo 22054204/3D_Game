@@ -304,6 +304,25 @@ namespace ProjectFreedom.Input
             }
         }
 
+        public static Key DriveKey(ProjectFreedom.Domain.GameSettingsData settings,int index)
+        {
+            var letters=settings?.drivingKeys;
+            if (letters==null || letters.Length!=4) letters="WASD";
+            return (Key)((int)Key.A+letters[index]-'A');
+        }
+
+        public static bool BindDriveKey(ProjectFreedom.Domain.GameSettingsData settings,int index,Key key)
+        {
+            if (index<0 || index>=4 || (int)key<(int)Key.A || (int)key>(int)Key.Z) return false;
+            var ch=(char)('A'+(int)key-(int)Key.A);
+            if ("EFHLMRV".IndexOf(ch)>=0) return false;
+            for(int i=0;i<4;i++) if (index!=i && DriveKey(settings,i)==key) return false;
+            var letters=(settings.drivingKeys??"WASD").ToCharArray();
+            letters[index]=ch;
+            settings.drivingKeys=new string(letters);
+            return true;
+        }
+
         private void ReadVehicle(Keyboard kb, Gamepad pad, ProjectFreedom.Domain.GameSettingsData settings)
         {
             HornPressed = _touchHorn || kb != null && kb.hKey.wasPressedThisFrame;
@@ -315,10 +334,10 @@ namespace ProjectFreedom.Input
 
             if (kb != null)
             {
-                if (kb.wKey.isPressed || kb.upArrowKey.isPressed) throttle = 1f;
-                if (kb.sKey.isPressed || kb.downArrowKey.isPressed) brake = 1f;
-                float kbSteer = (kb.dKey.isPressed || kb.rightArrowKey.isPressed ? 1f : 0f)
-                              - (kb.aKey.isPressed || kb.leftArrowKey.isPressed ? 1f : 0f);
+                if (kb[DriveKey(settings,0)].isPressed || kb.upArrowKey.isPressed) throttle = 1f;
+                if (kb[DriveKey(settings,1)].isPressed || kb.downArrowKey.isPressed) brake = 1f;
+                float kbSteer = (kb[DriveKey(settings,3)].isPressed || kb.rightArrowKey.isPressed ? 1f : 0f)
+                              - (kb[DriveKey(settings,2)].isPressed || kb.leftArrowKey.isPressed ? 1f : 0f);
                 if (Mathf.Abs(kbSteer) > 0.01f) steer = kbSteer;
             }
             if (pad != null)

@@ -1,5 +1,9 @@
 # Build Guide — Project Freedom
 
+## 0.12.0 / Touch controls and display preferences
+
+0.12.0 packaged tests require the new street audit and a separate output folder. Prior source ZIP and unpacked Windows files preserved at Builds/Archive/before-night-9a7c900.
+
 ## 0.12.0 / Street impacts and mission signs
 
 0.12.0 source only. Retain 0.11.0 until both packages are ready. No scene regeneration needed.

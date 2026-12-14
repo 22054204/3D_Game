@@ -7,9 +7,9 @@ Start from 9a7c900 on main. See PROJECT_STATE.json for test paths, the packaged 
 - [x] Preserve 0.11.0 and review the current player, saves, logs and tests.
 - [x] Replace the 14 solid-looking mission markers while keeping their existing triggers.
 - [x] Test speed-dependent street impacts, damage, recovery and capped effects.
-- [~] Test touch layout, simultaneous driving controls and desktop options.
-- [ ] Check fullscreen settings, migration and saved preferences.
-- [ ] Package the integrated changes and inspect actual player captures.
+- [x] Test touch layout, simultaneous driving controls and desktop options.
+- [x] Check fullscreen settings, migration and saved preferences.
+- [~] Package the integrated changes and inspect actual player captures.
 - [ ] Physical device acceptance, including sustained input and thermal performance.
 
 ## Full scope
@@ -37,7 +37,7 @@ Improve interactions between vehicles and the environment.
 - [x] Low-speed collisions should produce natural resistance.
 - [x] Broken streetlights should stop emitting light.
 - [x] Trees should resist normal collisions but selected trees should be breakable or uprootable during sufficiently powerful impacts.
-- [~] Benches, fences, signs, barriers, bins and other suitable props should have appropriate collision and destruction behavior.
+- [x] Benches, fences, signs, barriers, bins and other suitable props should have appropriate collision and destruction behavior.
 - [~] Add collision sounds, debris, sparks and dust where appropriate.
 - [ ] Vehicle-to-vehicle collisions should feel natural.
 - [~] Prevent vehicles and characters from clipping through solid objects.
@@ -51,47 +51,47 @@ Verify that the previous acceleration camera-shake fix remains effective during 
 Redesign the mobile gameplay controls using a professional, transparent, landscape-friendly HUD.
 
 Driving controls:
-- [ ] Left and right steering arrows on the bottom-left.
-- [ ] Accelerator and brake/reverse buttons on the bottom-right.
-- [ ] Handbrake and boost buttons.
-- [ ] Enter/exit vehicle button.
-- [ ] Horn and headlight controls.
-- [ ] Camera-switch button.
+- [x] Left and right steering arrows on the bottom-left.
+- [x] Accelerator and brake/reverse buttons on the bottom-right.
+- [x] Handbrake and boost buttons.
+- [x] Enter/exit vehicle button.
+- [~] Horn and headlight controls.
+- [x] Camera-switch button.
 - [ ] Combat button when supported by the current vehicle or game mode.
-- [ ] Speedometer, minimap, navigation, race position and lap information.
+- [~] Speedometer, minimap, navigation, race position and lap information.
 
 Walking controls:
-- [ ] Virtual joystick or directional controls on the left.
-- [ ] Camera movement by dragging on the right.
-- [ ] Sprint, jump, interaction, aim and combat buttons.
-- [ ] Context-sensitive vehicle entry button.
-- [ ] Health, shield and equipment indicators.
+- [x] Virtual joystick or directional controls on the left.
+- [x] Camera movement by dragging on the right.
+- [~] Sprint, jump, interaction, aim and combat buttons.
+- [x] Context-sensitive vehicle entry button.
+- [~] Health, shield and equipment indicators.
 
 Technical requirements:
-- [ ] Support simultaneous multi-touch inputs.
-- [ ] Allow steering while accelerating, braking, boosting or performing other supported actions.
-- [ ] Prevent stuck inputs when touches are released, interrupted or cancelled.
-- [ ] Automatically switch HUD layouts between walking and driving.
-- [ ] Make button size, transparency, sensitivity and control layout configurable.
-- [ ] Support left-handed control layouts where practical.
-- [ ] Respect Android safe areas, notches and different aspect ratios.
-- [ ] Hide unnecessary mobile controls when playing with keyboard and mouse.
-- [ ] Preserve existing desktop controls and support configurable key bindings.
+- [x] Support simultaneous multi-touch inputs.
+- [x] Allow steering while accelerating, braking, boosting or performing other supported actions.
+- [~] Prevent stuck inputs when touches are released, interrupted or cancelled.
+- [x] Automatically switch HUD layouts between walking and driving.
+- [~] Make button size, transparency, sensitivity and control layout configurable.
+- [x] Support left-handed control layouts where practical.
+- [~] Respect Android safe areas, notches and different aspect ratios.
+- [x] Hide unnecessary mobile controls when playing with keyboard and mouse.
+- [~] Preserve existing desktop controls and support configurable key bindings.
 
 ## 4. Fullscreen by default
 
 Windows:
-- [ ] Fresh installations should launch in fullscreen by default.
-- [ ] Add Fullscreen, Borderless and Windowed display settings.
-- [ ] Support Alt+Enter where appropriate.
-- [ ] Persist the player's selected resolution and display mode.
-- [ ] Ensure all menus and HUD elements scale correctly.
+- [~] Fresh installations should launch in fullscreen by default.
+- [x] Add Fullscreen, Borderless and Windowed display settings.
+- [~] Support Alt+Enter where appropriate.
+- [x] Persist the player's selected resolution and display mode.
+- [~] Ensure all menus and HUD elements scale correctly.
 
 Android:
-- [ ] Default to immersive landscape fullscreen.
-- [ ] Hide system navigation and status bars where supported.
-- [ ] Handle different resolutions, aspect ratios and display cutouts.
-- [ ] Ensure controls do not overlap or extend beyond the usable screen.
+- [~] Default to immersive landscape fullscreen.
+- [~] Hide system navigation and status bars where supported.
+- [~] Handle different resolutions, aspect ratios and display cutouts.
+- [~] Ensure controls do not overlap or extend beyond the usable screen.
 
 # PHASE 2 — Create a living open world
 

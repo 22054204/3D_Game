@@ -150,7 +150,7 @@ namespace ProjectFreedom.Settings
             QualitySettings.vSyncCount = settings.vSync ? 1 : 0;
             Application.targetFrameRate = settings.vSync ? -1 : settings.targetFps;
 
-            if (applyResolution && !Application.isMobilePlatform)
+            if (applyResolution && !Application.isEditor && !Application.isMobilePlatform)
             {
                 var mode = settings.fullscreenMode switch
                 {
