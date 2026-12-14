@@ -1,5 +1,18 @@
 # Performance Report — Project Freedom
 
+## 0.10.0 / Archived offline test release, 14 December 2026
+
+Windows ZIP 19cb87f, Intel Iris Xe, Direct3D 11, 15,931 MB system RAM, Low at 1280 x 720 with 0.70 render scale and 30 fps cap. All sampled windows averaged 30.0 fps. These are steady samples, excluding loads and screenshots.
+
+| Sample | Frames | Seconds | p95 ms | Worst ms |
+| --- | ---: | ---: | ---: | ---: |
+| Race, 5 gates | 600 | 20.02 | 33.53 | 33.92 |
+| Survival | 360 | 12.01 | 33.44 | 34.06 |
+| Desert | 90 | 3.00 | 33.42 | 33.45 |
+| Urban | 90 | 3.00 | 33.46 | 33.52 |
+
+Unity allocation readings were 66.6 to 72.4 MiB. Process memory, CPU/GPU costs, sustained mobile performance and thermal limits remain unmeasured. First OpenWorld scene wait was 356.5 ms. Startup samples rose from 1% at 3.694 s to 100% at 4.219 s on this run. The sampled audio output was nonzero in both menu and play. The inactive track paused after the fade. See Windows-evidence/smoke_metrics.txt for the full series.
+
 ## 0.10.0 / Player review fixes
 
 064320c preliminary Iris Xe 720p Low sample reached 29.7 FPS over 600 circuit frames and 30 over 360 combat frames. Worst race frame 127.21 ms. Revised audit separates grid screenshot capture from timed driving and samples audio repeatedly.

@@ -1,5 +1,9 @@
 # Known Issues & Blockers
 
+## 0.10.0 / Archived offline test release, 14 December 2026
+
+The packaged Challenges and Credits menus contain two misencoded separators. A short Windows input injection could not verify sustained walking. Test a held W and the mobile overlay stick on hardware. Verify Android update, save migration, audio, simultaneous gestures, safe area, heat and frame times on a physical phone. Both Unity build logs reported a temporary allocator warning at editor shutdown after successful builds. No corresponding runtime exception was observed in Windows. The scenery, traffic and character motion are stylized and procedural. Ambient vehicles follow decorative paths.
+
 ## 0.10.0 / Player review fixes
 
 The 064320c audit started the training mission in place after the desert walk and only cleared 2/4. A normal hub launch passed all four. The audit now returns through the menu. The first Windows build log ended with a temporary allocator warning at Editor shutdown. Check separately for runtime errors.

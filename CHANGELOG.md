@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.0 / Archived offline test release, 14 December 2026
+
+Archived the revised Windows and Android players and matching source from 19cb87f, plus 40 images, metrics, test logs, instructions and offline credits. Keep the earlier Windows review candidate, 0.9.1 players and player saves intact.
+
 ## 0.10.0 / Player review fixes
 
 Reframed the Garage and on-foot cameras, moved turns off the car, coloured sleeves to match outfits, fitted the menu artwork, detailed shop fronts and rear lights, added ramp markings and solid farm buildings. The smoke check now requires a complete, saved license run from the hub.

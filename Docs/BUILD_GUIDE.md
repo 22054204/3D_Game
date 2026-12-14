@@ -1,5 +1,17 @@
 # Build Guide — Project Freedom
 
+## 0.10.0 / Archived offline test release, 14 December 2026
+
+The local test release is in Builds/Archive/v0.10.0/ from Unity 6000.3.30f1 with -ReuseScenes. REVISION.txt and the source ZIP comment identify 19cb87fc2e0b8f8fa39198a872030520e3f0fe9a. Preserve this directory. Extract the entire Windows ZIP and open ProjectFreedom.exe. On Android 7.1+ ARM64, open the APK and choose Update over 0.9.1. Keep the installed copy if the phone rejects the update. See PLAYING_0.10.md.
+
+| Artifact | Bytes | SHA256 |
+| --- | ---: | --- |
+| ProjectFreedom-Windows-x64.zip | 53,499,031 | DEF4DFEFE810F0A398B3432F03AC22020BE6399A90FC21408588691CFBF4FDAA |
+| ProjectFreedom.apk | 49,544,557 | 7B5B1648AF01072D1BEF3A32F83BB6759231B196A071E4939F5C21F7A4152539 |
+| ProjectFreedom-Source.zip | 26,019,670 | 86219AA199D7B1DCD879622DDECE52180132A34811F72D9CD90F1EACAE1A18AF |
+
+All three archives passed ZIP integrity checks and include the music attribution. APK inspection verified com.projectfreedom.game 0.10.0 (3), minimum API 25, target 36, ARM64 IL2CPP, v2 debug signature matching 0.9.1 and no INTERNET permission. See package-Android.txt. ADB listed no hardware.
+
 ## 0.10.0 / Player review fixes
 
 Keep Builds/Archive/horizon-0.10.0 as the 064320c Windows review candidate. Use Builds/Archive/v0.10.0 for the revised player pair. Preserve prior saves and builds.

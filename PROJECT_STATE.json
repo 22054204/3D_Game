@@ -5,7 +5,7 @@
   "repositoryVisibility": "PRIVATE",
   "workspacePath": "C:\\Users\\KIIT\\Downloads\\3D_Game",
   "branch": "main",
-  "lastPushedCommit": "064320c",
+  "lastPushedCommit": "19cb87f",
   "unityVersion": "6000.3.30f1",
   "unityExecutable": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.3.30f1\\Editor\\Unity.exe",
   "renderPipeline": "URP 17.3.0",
@@ -14,7 +14,7 @@
     "android": "IL2CPP (arm64-v8a, minSdk 25, targetSdk 36)"
   },
   "currentVersion": "0.10.0",
-  "releaseClassification": "Player review fixes",
+  "releaseClassification": "Archived offline test release, 14 December 2026",
   "activeBackgroundProcess": null,
   "v02AndroidApk": {
     "path": "Builds/Archive/v0.2/ProjectFreedom.apk",
@@ -193,6 +193,12 @@
       "failed": 0,
       "skipped": 0,
       "xml": "TestResults/Horizon-final/results.xml"
+    },
+    "horizonPlayers": {
+      "revision": "19cb87f",
+      "windows": "Builds/Archive/v0.10.0/Windows-evidence/smoke_metrics.txt",
+      "android": "Builds/Archive/v0.10.0/package-Android.txt",
+      "checksums": "Builds/Archive/v0.10.0/SHA256SUMS.txt"
     }
   },
   "preservedArtifacts": {
@@ -293,6 +299,51 @@
         "sizeBytes": 364634,
         "sha256": "22DB28E66D722C3B48CFA3C4540F08640EA6AAEC3540C88524DC1543B9619D30"
       }
+    },
+    "input091": {
+      "sourceCommit": "ac898b3fd265c8917739ccb79fcbc53b2ae88608",
+      "windows": {
+        "path": "Builds/Archive/ui-input-fix/ProjectFreedom-Windows-x64.zip",
+        "sizeBytes": 37252729,
+        "sha256": "1C52DD1978180212C0F9F0B704C9E23E842B503CED0D092A9F4D88131EF895C3",
+        "builtLocal": "2026-12-13T21:56:01+05:30",
+        "evidence": "Builds/Archive/ui-input-fix/Windows-evidence/index.html",
+        "log": "Builds/Archive/ui-input-fix/Windows-evidence/player.log",
+        "mouseNavigationVerified": true,
+        "keyboardDetected": true,
+        "keyboardMovementVerified": false,
+        "physicalKeyboardTestPending": true
+      },
+      "android": {
+        "path": "Builds/Archive/ui-input-fix/ProjectFreedom.apk",
+        "sizeBytes": 33522276,
+        "sha256": "5517BD944B7D1AAD2E0920E12A5017D50F40234260F178B5760C26555D6CBCA6",
+        "builtLocal": "2026-12-13T22:15:38+05:30",
+        "package": "com.projectfreedom.game",
+        "versionName": "0.9.1",
+        "versionCode": 2,
+        "abi": "arm64-v8a",
+        "minSdk": 25,
+        "targetSdk": 36,
+        "landscape": true,
+        "requestsInternet": false,
+        "apksignerV2": true,
+        "certificate": "Android Debug",
+        "matchesPreviousSigner": true,
+        "physicalDeviceTested": false,
+        "verification": "Builds/Archive/ui-input-fix/apk-check.txt"
+      },
+      "source": {
+        "path": "Builds/Archive/ui-input-fix/ProjectFreedom-Source.zip",
+        "sizeBytes": 382567,
+        "sha256": "FBC74669B37E4F86A7EA8294CD2D19889EF2367B150EAE8F401BCAD2540E1A00",
+        "builtLocal": "2026-12-13T21:53:31+05:30"
+      }
+    },
+    "source02": {
+      "path": "Builds/Archive/v0.2/ProjectFreedom-Source.zip",
+      "commit": "7e382a3",
+      "sha256": "5B8910511AE74A91B7D1EA9AC8F3A5C3D8E1BB266136DD86210516E5AE19779F"
     }
   },
   "blockers": [
@@ -301,7 +352,7 @@
   ],
   "nextPendingTask": {
     "step": 1,
-    "action": "Package Windows and Android from this revision and check actual ZIP, APK, sound, saved progress, controls, screenshots and performance."
+    "action": "Fix the two menu separators, verify dragging the stick through the UI, and show challenge and replay terms before entering world beacons. Bundle these with the next gameplay batch."
   },
   "revisionNote": "lastPushedCommit records the base before this checkpoint. Use git log -1 and git rev-parse origin/main for current revisions.",
   "sourceArchive": {
@@ -310,33 +361,34 @@
     "checksumPath": "Builds/ProjectFreedom-Source.zip.sha256"
   },
   "releaseSource": {
-    "path": "Builds/Archive/v0.2/ProjectFreedom-Source.zip",
-    "commit": "7e382a3",
-    "sha256": "5B8910511AE74A91B7D1EA9AC8F3A5C3D8E1BB266136DD86210516E5AE19779F"
+    "path": "Builds/Archive/v0.10.0/ProjectFreedom-Source.zip",
+    "sizeBytes": 26019670,
+    "sha256": "86219AA199D7B1DCD879622DDECE52180132A34811F72D9CD90F1EACAE1A18AF",
+    "builtLocal": "2026-12-14T07:44:51+05:30",
+    "commit": "19cb87fc2e0b8f8fa39198a872030520e3f0fe9a"
   },
-  "postReleaseChanges": "Both players include the driving changes in a3e2ff2, native input and UI fixes, short press handling and middle-click pause.",
+  "postReleaseChanges": "None at packaging. See git log 19cb87f..HEAD for later source work.",
   "latestPlayerBuild": {
-    "sourceCommit": "ac898b3fd265c8917739ccb79fcbc53b2ae88608",
+    "sourceCommit": "19cb87fc2e0b8f8fa39198a872030520e3f0fe9a",
     "windows": {
-      "path": "Builds/Archive/ui-input-fix/ProjectFreedom-Windows-x64.zip",
-      "sizeBytes": 37252729,
-      "sha256": "1C52DD1978180212C0F9F0B704C9E23E842B503CED0D092A9F4D88131EF895C3",
-      "builtLocal": "2026-12-13T21:56:01+05:30",
-      "evidence": "Builds/Archive/ui-input-fix/Windows-evidence/index.html",
-      "log": "Builds/Archive/ui-input-fix/Windows-evidence/player.log",
+      "path": "Builds/Archive/v0.10.0/ProjectFreedom-Windows-x64.zip",
+      "sizeBytes": 53499031,
+      "sha256": "DEF4DFEFE810F0A398B3432F03AC22020BE6399A90FC21408588691CFBF4FDAA",
+      "builtLocal": "2026-12-14T07:45:49+05:30",
+      "evidence": "Builds/Archive/v0.10.0/Windows-evidence/index.html",
+      "log": "Builds/Archive/v0.10.0/Windows-evidence/player.log",
       "mouseNavigationVerified": true,
-      "keyboardDetected": true,
       "keyboardMovementVerified": false,
       "physicalKeyboardTestPending": true
     },
     "android": {
-      "path": "Builds/Archive/ui-input-fix/ProjectFreedom.apk",
-      "sizeBytes": 33522276,
-      "sha256": "5517BD944B7D1AAD2E0920E12A5017D50F40234260F178B5760C26555D6CBCA6",
-      "builtLocal": "2026-12-13T22:15:38+05:30",
+      "path": "Builds/Archive/v0.10.0/ProjectFreedom.apk",
+      "sizeBytes": 49544557,
+      "sha256": "7B5B1648AF01072D1BEF3A32F83BB6759231B196A071E4939F5C21F7A4152539",
+      "builtLocal": "2026-12-14T08:02:54+05:30",
       "package": "com.projectfreedom.game",
-      "versionName": "0.9.1",
-      "versionCode": 2,
+      "versionName": "0.10.0",
+      "versionCode": 3,
       "abi": "arm64-v8a",
       "minSdk": 25,
       "targetSdk": 36,
@@ -346,13 +398,13 @@
       "certificate": "Android Debug",
       "matchesPreviousSigner": true,
       "physicalDeviceTested": false,
-      "verification": "Builds/Archive/ui-input-fix/apk-check.txt"
+      "verification": "Builds/Archive/v0.10.0/package-Android.txt"
     },
     "source": {
-      "path": "Builds/Archive/ui-input-fix/ProjectFreedom-Source.zip",
-      "sizeBytes": 382567,
-      "sha256": "FBC74669B37E4F86A7EA8294CD2D19889EF2367B150EAE8F401BCAD2540E1A00",
-      "builtLocal": "2026-12-13T21:53:31+05:30"
+      "path": "Builds/Archive/v0.10.0/ProjectFreedom-Source.zip",
+      "sizeBytes": 26019670,
+      "sha256": "86219AA199D7B1DCD879622DDECE52180132A34811F72D9CD90F1EACAE1A18AF",
+      "builtLocal": "2026-12-14T07:44:51+05:30"
     }
   },
   "inputIncident": {
@@ -364,7 +416,7 @@
     "firstWindowsCandidate": "The 9a81151 ZIP restored Settings, mute, Free Roam and camera rotation under desktop automation. Keyboard injection did not establish movement or pause. Preserved in Builds/Archive/ui-input-fix/windows-candidate-9a81151.",
     "windowsResults": "Windows desktop automation launched the fresh ZIP extraction in TestResults/P0-Windows/Windows with no debug arguments. Clicks opened Settings, Racing, Combat, Challenges, Garage, Stats and Help. Next Vehicle changed the preview. New Game displayed the prompt and Cancel kept progress. Continue and Free Roam entered the world. A mouse action rotated the camera and changed ammo from 18 to 17. Middle click opened Pause, Resume returned to play, and the on-screen Jump, Pause and Map buttons responded with the touch overlay enabled. A waypoint appeared. Circuit selection, restart, combat deployment, Save & Return and Exit worked. The player log showed native devices and clean shutdown. Original Windows save and backup hashes matched after restoring the pre-test files.",
     "limitations": "The Windows player detected a keyboard. Injected W, Escape and Down did not produce an observable response. Unity PlayMode keyboard tests passed. Hold WASD, press Space and Esc, and test arrow keys and Enter with a physical keyboard. Middle click opens Pause without a keyboard. The on-screen Jump button worked but ammo text appeared behind it. On the circuit, the idle car advanced with rivals behind it. Check rival contact and vehicle input manually. Neither desktop overlay clicks nor simulated multi-touch establish Android hardware support. No phone or emulator was available. Verify offline launch, multi-touch, sensors, safe areas and saves on the phone before closing KI-011.",
-    "status": "User confirmed tested 0.9.1 functionality. Roadmap resumed. Retain native-only guard and recheck on each device."
+    "status": "User confirmed 0.9.1. Windows 0.10.0 mouse navigation verified. Sustained physical keyboard and phone checks pending."
   },
   "horizon": [
     {
@@ -386,6 +438,11 @@
       "base": "064320c",
       "changes": "Reframed the Garage and on-foot cameras, moved turns off the car, coloured sleeves to match outfits, fitted the menu artwork, detailed shop fronts and rear lights, added ramp markings and solid farm buildings. The smoke check now requires a complete, saved license run from the hub.",
       "tests": "TestResults/Horizon-final/results.xml passed 27/27 targeted tests in 112.17 s. Horizon-license2 passed the isolated four-gate test in 10.72 s. The earlier license diagnostic used an unavailable contact method, replaced with a nonallocating overlap query. CLI test startup can log absent listeners before the first generated scene loads."
+    },
+    {
+      "base": "19cb87f",
+      "changes": "Archived the revised Windows and Android players and matching source from 19cb87f, plus 40 images, metrics, test logs, instructions and offline credits. Keep the earlier Windows review candidate, 0.9.1 players and player saves intact.",
+      "tests": "Integrated PlayMode 38/38, then 27/27 targeted PlayMode on the revised build including the physical training gates. Pure C# suite 7/7 at integration. These suites overlap. See PlayMode-integrated.xml, PlayMode-final.xml and Domain-results.txt. The packaged audit from TestResults/Smoke-20261214-074554-DEF4DFEF used isolated progress and scripted inputs. It recorded six startup samples, all districts, four training gates, completion saved (250 to 400 CR), a race, survival, Garage and Low / Medium / High / Low preset switching. District visits and car entry were scripted. See Windows-evidence/index.html.\n\nSeparate Windows launch without audit flags loaded the existing level 4 profile. Mouse navigation, slider persistence, camera, quality switch, Jump, Fire, Pause, lesson skip, return to menu and three Garage previews worked. The original save and backup were restored and matched their pre-test hashes. An injected brief W press and short mouse drags did not demonstrate sustained movement in the native player. Held W and simulated multitouch passed in PlayMode. No physical phone or keyboard verification in this run."
     }
   ]
 }
