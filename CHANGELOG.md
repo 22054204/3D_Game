@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.0 / Windows and Android city preview
+
+Archived 0.13.0 code 6 for Windows and Android from a4af7b8. New street physics, commuters, patrol alerts, crossing pedestrians, adjustable day and weather, and the west canal are playable offline. See Docs/PLAYING_0.13.md and the 35-image gallery.
+
 ## 0.13.0 / Packaged city verified on Windows
 
 Windows 0.13.0 at a4af7b8 passed the packaged route. Inspect 35 captures in Builds/Archive/v0.13.0/Windows-evidence/index.html. Matching source and seven test XML files are in the same versioned archive.

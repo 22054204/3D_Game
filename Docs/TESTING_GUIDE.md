@@ -1,5 +1,9 @@
 # Testing Guide — Project Freedom
 
+## 0.13.0 / Windows and Android city preview
+
+17 distinct PlayMode cases passed on their latest runs. City-climate 6/6 and City-integrated 5/5 include the automated license driver, four physical gates, road tokens, weather settings, rain and light changes, both bridges, water drag, chase stability and pursuit recovery. Earlier City-patrol failed one brittle pedestrian lookup. City-search then passed 3/3 with stable IDs. See TestResults/City-*/results.xml. PowerShell 7.7 ran BuildScripts/Test-SaveUpgrade.ps1 with the verified Windows ZIP assemblies for 0.11.0, 0.12.0 and 0.13.0. Two synthetic profiles each passed two migration passes with unchanged progression, keys, audio, garage and reward claims. System.Text.Json carries the fields into the production domain migrator in memory. This does not test Unity JsonUtility or an OS-level device upgrade. Version 0.13.0 code 6 passed v2 verification with one debug signer, Android ARM64 IL2CPP, min SDK 25, target 36 and no INTERNET permission. Package ID com.projectfreedom.game and certificate SHA256 857bd9dec3c9d781f2f7d9cb5479f46c50f1d898c9bbd2daf13a44a2b15a34bf matched 0.12.0. All three archives passed CRC and music credit checks and have recorded SHA256 digests. Source ZIP comment matches a4af7b8068fed37a2b4f1f8b123f7f08f0da26b0.
+
 ## 0.13.0 / Packaged city verified on Windows
 
 Windows ZIP 1C87684857B82E750214D18032F88EA8D484976E62691D051EA875B62105C11B passed Test-WindowsPlayer.ps1 from a fresh extraction with a disposable profile. A staged lamp collision gave condition 82.6% and level one. Recorded 11 residents including the post officer, six commuter cars and two patrols. Water contact, clearing rain, four training gates with save, five race gates, survival activation, 18 garage choices, Finch purchase and delivery, and the 75 CR token passed. Reviewed TouchDrive, RainPatrol, NightCity, Shallows and Bridge captures. Scripted inputs only.

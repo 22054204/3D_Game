@@ -5,7 +5,7 @@
   "repositoryVisibility": "PRIVATE",
   "workspacePath": "C:\\Users\\KIIT\\Downloads\\3D_Game",
   "branch": "main",
-  "lastPushedCommit": "a4af7b8",
+  "lastPushedCommit": "fc2dacb",
   "unityVersion": "6000.3.30f1",
   "unityExecutable": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.3.30f1\\Editor\\Unity.exe",
   "renderPipeline": "URP 17.3.0",
@@ -14,7 +14,7 @@
     "android": "IL2CPP (arm64-v8a, minSdk 25, targetSdk 36)"
   },
   "currentVersion": "0.13.0",
-  "releaseClassification": "Packaged city verified on Windows",
+  "releaseClassification": "Windows and Android city preview",
   "activeBackgroundProcess": null,
   "v02AndroidApk": {
     "path": "Builds/Archive/v0.2/ProjectFreedom.apk",
@@ -448,6 +448,27 @@
         "sha256": "DDC440B56523F1A0938456A46B404DD1ECB016BF561ADE0A442ABADFE667AFF0",
         "builtLocal": "2026-12-14T13:01:31+05:30"
       }
+    },
+    "night012": {
+      "sourceCommit": "8f95afc72a70665c76fb891db6492b2c5973f59a",
+      "windows": {
+        "path": "Builds/Archive/v0.12.0/ProjectFreedom-Windows-x64.zip",
+        "sizeBytes": 53520946,
+        "sha256": "45842104A29AABEBDE46EE254BC06BF2F730AAA34A5EC139CC918497BD87E273",
+        "builtLocal": "2026-12-14T23:32:02+05:30"
+      },
+      "android": {
+        "path": "Builds/Archive/v0.12.0/ProjectFreedom.apk",
+        "sizeBytes": 50210385,
+        "sha256": "C463AA68BA4061E90613C80A4E7C851D3DDAB9C6D65B1FD71AAB42D554CBBDFC",
+        "builtLocal": "2026-12-14T23:50:45+05:30"
+      },
+      "source": {
+        "path": "Builds/Archive/v0.12.0/ProjectFreedom-Source.zip",
+        "sizeBytes": 26087001,
+        "sha256": "B83E49422847607762D7B72F85DD0E0D96172666E282D147D41E549C8AB5FCCF",
+        "builtLocal": "2026-12-14T23:28:29+05:30"
+      }
     }
   },
   "blockers": [
@@ -456,7 +477,7 @@
   ],
   "nextPendingTask": {
     "step": 1,
-    "action": "Verify the Android package identity and checksums, then finish the paired release report. Do not rebuild Windows."
+    "action": "Continue Phase 2. Run an accelerated multi-lap traffic test around the plaza and both return corridors. Log stopped durations, signal compliance, blocked turns and patrol rejoining before implementing safe rerouting and off-screen time-based traffic density. Keep the two patrols and validate the first driving lesson after each route change. Follow with pedestrian routines, district and weather expansion, then the original story and mission UI in Phase 3. See Docs/ROADMAP.md for Phases 4 to 8."
   },
   "revisionNote": "lastPushedCommit records the base before this checkpoint. Use git log -1 and git rev-parse origin/main for current revisions.",
   "sourceArchive": {
@@ -465,32 +486,32 @@
     "checksumPath": "Builds/ProjectFreedom-Source.zip.sha256"
   },
   "releaseSource": {
-    "path": "Builds/Archive/v0.12.0/ProjectFreedom-Source.zip",
-    "sizeBytes": 26087001,
-    "sha256": "B83E49422847607762D7B72F85DD0E0D96172666E282D147D41E549C8AB5FCCF",
-    "builtLocal": "2026-12-14T23:28:29+05:30",
-    "commit": "8f95afc72a70665c76fb891db6492b2c5973f59a"
+    "path": "Builds/Archive/v0.13.0/ProjectFreedom-Source.zip",
+    "sizeBytes": 26123575,
+    "sha256": "EE33C5FF1F5387449E8520DC406A13366FEAECA383214074580AFEB1B8FDB336",
+    "builtLocal": "2026-12-15T07:59:39+05:30",
+    "commit": "a4af7b8068fed37a2b4f1f8b123f7f08f0da26b0"
   },
-  "postReleaseChanges": "City work from 65fb8a0 in progress. Inspect git log 65fb8a0..HEAD.",
+  "postReleaseChanges": "Verification tools and documentation. See git log a4af7b8..HEAD.",
   "latestPlayerBuild": {
-    "sourceCommit": "8f95afc72a70665c76fb891db6492b2c5973f59a",
+    "sourceCommit": "a4af7b8068fed37a2b4f1f8b123f7f08f0da26b0",
     "windows": {
-      "path": "Builds/Archive/v0.12.0/ProjectFreedom-Windows-x64.zip",
-      "sizeBytes": 53520946,
-      "sha256": "45842104A29AABEBDE46EE254BC06BF2F730AAA34A5EC139CC918497BD87E273",
-      "builtLocal": "2026-12-14T23:32:02+05:30"
+      "path": "Builds/Archive/v0.13.0/ProjectFreedom-Windows-x64.zip",
+      "sizeBytes": 53535238,
+      "sha256": "1C87684857B82E750214D18032F88EA8D484976E62691D051EA875B62105C11B",
+      "builtLocal": "2026-12-15T08:02:56+05:30"
     },
     "android": {
-      "path": "Builds/Archive/v0.12.0/ProjectFreedom.apk",
-      "sizeBytes": 50210385,
-      "sha256": "C463AA68BA4061E90613C80A4E7C851D3DDAB9C6D65B1FD71AAB42D554CBBDFC",
-      "builtLocal": "2026-12-14T23:50:45+05:30"
+      "path": "Builds/Archive/v0.13.0/ProjectFreedom.apk",
+      "sizeBytes": 50261303,
+      "sha256": "7F9310E78AF5777A92C6B340C36C80E831B13226868EE37AA560F202500C0E11",
+      "builtLocal": "2026-12-15T08:16:28+05:30"
     },
     "source": {
-      "path": "Builds/Archive/v0.12.0/ProjectFreedom-Source.zip",
-      "sizeBytes": 26087001,
-      "sha256": "B83E49422847607762D7B72F85DD0E0D96172666E282D147D41E549C8AB5FCCF",
-      "builtLocal": "2026-12-14T23:28:29+05:30"
+      "path": "Builds/Archive/v0.13.0/ProjectFreedom-Source.zip",
+      "sizeBytes": 26123575,
+      "sha256": "EE33C5FF1F5387449E8520DC406A13366FEAECA383214074580AFEB1B8FDB336",
+      "builtLocal": "2026-12-15T07:59:39+05:30"
     }
   },
   "inputIncident": {
@@ -568,7 +589,7 @@
     "path": "Docs/ROADMAP.md",
     "base": "65fb8a0",
     "phase": 2,
-    "status": "Windows 0.13.0 at a4af7b8 passed the packaged route. Inspect 35 captures in Builds/Archive/v0.13.0/Windows-evidence/index.html. Matching source and seven test XML files are in the same versioned archive.",
+    "status": "Archived 0.13.0 code 6 for Windows and Android from a4af7b8. New street physics, commuters, patrol alerts, crossing pedestrians, adjustable day and weather, and the west canal are playable offline. See Docs/PLAYING_0.13.md and the 35-image gallery.",
     "tests": [
       "TestResults/Night-streets/results.xml",
       "TestResults/Night-controls/results.xml",
@@ -579,12 +600,13 @@
       "TestResults/City-patrol/results.xml",
       "TestResults/City-search/results.xml",
       "TestResults/City-climate/results.xml",
-      "TestResults/City-integrated/results.xml"
+      "TestResults/City-integrated/results.xml",
+      "TestResults/City-save-upgrade.txt"
     ],
     "playerCommit": "a4af7b8",
     "windowsRun": "TestResults/Smoke-20261215-080306-1C876848",
     "gallery": "Builds/Archive/v0.13.0/Windows-evidence/index.html",
-    "next": "Verify the Android package identity and checksums, then finish the paired release report. Do not rebuild Windows."
+    "next": "Continue Phase 2. Run an accelerated multi-lap traffic test around the plaza and both return corridors. Log stopped durations, signal compliance, blocked turns and patrol rejoining before implementing safe rerouting and off-screen time-based traffic density. Keep the two patrols and validate the first driving lesson after each route change. Follow with pedestrian routines, district and weather expansion, then the original story and mission UI in Phase 3. See Docs/ROADMAP.md for Phases 4 to 8."
   },
   "nightfall": [
     {
@@ -636,6 +658,14 @@
       "base": "a4af7b8",
       "changes": "Windows 0.13.0 at a4af7b8 passed the packaged route. Inspect 35 captures in Builds/Archive/v0.13.0/Windows-evidence/index.html. Matching source and seven test XML files are in the same versioned archive.",
       "tests": "Windows ZIP 1C87684857B82E750214D18032F88EA8D484976E62691D051EA875B62105C11B passed Test-WindowsPlayer.ps1 from a fresh extraction with a disposable profile. A staged lamp collision gave condition 82.6% and level one. Recorded 11 residents including the post officer, six commuter cars and two patrols. Water contact, clearing rain, four training gates with save, five race gates, survival activation, 18 garage choices, Finch purchase and delivery, and the 75 CR token passed. Reviewed TouchDrive, RainPatrol, NightCity, Shallows and Bridge captures. Scripted inputs only."
+    },
+    {
+      "base": "fc2dacb",
+      "changes": "Archived 0.13.0 code 6 for Windows and Android from a4af7b8. New street physics, commuters, patrol alerts, crossing pedestrians, adjustable day and weather, and the west canal are playable offline. See Docs/PLAYING_0.13.md and the 35-image gallery.",
+      "tests": "17 distinct PlayMode cases passed on their latest runs. City-climate 6/6 and City-integrated 5/5 include the automated license driver, four physical gates, road tokens, weather settings, rain and light changes, both bridges, water drag, chase stability and pursuit recovery. Earlier City-patrol failed one brittle pedestrian lookup. City-search then passed 3/3 with stable IDs. See TestResults/City-*/results.xml. PowerShell 7.7 ran BuildScripts/Test-SaveUpgrade.ps1 with the verified Windows ZIP assemblies for 0.11.0, 0.12.0 and 0.13.0. Two synthetic profiles each passed two migration passes with unchanged progression, keys, audio, garage and reward claims. System.Text.Json carries the fields into the production domain migrator in memory. This does not test Unity JsonUtility or an OS-level device upgrade. Version 0.13.0 code 6 passed v2 verification with one debug signer, Android ARM64 IL2CPP, min SDK 25, target 36 and no INTERNET permission. Package ID com.projectfreedom.game and certificate SHA256 857bd9dec3c9d781f2f7d9cb5479f46c50f1d898c9bbd2daf13a44a2b15a34bf matched 0.12.0. All three archives passed CRC and music credit checks and have recorded SHA256 digests. Source ZIP comment matches a4af7b8068fed37a2b4f1f8b123f7f08f0da26b0.",
+      "gallery": "Builds/Archive/v0.13.0/Windows-evidence/index.html",
+      "testReport": "Builds/Archive/v0.13.0/TEST-RESULTS.md",
+      "performance": "Windows 0.13.0 ZIP, Intel Iris Xe, D3D11, Low at 1280x720. All 13 short samples averaged 30.0 FPS at the cap. Window p95 values ranged from 33.34 to 33.47 ms and worst sampled frame was 34.07 ms. RainPatrol measured 33.40 ms p95 over 90 frames. Unity reported 66.7 to 75.1 MB allocated. First valley transition measured 432.1 ms. These are brief scripted samples, not sustained or Android results. Android package checks only."
     }
   ]
 }

@@ -1,12 +1,12 @@
 # Project Freedom development checklist
 
-Baseline 9a7c900 on main. Street checkpoint 4b388e9 and player checkpoint 8f95afc passed 15 distinct PlayMode tests on their latest runs. Windows ZIP passed its scripted audit. Android package checks passed. Player builds and source match 8f95afc. Windows evidence checkpoint 05e48e7. See PROJECT_STATE.json for test paths, the packaged revision and the current step. The Git log identifies the newest commit. [x] denotes verified work, [~] denotes partial work, [ ] denotes pending work. Original offline content only. Windows and Android are the primary targets. Keep optional LAN play deferred.
+Previous release 0.12.0 at 65fb8a0. Current release 0.13.0 at a4af7b8. Windows evidence fc2dacb. Android signature and ABI checked. See PROJECT_STATE.json for test paths, the packaged revision and the current step. The Git log identifies the newest commit. [x] denotes verified work, [~] denotes partial work, [ ] denotes pending work. Original offline content only. Windows and Android are the primary targets. Keep optional LAN play deferred.
 
 ## Handover
 
-Windows 0.13.0 at a4af7b8 passed the packaged route. Inspect 35 captures in Builds/Archive/v0.13.0/Windows-evidence/index.html. Matching source and seven test XML files are in the same versioned archive. Windows ZIP 1C87684857B82E750214D18032F88EA8D484976E62691D051EA875B62105C11B passed Test-WindowsPlayer.ps1 from a fresh extraction with a disposable profile. A staged lamp collision gave condition 82.6% and level one. Recorded 11 residents including the post officer, six commuter cars and two patrols. Water contact, clearing rain, four training gates with save, five race gates, survival activation, 18 garage choices, Finch purchase and delivery, and the 75 CR token passed. Reviewed TouchDrive, RainPatrol, NightCity, Shallows and Bridge captures. Scripted inputs only.
+Archived 0.13.0 code 6 for Windows and Android from a4af7b8. New street physics, commuters, patrol alerts, crossing pedestrians, adjustable day and weather, and the west canal are playable offline. See Docs/PLAYING_0.13.md and the 35-image gallery. 17 distinct PlayMode cases passed on their latest runs. City-climate 6/6 and City-integrated 5/5 include the automated license driver, four physical gates, road tokens, weather settings, rain and light changes, both bridges, water drag, chase stability and pursuit recovery. Earlier City-patrol failed one brittle pedestrian lookup. City-search then passed 3/3 with stable IDs. See TestResults/City-*/results.xml. PowerShell 7.7 ran BuildScripts/Test-SaveUpgrade.ps1 with the verified Windows ZIP assemblies for 0.11.0, 0.12.0 and 0.13.0. Two synthetic profiles each passed two migration passes with unchanged progression, keys, audio, garage and reward claims. System.Text.Json carries the fields into the production domain migrator in memory. This does not test Unity JsonUtility or an OS-level device upgrade. Version 0.13.0 code 6 passed v2 verification with one debug signer, Android ARM64 IL2CPP, min SDK 25, target 36 and no INTERNET permission. Package ID com.projectfreedom.game and certificate SHA256 857bd9dec3c9d781f2f7d9cb5479f46c50f1d898c9bbd2daf13a44a2b15a34bf matched 0.12.0. All three archives passed CRC and music credit checks and have recorded SHA256 digests. Source ZIP comment matches a4af7b8068fed37a2b4f1f8b123f7f08f0da26b0.
 
-Verify the Android package identity and checksums, then finish the paired release report. Do not rebuild Windows.
+Continue Phase 2. Run an accelerated multi-lap traffic test around the plaza and both return corridors. Log stopped durations, signal compliance, blocked turns and patrol rejoining before implementing safe rerouting and off-screen time-based traffic density. Keep the two patrols and validate the first driving lesson after each route change. Follow with pedestrian routines, district and weather expansion, then the original story and mission UI in Phase 3. See Docs/ROADMAP.md for Phases 4 to 8.
 
 ## Phase 1 release checklist
 
@@ -503,7 +503,7 @@ Keep optional local same-Wi-Fi multiplayer as a future roadmap item, not a prior
 Test actual gameplay, not just successful compilation or application startup.
 
 Verify affected systems including:
-- [ ] Sustained acceleration and camera stability.
+- [~] Sustained acceleration and camera stability.
 - [ ] Multi-touch driving and walking controls.
 - [ ] Fullscreen and saved display settings.
 - [ ] Mission acceptance, timers, success, failure and retries.
@@ -517,7 +517,7 @@ Verify affected systems including:
 - [x] Weather and time transitions.
 - [~] Road and map continuity.
 - [~] Windows and Android performance.
-- [ ] Save compatibility with version 0.11.0.
+- [~] Save compatibility with version 0.11.0. Synthetic profiles passed. Device upgrade pending.
 
 Use automated tests, packaged gameplay tests and physical-device testing where available.
 
