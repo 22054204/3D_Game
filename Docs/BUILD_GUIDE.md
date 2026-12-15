@@ -1,5 +1,9 @@
 # Build Guide — Project Freedom
 
+## 0.13.0 / Packaged city verified on Windows
+
+Source ZIP comment a4af7b8068fed37a2b4f1f8b123f7f08f0da26b0 matches the player. Android build started on the same source. Windows original test output is TestResults/Smoke-20261215-080306-1C876848.
+
 ## 0.13.0 / Waterfront, weather and lighting
 
 0.13.0 code 6 ready for grouped packaging with existing scenes. Backups of previous source ZIP and unpacked Windows directory at Builds/Archive/before-city-65fb8a0.

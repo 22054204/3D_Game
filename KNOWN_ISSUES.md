@@ -1,5 +1,9 @@
 # Known Issues & Blockers
 
+## 0.13.0 / Packaged city verified on Windows
+
+The canal is shallow and uses a sky tint for reflection. No swimming or dynamic reflection camera. Time and weather are local to the valley. The cycle includes clear and rain, with selectable fog. Snowfall, thunderstorms, seasons, adaptive traffic density, advanced overtaking and multi-district routing remain open. No phone attached via ADB. Real keyboard, touch, device upgrade, temperature and sustained performance remain unverified. Patrol units use local steering and can be delayed by off-road obstacles. The officer stays on foot near the post. Smoke tests used scripted placement and brief sampling. Unity logged ALLOC_TEMP_MAIN on editor shutdown during packaging, absent from the Windows player log.
+
 ## 0.13.0 / Waterfront, weather and lighting
 
 The canal is shallow and uses a sky tint for reflection. No swimming or dynamic reflection camera. Time and weather are local to the valley. The cycle includes clear and rain, with selectable fog. Snowfall, thunderstorms, seasons, adaptive traffic density, advanced overtaking and multi-district routing remain open. No phone attached via ADB.

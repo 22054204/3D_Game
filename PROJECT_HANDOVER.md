@@ -1,5 +1,15 @@
 # PROJECT HANDOVER — Project Freedom (`3D_Game`)
 
+## 0.13.0 / Packaged city verified on Windows
+
+Current work from a4af7b8. Windows 0.13.0 at a4af7b8 passed the packaged route. Inspect 35 captures in Builds/Archive/v0.13.0/Windows-evidence/index.html. Matching source and seven test XML files are in the same versioned archive.
+
+Windows ZIP 1C87684857B82E750214D18032F88EA8D484976E62691D051EA875B62105C11B passed Test-WindowsPlayer.ps1 from a fresh extraction with a disposable profile. A staged lamp collision gave condition 82.6% and level one. Recorded 11 residents including the post officer, six commuter cars and two patrols. Water contact, clearing rain, four training gates with save, five race gates, survival activation, 18 garage choices, Finch purchase and delivery, and the 75 CR token passed. Reviewed TouchDrive, RainPatrol, NightCity, Shallows and Bridge captures. Scripted inputs only.
+
+Source ZIP comment a4af7b8068fed37a2b4f1f8b123f7f08f0da26b0 matches the player. Android build started on the same source. Windows original test output is TestResults/Smoke-20261215-080306-1C876848.
+
+Next work. Verify the Android package identity and checksums, then finish the paired release report. Do not rebuild Windows.
+
 ## 0.13.0 / Waterfront, weather and lighting
 
 Current work from 0f312fb. Added the west canal loop with a market, minimap roads, two driveable bridges, flowing surface, shallows and spray. The valley now cycles through day and night with a local rain effect, wet-road grip, rain ambience, automatic lights and saved time and weather preferences. Extended packaged city captures.

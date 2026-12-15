@@ -1,5 +1,9 @@
 # Performance Report — Project Freedom
 
+## 0.13.0 / Packaged city verified on Windows
+
+Windows 0.13.0 ZIP, Intel Iris Xe, D3D11, Low at 1280x720. All 13 short samples averaged 30.0 FPS at the cap. Window p95 values ranged from 33.34 to 33.47 ms and worst sampled frame was 34.07 ms. RainPatrol measured 33.40 ms p95 over 90 frames. Unity reported 66.7 to 75.1 MB allocated. First valley transition measured 432.1 ms. These are brief scripted samples, not sustained or Android results.
+
 ## 0.13.0 / Waterfront, weather and lighting
 
 PlayMode held-W: 95 simulated frames, 116.8 km/h, peak camera change 0.053 m. 12 fence panels released, peak 8 active and 2 reused particle buffers. Rain cap is 135 on Low and 330 otherwise. Physical performance pending.

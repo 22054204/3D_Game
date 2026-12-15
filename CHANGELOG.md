@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.0 / Packaged city verified on Windows
+
+Windows 0.13.0 at a4af7b8 passed the packaged route. Inspect 35 captures in Builds/Archive/v0.13.0/Windows-evidence/index.html. Matching source and seven test XML files are in the same versioned archive.
+
 ## 0.13.0 / Waterfront, weather and lighting
 
 Added the west canal loop with a market, minimap roads, two driveable bridges, flowing surface, shallows and spray. The valley now cycles through day and night with a local rain effect, wet-road grip, rain ambience, automatic lights and saved time and weather preferences. Extended packaged city captures.

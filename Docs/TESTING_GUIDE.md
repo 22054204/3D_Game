@@ -1,5 +1,9 @@
 # Testing Guide — Project Freedom
 
+## 0.13.0 / Packaged city verified on Windows
+
+Windows ZIP 1C87684857B82E750214D18032F88EA8D484976E62691D051EA875B62105C11B passed Test-WindowsPlayer.ps1 from a fresh extraction with a disposable profile. A staged lamp collision gave condition 82.6% and level one. Recorded 11 residents including the post officer, six commuter cars and two patrols. Water contact, clearing rain, four training gates with save, five race gates, survival activation, 18 garage choices, Finch purchase and delivery, and the 75 CR token passed. Reviewed TouchDrive, RainPatrol, NightCity, Shallows and Bridge captures. Scripted inputs only.
+
 ## 0.13.0 / Waterfront, weather and lighting
 
 17 distinct PlayMode cases passed on their latest runs. City-climate 6/6 and City-integrated 5/5 include the automated license driver, four physical gates, road tokens, weather settings, rain and light changes, both bridges, water drag, chase stability and pursuit recovery. Earlier City-patrol failed one brittle pedestrian lookup. City-search then passed 3/3 with stable IDs. See TestResults/City-*/results.xml.

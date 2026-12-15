@@ -4,9 +4,9 @@ Baseline 9a7c900 on main. Street checkpoint 4b388e9 and player checkpoint 8f95af
 
 ## Handover
 
-Added the west canal loop with a market, minimap roads, two driveable bridges, flowing surface, shallows and spray. The valley now cycles through day and night with a local rain effect, wet-road grip, rain ambience, automatic lights and saved time and weather preferences. Extended packaged city captures. 17 distinct PlayMode cases passed on their latest runs. City-climate 6/6 and City-integrated 5/5 include the automated license driver, four physical gates, road tokens, weather settings, rain and light changes, both bridges, water drag, chase stability and pursuit recovery. Earlier City-patrol failed one brittle pedestrian lookup. City-search then passed 3/3 with stable IDs. See TestResults/City-*/results.xml.
+Windows 0.13.0 at a4af7b8 passed the packaged route. Inspect 35 captures in Builds/Archive/v0.13.0/Windows-evidence/index.html. Matching source and seven test XML files are in the same versioned archive. Windows ZIP 1C87684857B82E750214D18032F88EA8D484976E62691D051EA875B62105C11B passed Test-WindowsPlayer.ps1 from a fresh extraction with a disposable profile. A staged lamp collision gave condition 82.6% and level one. Recorded 11 residents including the post officer, six commuter cars and two patrols. Water contact, clearing rain, four training gates with save, five race gates, survival activation, 18 garage choices, Finch purchase and delivery, and the 75 CR token passed. Reviewed TouchDrive, RainPatrol, NightCity, Shallows and Bridge captures. Scripted inputs only.
 
-Build both targets from this checkpoint after checking Windows gameplay, then archive the matching source and measurements.
+Verify the Android package identity and checksums, then finish the paired release report. Do not rebuild Windows.
 
 ## Phase 1 release checklist
 
@@ -168,8 +168,8 @@ Reduce the current empty, repetitive, procedural appearance.
 
 Introduce visually attractive rivers, lakes and other suitable water features.
 
-- [~] Animated flowing water.
-- [~] Ripples, waves and shoreline effects.
+- [x] Animated flowing water.
+- [x] Ripples, waves and shoreline effects.
 - [~] Affordable reflections appropriate to each graphics preset.
 - [x] Water interaction effects.
 - [x] Bridges and routes around water.
@@ -508,15 +508,15 @@ Verify affected systems including:
 - [ ] Fullscreen and saved display settings.
 - [ ] Mission acceptance, timers, success, failure and retries.
 - [x] Police pursuit and wanted levels.
-- [~] Pedestrian and traffic behavior.
-- [~] Vehicle and environmental destruction.
+- [x] Pedestrian and traffic behavior.
+- [x] Vehicle and environmental destruction.
 - [ ] Racing AI and race completion.
 - [ ] Garage purchases and vehicle selection.
 - [ ] Clothing purchases and saved outfits.
 - [ ] Currency persistence.
 - [x] Weather and time transitions.
-- [ ] Road and map continuity.
-- [ ] Windows and Android performance.
+- [~] Road and map continuity.
+- [~] Windows and Android performance.
 - [ ] Save compatibility with version 0.11.0.
 
 Use automated tests, packaged gameplay tests and physical-device testing where available.

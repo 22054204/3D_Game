@@ -5,7 +5,7 @@
   "repositoryVisibility": "PRIVATE",
   "workspacePath": "C:\\Users\\KIIT\\Downloads\\3D_Game",
   "branch": "main",
-  "lastPushedCommit": "0f312fb",
+  "lastPushedCommit": "a4af7b8",
   "unityVersion": "6000.3.30f1",
   "unityExecutable": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.3.30f1\\Editor\\Unity.exe",
   "renderPipeline": "URP 17.3.0",
@@ -14,7 +14,7 @@
     "android": "IL2CPP (arm64-v8a, minSdk 25, targetSdk 36)"
   },
   "currentVersion": "0.13.0",
-  "releaseClassification": "Waterfront, weather and lighting",
+  "releaseClassification": "Packaged city verified on Windows",
   "activeBackgroundProcess": null,
   "v02AndroidApk": {
     "path": "Builds/Archive/v0.2/ProjectFreedom.apk",
@@ -456,7 +456,7 @@
   ],
   "nextPendingTask": {
     "step": 1,
-    "action": "Build both targets from this checkpoint after checking Windows gameplay, then archive the matching source and measurements."
+    "action": "Verify the Android package identity and checksums, then finish the paired release report. Do not rebuild Windows."
   },
   "revisionNote": "lastPushedCommit records the base before this checkpoint. Use git log -1 and git rev-parse origin/main for current revisions.",
   "sourceArchive": {
@@ -568,7 +568,7 @@
     "path": "Docs/ROADMAP.md",
     "base": "65fb8a0",
     "phase": 2,
-    "status": "Added the west canal loop with a market, minimap roads, two driveable bridges, flowing surface, shallows and spray. The valley now cycles through day and night with a local rain effect, wet-road grip, rain ambience, automatic lights and saved time and weather preferences. Extended packaged city captures.",
+    "status": "Windows 0.13.0 at a4af7b8 passed the packaged route. Inspect 35 captures in Builds/Archive/v0.13.0/Windows-evidence/index.html. Matching source and seven test XML files are in the same versioned archive.",
     "tests": [
       "TestResults/Night-streets/results.xml",
       "TestResults/Night-controls/results.xml",
@@ -581,10 +581,10 @@
       "TestResults/City-climate/results.xml",
       "TestResults/City-integrated/results.xml"
     ],
-    "playerCommit": "8f95afc",
-    "windowsRun": "TestResults/Smoke-20261214-233205-45842104",
-    "gallery": "Builds/Archive/v0.12.0/Windows-evidence/index.html",
-    "next": "Build both targets from this checkpoint after checking Windows gameplay, then archive the matching source and measurements."
+    "playerCommit": "a4af7b8",
+    "windowsRun": "TestResults/Smoke-20261215-080306-1C876848",
+    "gallery": "Builds/Archive/v0.13.0/Windows-evidence/index.html",
+    "next": "Verify the Android package identity and checksums, then finish the paired release report. Do not rebuild Windows."
   },
   "nightfall": [
     {
@@ -631,6 +631,11 @@
       "base": "0f312fb",
       "changes": "Added the west canal loop with a market, minimap roads, two driveable bridges, flowing surface, shallows and spray. The valley now cycles through day and night with a local rain effect, wet-road grip, rain ambience, automatic lights and saved time and weather preferences. Extended packaged city captures.",
       "tests": "17 distinct PlayMode cases passed on their latest runs. City-climate 6/6 and City-integrated 5/5 include the automated license driver, four physical gates, road tokens, weather settings, rain and light changes, both bridges, water drag, chase stability and pursuit recovery. Earlier City-patrol failed one brittle pedestrian lookup. City-search then passed 3/3 with stable IDs. See TestResults/City-*/results.xml."
+    },
+    {
+      "base": "a4af7b8",
+      "changes": "Windows 0.13.0 at a4af7b8 passed the packaged route. Inspect 35 captures in Builds/Archive/v0.13.0/Windows-evidence/index.html. Matching source and seven test XML files are in the same versioned archive.",
+      "tests": "Windows ZIP 1C87684857B82E750214D18032F88EA8D484976E62691D051EA875B62105C11B passed Test-WindowsPlayer.ps1 from a fresh extraction with a disposable profile. A staged lamp collision gave condition 82.6% and level one. Recorded 11 residents including the post officer, six commuter cars and two patrols. Water contact, clearing rain, four training gates with save, five race gates, survival activation, 18 garage choices, Finch purchase and delivery, and the 75 CR token passed. Reviewed TouchDrive, RainPatrol, NightCity, Shallows and Bridge captures. Scripted inputs only."
     }
   ]
 }
