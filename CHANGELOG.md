@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.0 / Southbound lane fix after packaging
+
+A practice board occupied the southbound lane near (-4,-22). Re-spaced the four stands on the adjacent pad for both generated and existing scenes. This source update follows packaged a4af7b8.
+
 ## 0.13.0 / Windows and Android city preview
 
 Archived 0.13.0 code 6 for Windows and Android from a4af7b8. New street physics, commuters, patrol alerts, crossing pedestrians, adjustable day and weather, and the west canal are playable offline. See Docs/PLAYING_0.13.md and the 35-image gallery.

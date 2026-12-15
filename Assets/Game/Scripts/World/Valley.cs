@@ -245,6 +245,12 @@ namespace ProjectFreedom.World
 
         private void Life()
         {
+            // Earlier OpenWorld scenes place a stand and board inside the southbound
+            // lane at (-4,-22). Re-space the whole row on the west side of the kerb.
+            var range=FindObjectsByType<Combat.TargetDummy>(FindObjectsSortMode.None);
+            System.Array.Sort(range,(a,b)=>a.transform.position.x.CompareTo(b.transform.position.x));
+            for (int i=0;i<range.Length;i++)
+                range[i].transform.position=new Vector3(-16+2*i,.05f,-22);
             Active=this;
             gameObject.AddComponent<ValleySky>();
             gameObject.AddComponent<Canal>();

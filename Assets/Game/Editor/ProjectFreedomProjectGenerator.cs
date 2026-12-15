@@ -573,7 +573,7 @@ namespace ProjectFreedom.Editor
             {
                 var td = (GameObject)PrefabUtility.InstantiatePrefab(targetPrefab);
                 td.transform.SetParent(worldRoot.transform);
-                td.transform.position = new Vector3(-16f + i * 4f, 0.05f, -22f);
+                td.transform.position = new Vector3(-16f + i * 2f, 0.05f, -22f);
             }
 
             // 2. Urban District (NW: -130, 120)

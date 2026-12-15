@@ -530,6 +530,58 @@ namespace ProjectFreedom.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator City_Endurance()
+        {
+            GameManager.Instance.EnterFreeRoam();
+            yield return Arrive(GameManager.SceneOpenWorld);
+            var fleet=Object.FindObjectsByType<ProjectFreedom.World.StreetCar>(FindObjectsSortMode.None);
+            Assert.AreEqual(8,fleet.Length);
+            foreach(var fixture in Object.FindObjectsByType<ProjectFreedom.Combat.TargetDummy>(FindObjectsSortMode.None))
+                foreach(var c in fixture.GetComponentsInChildren<Collider>())
+                    Assert.Less(c.bounds.max.x,-7f,"Fixture protrudes into southbound road");
+            var last=new Vector3[fleet.Length];
+            var held=new float[fleet.Length];
+            var longest=new float[fleet.Length];
+            var distance=new float[fleet.Length];
+            int capture=Time.captureFramerate;
+            try
+            {
+                Time.captureFramerate=30;
+                Time.timeScale=5;
+                float start=Time.time,next=0;
+                for(int i=0;i<fleet.Length;i++) last[i]=fleet[i].transform.position;
+                while (Time.time-start<185)
+                {
+                    if (Time.time>=next)
+                    {
+                        next=Time.time+.45f;
+                        for(int i=0;i<fleet.Length;i++)
+                        {
+                            var car=fleet[i];
+                            var position=car.transform.position;
+                            float travel=Vector3.Distance(last[i],position);
+                            distance[i]+=travel;
+                            last[i]=position;
+                            if (travel>.5f || car.AtSignal) held[i]=0;
+                            else held[i]+=.5f;
+                            longest[i]=Mathf.Max(longest[i],held[i]);
+                        }
+                    }
+                    yield return null;
+                }
+                for(int i=0;i<fleet.Length;i++)
+                    Debug.Log($"[Route] {fleet[i].Model} turns={fleet[i].Turns} metres={distance[i]:F0} hold={longest[i]:F1} end={fleet[i].transform.position}");
+                for(int i=0;i<fleet.Length;i++)
+                {
+                    Assert.GreaterOrEqual(fleet[i].Turns,4,fleet[i].Model+" loop");
+                    Assert.Greater(distance[i],650,fleet[i].Model+" moved");
+                    Assert.Less(longest[i],32,fleet[i].Model+" blocked");
+                }
+            }
+            finally { Time.captureFramerate=capture; Time.timeScale=1; }
+        }
+
+        [UnityTest]
         public IEnumerator Valley_HeldAccelerationKeepsChaseDistance()
         {
             GameManager.Instance.EnterFreeRoam();

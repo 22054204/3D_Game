@@ -5,7 +5,7 @@
   "repositoryVisibility": "PRIVATE",
   "workspacePath": "C:\\Users\\KIIT\\Downloads\\3D_Game",
   "branch": "main",
-  "lastPushedCommit": "fc2dacb",
+  "lastPushedCommit": "ee90356",
   "unityVersion": "6000.3.30f1",
   "unityExecutable": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.3.30f1\\Editor\\Unity.exe",
   "renderPipeline": "URP 17.3.0",
@@ -14,7 +14,7 @@
     "android": "IL2CPP (arm64-v8a, minSdk 25, targetSdk 36)"
   },
   "currentVersion": "0.13.0",
-  "releaseClassification": "Windows and Android city preview",
+  "releaseClassification": "Southbound lane fix after packaging",
   "activeBackgroundProcess": null,
   "v02AndroidApk": {
     "path": "Builds/Archive/v0.2/ProjectFreedom.apk",
@@ -477,7 +477,7 @@
   ],
   "nextPendingTask": {
     "step": 1,
-    "action": "Continue Phase 2. Run an accelerated multi-lap traffic test around the plaza and both return corridors. Log stopped durations, signal compliance, blocked turns and patrol rejoining before implementing safe rerouting and off-screen time-based traffic density. Keep the two patrols and validate the first driving lesson after each route change. Follow with pedestrian routines, district and weather expansion, then the original story and mission UI in Phase 3. See Docs/ROADMAP.md for Phases 4 to 8."
+    "action": "Add time-dependent traffic density with off-screen changes only. Check both parked and active states through clock and quality transitions, then group remaining source changes before repackaging."
   },
   "revisionNote": "lastPushedCommit records the base before this checkpoint. Use git log -1 and git rev-parse origin/main for current revisions.",
   "sourceArchive": {
@@ -492,7 +492,7 @@
     "builtLocal": "2026-12-15T07:59:39+05:30",
     "commit": "a4af7b8068fed37a2b4f1f8b123f7f08f0da26b0"
   },
-  "postReleaseChanges": "Verification tools and documentation. See git log a4af7b8..HEAD.",
+  "postReleaseChanges": "Southbound lane clearance fix and automated traffic soak after 0.13.0. No rebuild for this individual fix.",
   "latestPlayerBuild": {
     "sourceCommit": "a4af7b8068fed37a2b4f1f8b123f7f08f0da26b0",
     "windows": {
@@ -589,7 +589,7 @@
     "path": "Docs/ROADMAP.md",
     "base": "65fb8a0",
     "phase": 2,
-    "status": "Archived 0.13.0 code 6 for Windows and Android from a4af7b8. New street physics, commuters, patrol alerts, crossing pedestrians, adjustable day and weather, and the west canal are playable offline. See Docs/PLAYING_0.13.md and the 35-image gallery.",
+    "status": "A practice board occupied the southbound lane near (-4,-22). Re-spaced the four stands on the adjacent pad for both generated and existing scenes. This source update follows packaged a4af7b8.",
     "tests": [
       "TestResults/Night-streets/results.xml",
       "TestResults/Night-controls/results.xml",
@@ -601,12 +601,14 @@
       "TestResults/City-search/results.xml",
       "TestResults/City-climate/results.xml",
       "TestResults/City-integrated/results.xml",
-      "TestResults/City-save-upgrade.txt"
+      "TestResults/City-save-upgrade.txt",
+      "TestResults/City-endurance/results.xml",
+      "TestResults/City-flow/results.xml"
     ],
     "playerCommit": "a4af7b8",
     "windowsRun": "TestResults/Smoke-20261215-080306-1C876848",
     "gallery": "Builds/Archive/v0.13.0/Windows-evidence/index.html",
-    "next": "Continue Phase 2. Run an accelerated multi-lap traffic test around the plaza and both return corridors. Log stopped durations, signal compliance, blocked turns and patrol rejoining before implementing safe rerouting and off-screen time-based traffic density. Keep the two patrols and validate the first driving lesson after each route change. Follow with pedestrian routines, district and weather expansion, then the original story and mission UI in Phase 3. See Docs/ROADMAP.md for Phases 4 to 8."
+    "next": "Add time-dependent traffic density with off-screen changes only. Check both parked and active states through clock and quality transitions, then group remaining source changes before repackaging."
   },
   "nightfall": [
     {
@@ -666,6 +668,11 @@
       "gallery": "Builds/Archive/v0.13.0/Windows-evidence/index.html",
       "testReport": "Builds/Archive/v0.13.0/TEST-RESULTS.md",
       "performance": "Windows 0.13.0 ZIP, Intel Iris Xe, D3D11, Low at 1280x720. All 13 short samples averaged 30.0 FPS at the cap. Window p95 values ranged from 33.34 to 33.47 ms and worst sampled frame was 34.07 ms. RainPatrol measured 33.40 ms p95 over 90 frames. Unity reported 66.7 to 75.1 MB allocated. First valley transition measured 432.1 ms. These are brief scripted samples, not sustained or Android results. Android package checks only."
+    },
+    {
+      "base": "ee90356",
+      "changes": "A practice board occupied the southbound lane near (-4,-22). Re-spaced the four stands on the adjacent pad for both generated and existing scenes. This source update follows packaged a4af7b8.",
+      "tests": "City-endurance reproduced the queue. City-flow passed 3/3 including the 185-second traffic run, crossing and range/relay mission credit."
     }
   ]
 }

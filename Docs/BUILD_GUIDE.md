@@ -1,5 +1,9 @@
 # Build Guide — Project Freedom
 
+## 0.13.0 / Southbound lane fix after packaging
+
+Keep the a4af7b8 matched source ZIP with the 0.13.0 players. Use the latest main source for the lane fix.
+
 ## 0.13.0 / Windows and Android city preview
 
 Builds/Archive/v0.13.0 contains ProjectFreedom-Windows-x64.zip, ProjectFreedom.apk, ProjectFreedom-Source.zip, SHA256SUMS.txt, TEST-RESULTS.md, Windows-evidence/index.html, metrics and logs. Player source a4af7b8. Preserve earlier versions including Builds/Archive/v0.12.0. Use pwsh -NoProfile -File BuildScripts/Test-SaveUpgrade.ps1 with all three local release ZIPs for the field migration check.

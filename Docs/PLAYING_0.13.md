@@ -80,6 +80,8 @@ Watch the rear lights of traffic and ease off when they brighten. Give drivers r
 
 At the plaza, green signals alternate by road with a pause between phases. Wait behind the white bar during the pedestrian phase. Watch the walking figure and give people time to finish crossing. Guests also sit by the plaza and move away from approaching traffic.
 
+The source update after the packaged preview keeps all four practice boards behind the western kerb. In the 0.13.0 ZIP and APK a pickup may still queue by the southern entrance.
+
 ### Valley Patrol
 
 Serious crashes, broken public property and hitting pedestrians raise a three-level alert. The amber Wanted line shows pursuit, search time or arrest progress. A second patrol joins at level two. If the search expires the alert ends. Staying stopped next to a pursuing unit for about three seconds ends the pursuit with a fine of 10 credits per level, capped at your current balance. You can continue playing immediately. Alerts stay in the current scene.
