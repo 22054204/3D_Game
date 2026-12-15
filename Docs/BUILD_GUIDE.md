@@ -1,8 +1,8 @@
 # Build Guide — Project Freedom
 
-## 0.13.1 / Windows traffic patch verified
+## 0.13.1 / Traffic patch verified for Windows and Android
 
-Builds/Archive/v0.13.1 contains the verified Windows ZIP, gallery, migration log and matching 72bb7f1 source. The 0.13.0 pair is preserved.
+Builds/Archive/v0.13.1 contains ProjectFreedom-Windows-x64.zip, ProjectFreedom.apk, ProjectFreedom-Source.zip, SHA256SUMS.txt, TEST-RESULTS.md, Windows-evidence/index.html, metrics and logs. Player source 72bb7f1. Keep earlier archives including v0.13.0. The migration test runs with pwsh -NoProfile -File BuildScripts/Test-SaveUpgrade.ps1 and local release ZIPs from 0.11.0 through 0.13.1. Builds/ProjectFreedom-Source.zip follows the latest documentation commit.
 
 ## 0.13.1 / West Avenue evening parking
 

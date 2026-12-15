@@ -1,8 +1,8 @@
 # Changelog
 
-## 0.13.1 / Windows traffic patch verified
+## 0.13.1 / Traffic patch verified for Windows and Android
 
-Windows 0.13.1 from 72bb7f1 passed the packaged route with a clear southern approach and both West Avenue bays. Save migration tests now cover 0.13.0 night and rain settings.
+The Windows ZIP and Android code 7 APK share player source 72bb7f1. A practice board blocked southbound traffic. Moving it to the practice pad restored the route. Two West Avenue commuters now park at night and wait for a gap before merging in the morning. The release includes dynamic collisions, repeat damage, adaptive driving lessons, protected crossings, Valley Patrol, weather and the canal loop.
 
 ## 0.13.1 / West Avenue evening parking
 

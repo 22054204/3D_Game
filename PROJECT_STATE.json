@@ -5,7 +5,7 @@
   "repositoryVisibility": "PRIVATE",
   "workspacePath": "C:\\Users\\KIIT\\Downloads\\3D_Game",
   "branch": "main",
-  "lastPushedCommit": "72bb7f1",
+  "lastPushedCommit": "ceec065",
   "unityVersion": "6000.3.30f1",
   "unityExecutable": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.3.30f1\\Editor\\Unity.exe",
   "renderPipeline": "URP 17.3.0",
@@ -14,7 +14,7 @@
     "android": "IL2CPP (arm64-v8a, minSdk 25, targetSdk 36)"
   },
   "currentVersion": "0.13.1",
-  "releaseClassification": "Windows traffic patch verified",
+  "releaseClassification": "Traffic patch verified for Windows and Android",
   "activeBackgroundProcess": null,
   "v02AndroidApk": {
     "path": "Builds/Archive/v0.2/ProjectFreedom.apk",
@@ -469,6 +469,27 @@
         "sha256": "B83E49422847607762D7B72F85DD0E0D96172666E282D147D41E549C8AB5FCCF",
         "builtLocal": "2026-12-14T23:28:29+05:30"
       }
+    },
+    "city0130": {
+      "sourceCommit": "a4af7b8068fed37a2b4f1f8b123f7f08f0da26b0",
+      "windows": {
+        "path": "Builds/Archive/v0.13.0/ProjectFreedom-Windows-x64.zip",
+        "sizeBytes": 53535238,
+        "sha256": "1C87684857B82E750214D18032F88EA8D484976E62691D051EA875B62105C11B",
+        "builtLocal": "2026-12-15T08:02:56+05:30"
+      },
+      "android": {
+        "path": "Builds/Archive/v0.13.0/ProjectFreedom.apk",
+        "sizeBytes": 50261303,
+        "sha256": "7F9310E78AF5777A92C6B340C36C80E831B13226868EE37AA560F202500C0E11",
+        "builtLocal": "2026-12-15T08:16:28+05:30"
+      },
+      "source": {
+        "path": "Builds/Archive/v0.13.0/ProjectFreedom-Source.zip",
+        "sizeBytes": 26123575,
+        "sha256": "EE33C5FF1F5387449E8520DC406A13366FEAECA383214074580AFEB1B8FDB336",
+        "builtLocal": "2026-12-15T07:59:39+05:30"
+      }
     }
   },
   "blockers": [
@@ -477,7 +498,7 @@
   ],
   "nextPendingTask": {
     "step": 1,
-    "action": "Complete Android code 7 verification and release report. Do not rebuild Windows."
+    "action": "Phase 2. Add a PlayMode case with a stationary van between junctions, opposing traffic and a queued commuter. In Assets/Game/Scripts/World/StreetCar.cs, let the commuter wait for a safe opening, pass and return to its lane without clipping, reversing endlessly or bypassing signals. Check protected crossings, the blocked morning merge and patrol return to route after pursuit. Group subsequent gameplay changes before packaging again."
   },
   "revisionNote": "lastPushedCommit records the base before this checkpoint. Use git log -1 and git rev-parse origin/main for current revisions.",
   "sourceArchive": {
@@ -486,32 +507,32 @@
     "checksumPath": "Builds/ProjectFreedom-Source.zip.sha256"
   },
   "releaseSource": {
-    "path": "Builds/Archive/v0.13.0/ProjectFreedom-Source.zip",
-    "sizeBytes": 26123575,
-    "sha256": "EE33C5FF1F5387449E8520DC406A13366FEAECA383214074580AFEB1B8FDB336",
-    "builtLocal": "2026-12-15T07:59:39+05:30",
-    "commit": "a4af7b8068fed37a2b4f1f8b123f7f08f0da26b0"
+    "path": "Builds/Archive/v0.13.1/ProjectFreedom-Source.zip",
+    "sizeBytes": 26133990,
+    "sha256": "88CC140245D19FA5FEEC7AED83E8B6052059E9405FB3865999CB610EA5A3125F",
+    "builtLocal": "2026-12-15T08:28:08+05:30",
+    "commit": "72bb7f13eac77572d21002621951d208cce9118b"
   },
-  "postReleaseChanges": "0.13.1 traffic changes ready for packaging.",
+  "postReleaseChanges": "Verification tools and documentation. See git log 72bb7f1..HEAD.",
   "latestPlayerBuild": {
-    "sourceCommit": "a4af7b8068fed37a2b4f1f8b123f7f08f0da26b0",
+    "sourceCommit": "72bb7f13eac77572d21002621951d208cce9118b",
     "windows": {
-      "path": "Builds/Archive/v0.13.0/ProjectFreedom-Windows-x64.zip",
-      "sizeBytes": 53535238,
-      "sha256": "1C87684857B82E750214D18032F88EA8D484976E62691D051EA875B62105C11B",
-      "builtLocal": "2026-12-15T08:02:56+05:30"
+      "path": "Builds/Archive/v0.13.1/ProjectFreedom-Windows-x64.zip",
+      "sizeBytes": 53536316,
+      "sha256": "45070F52DE0E75B08292F5BC784E6AC5777CD41EFE6EC16BA505489AAE89A0C3",
+      "builtLocal": "2026-12-15T08:30:24+05:30"
     },
     "android": {
-      "path": "Builds/Archive/v0.13.0/ProjectFreedom.apk",
-      "sizeBytes": 50261303,
-      "sha256": "7F9310E78AF5777A92C6B340C36C80E831B13226868EE37AA560F202500C0E11",
-      "builtLocal": "2026-12-15T08:16:28+05:30"
+      "path": "Builds/Archive/v0.13.1/ProjectFreedom.apk",
+      "sizeBytes": 50266755,
+      "sha256": "C889FCDB444AC63616589D31736C126632A6679D132F7AE29F35BBB7E802CD65",
+      "builtLocal": "2026-12-15T08:42:48+05:30"
     },
     "source": {
-      "path": "Builds/Archive/v0.13.0/ProjectFreedom-Source.zip",
-      "sizeBytes": 26123575,
-      "sha256": "EE33C5FF1F5387449E8520DC406A13366FEAECA383214074580AFEB1B8FDB336",
-      "builtLocal": "2026-12-15T07:59:39+05:30"
+      "path": "Builds/Archive/v0.13.1/ProjectFreedom-Source.zip",
+      "sizeBytes": 26133990,
+      "sha256": "88CC140245D19FA5FEEC7AED83E8B6052059E9405FB3865999CB610EA5A3125F",
+      "builtLocal": "2026-12-15T08:28:08+05:30"
     }
   },
   "inputIncident": {
@@ -589,7 +610,7 @@
     "path": "Docs/ROADMAP.md",
     "base": "65fb8a0",
     "phase": 2,
-    "status": "Windows 0.13.1 from 72bb7f1 passed the packaged route with a clear southern approach and both West Avenue bays. Save migration tests now cover 0.13.0 night and rain settings.",
+    "status": "The Windows ZIP and Android code 7 APK share player source 72bb7f1. A practice board blocked southbound traffic. Moving it to the practice pad restored the route. Two West Avenue commuters now park at night and wait for a gap before merging in the morning. The release includes dynamic collisions, repeat damage, adaptive driving lessons, protected crossings, Valley Patrol, weather and the canal loop.",
     "tests": [
       "TestResults/Night-streets/results.xml",
       "TestResults/Night-controls/results.xml",
@@ -610,7 +631,8 @@
     "playerCommit": "72bb7f1",
     "windowsRun": "TestResults/Smoke-20261215-083035-45070F52",
     "gallery": "Builds/Archive/v0.13.1/Windows-evidence/index.html",
-    "next": "Complete Android code 7 verification and release report. Do not rebuild Windows."
+    "next": "Phase 2. Add a PlayMode case with a stationary van between junctions, opposing traffic and a queued commuter. In Assets/Game/Scripts/World/StreetCar.cs, let the commuter wait for a safe opening, pass and return to its lane without clipping, reversing endlessly or bypassing signals. Check protected crossings, the blocked morning merge and patrol return to route after pursuit. Group subsequent gameplay changes before packaging again.",
+    "playModeDistinctLatestPasses": 20
   },
   "nightfall": [
     {
@@ -685,6 +707,14 @@
       "base": "72bb7f1",
       "changes": "Windows 0.13.1 from 72bb7f1 passed the packaged route with a clear southern approach and both West Avenue bays. Save migration tests now cover 0.13.0 night and rain settings.",
       "tests": "Windows 0.13.1 from 72bb7f1 passed packaged scripted checks in TestResults/Smoke-20261215-083035-45070F52 with 36 captures. The southern lane was clear and both parking bays present. After hitting a lit streetlamp the car retained 82.6% condition with its headlights on. Wanted level reached 1 with 11 residents and 8 traffic vehicles. Water drag, weather clearing, four training gates, saved lesson, race and survival entry, 18 garage vehicles, a 180 CR Finch purchase and delivery, 75 CR token, quality changes and saving passed. No matching player log errors. BuildScripts/Test-SaveUpgrade.ps1 passed two migration passes per synthetic 0.11.0, 0.12.0 and 0.13.0 profile using the released Windows domain assemblies. Checked progression, reward claims, vehicle choice and upgrades, controls, muted music and climate defaults or saved night and rain. Real profiles were not used."
+    },
+    {
+      "base": "ceec065",
+      "changes": "The Windows ZIP and Android code 7 APK share player source 72bb7f1. A practice board blocked southbound traffic. Moving it to the practice pad restored the route. Two West Avenue commuters now park at night and wait for a gap before merging in the morning. The release includes dynamic collisions, repeat damage, adaptive driving lessons, protected crossings, Valley Patrol, weather and the canal loop.",
+      "tests": "20 distinct PlayMode cases passed on their latest runs across the city changes. The patrol test lookup issue was corrected in City-search. City-endurance exposed a southbound queue in 0.13.0. City-flow and City-parking passed 3/3 each after the fix. 185 simulated seconds with eight cars. Before moving the board, the pickup logged 207 m and one turn. Afterward it logged 1,481 m and eight turns. Every unit recorded five to eight turns and 1,211 to 1,705 m. Maximum consecutive near-stop outside a signal approach was about 1.5 s across cars. City-parking included daytime traffic, the protected crossing and overnight parking. The hatch and sedan parked near (-126,-9.6) and (-162,-9.6), then returned after the morning lane cleared. All eight vehicle instances were retained. BuildScripts/Test-SaveUpgrade.ps1 passed two migration passes per synthetic 0.11.0, 0.12.0 and 0.13.0 profile using the released Windows domain assemblies. Checked progression, reward claims, vehicle choice and upgrades, controls, muted music and climate defaults or saved night and rain. Real profiles were not used. Version 0.13.1 code 7 passed v2 verification with one debug signer, Android ARM64 IL2CPP, min SDK 25, target 36 and no INTERNET permission. Package ID com.projectfreedom.game and certificate SHA256 857bd9dec3c9d781f2f7d9cb5479f46c50f1d898c9bbd2daf13a44a2b15a34bf matched 0.13.0. All three archives passed CRC and music credit checks and have recorded SHA256 digests. Source ZIP comment matches 72bb7f13eac77572d21002621951d208cce9118b.",
+      "gallery": "Builds/Archive/v0.13.1/Windows-evidence/index.html",
+      "testReport": "Builds/Archive/v0.13.1/TEST-RESULTS.md",
+      "performance": "On Intel Iris Xe, D3D11, 1280x720 Low with a 30 FPS cap, 13 short Windows 0.13.1 scripted samples each averaged 30.0 FPS. Per-sample p95 frame time was 33.39 to 33.55 ms. Worst sampled frame was 34.08 ms. Peak reported Unity allocation was 75.1 MB. RainPatrol recorded 90 frames in 3 seconds with p95 of 33.43 ms. OpenWorld waits were 384.6, 240.7 and 162.1 ms. These are brief samples, not sustained device measurements. Android checks cover the package only."
     }
   ]
 }

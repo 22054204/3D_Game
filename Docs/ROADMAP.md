@@ -1,14 +1,25 @@
 # Project Freedom development checklist
 
-Previous release 0.12.0 at 65fb8a0. Current release 0.13.0 at a4af7b8. Windows evidence fc2dacb. Android signature and ABI checked. See PROJECT_STATE.json for test paths, the packaged revision and the current step. The Git log identifies the newest commit. [x] denotes verified work, [~] denotes partial work, [ ] denotes pending work. Original offline content only. Windows and Android are the primary targets. Keep optional LAN play deferred.
+Current release 0.13.1 from 72bb7f1 includes southbound clearance and West Avenue parking. Previous 0.13.0 from a4af7b8 preserved. Android signature and ABI checked. See PROJECT_STATE.json for test paths, the packaged revision and the current step. The Git log identifies the newest commit. [x] denotes verified work, [~] denotes partial work, [ ] denotes pending work. Original offline content only. Windows and Android are the primary targets. Keep optional LAN play deferred.
 
 ## Handover
 
-Windows 0.13.1 from 72bb7f1 passed the packaged route with a clear southern approach and both West Avenue bays. Save migration tests now cover 0.13.0 night and rain settings. Windows 0.13.1 from 72bb7f1 passed packaged scripted checks in TestResults/Smoke-20261215-083035-45070F52 with 36 captures. The southern lane was clear and both parking bays present. After hitting a lit streetlamp the car retained 82.6% condition with its headlights on. Wanted level reached 1 with 11 residents and 8 traffic vehicles. Water drag, weather clearing, four training gates, saved lesson, race and survival entry, 18 garage vehicles, a 180 CR Finch purchase and delivery, 75 CR token, quality changes and saving passed. No matching player log errors. BuildScripts/Test-SaveUpgrade.ps1 passed two migration passes per synthetic 0.11.0, 0.12.0 and 0.13.0 profile using the released Windows domain assemblies. Checked progression, reward claims, vehicle choice and upgrades, controls, muted music and climate defaults or saved night and rain. Real profiles were not used.
+The Windows ZIP and Android code 7 APK share player source 72bb7f1. A practice board blocked southbound traffic. Moving it to the practice pad restored the route. Two West Avenue commuters now park at night and wait for a gap before merging in the morning. The release includes dynamic collisions, repeat damage, adaptive driving lessons, protected crossings, Valley Patrol, weather and the canal loop.
 
-Complete Android code 7 verification and release report. Do not rebuild Windows.
+- 20 distinct PlayMode cases passed on their most recent runs across the city changes. The 185-second traffic test now clears the southbound approach. The pickup made eight turns and travelled 1,481 m. Before the fix it made one turn and stopped after 207 m.
+- The packaged Windows smoke test passed with 36 captures. See `Builds/Archive/v0.13.1/Windows-evidence/index.html`.
+- Synthetic 0.11.0, 0.12.0 and 0.13.0 saves passed two migration passes each. No personal saves were used.
+- Android ARM64 passed signature, identity, permission and archive checks. No device was attached for upgrade, touch or performance testing.
+
+**Next task**
+
+Phase 2. Add a PlayMode case with a stationary van between junctions, opposing traffic and a queued commuter. In Assets/Game/Scripts/World/StreetCar.cs, let the commuter wait for a safe opening, pass and return to its lane without clipping, reversing endlessly or bypassing signals. Check protected crossings, the blocked morning merge and patrol return to route after pursuit. Group subsequent gameplay changes before packaging again.
 
 ## Phase 1 release checklist
+
+- [x] Dynamic traffic contact, repeat impacts, damage, repair and pooled debris.
+- [x] Paired headlights and automatic night and rain lighting.
+- [x] Adaptive driving lesson with skip, replay and saved completion.
 
 - [x] Preserve 0.11.0 and review the current player, saves, logs and tests.
 - [x] Replace the 14 solid-looking mission markers while keeping their existing triggers.
@@ -504,16 +515,16 @@ Test actual gameplay, not just successful compilation or application startup.
 
 Verify affected systems including:
 - [~] Sustained acceleration and camera stability.
-- [ ] Multi-touch driving and walking controls.
-- [ ] Fullscreen and saved display settings.
-- [ ] Mission acceptance, timers, success, failure and retries.
+- [~] Multi-touch driving and walking controls.
+- [~] Fullscreen and saved display settings.
+- [~] Mission acceptance, timers, success, failure and retries.
 - [x] Police pursuit and wanted levels.
 - [x] Pedestrian and traffic behavior.
 - [x] Vehicle and environmental destruction.
 - [ ] Racing AI and race completion.
-- [ ] Garage purchases and vehicle selection.
+- [x] Garage purchases and vehicle selection.
 - [ ] Clothing purchases and saved outfits.
-- [ ] Currency persistence.
+- [~] Currency persistence.
 - [x] Weather and time transitions.
 - [~] Road and map continuity.
 - [~] Windows and Android performance.
@@ -524,13 +535,13 @@ Use automated tests, packaged gameplay tests and physical-device testing where a
 Clearly distinguish simulated input tests from actual physical keyboard or touchscreen verification.
 
 After each substantial verified milestone:
-- [ ] Update PROJECT_HANDOVER.md.
-- [ ] Update PROJECT_STATE.json.
-- [ ] Update DEVELOPMENT_STATUS.md.
-- [ ] Update KNOWN_ISSUES.md.
-- [ ] Update performance and test reports.
-- [ ] Update gameplay instructions.
-- [ ] Commit and push the verified checkpoint.
+- [x] Update PROJECT_HANDOVER.md.
+- [x] Update PROJECT_STATE.json.
+- [x] Update DEVELOPMENT_STATUS.md.
+- [x] Update KNOWN_ISSUES.md.
+- [x] Update performance and test reports.
+- [x] Update gameplay instructions.
+- [x] Commit and push the verified checkpoint.
 
 Produce new Windows ZIP, Android APK and matching source ZIP after a meaningful group of improvements is stable.
 

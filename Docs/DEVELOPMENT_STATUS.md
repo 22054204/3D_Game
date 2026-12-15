@@ -1,5 +1,24 @@
 # Development Status — Project Freedom (`3D_Game`)
 
+## 0.13.1 / Traffic patch verified for Windows and Android
+
+The Windows ZIP and Android code 7 APK share player source 72bb7f1. A practice board blocked southbound traffic. Moving it to the practice pad restored the route. Two West Avenue commuters now park at night and wait for a gap before merging in the morning. The release includes dynamic collisions, repeat damage, adaptive driving lessons, protected crossings, Valley Patrol, weather and the canal loop.
+
+**Next task**
+
+Phase 2. Add a PlayMode case with a stationary van between junctions, opposing traffic and a queued commuter. In Assets/Game/Scripts/World/StreetCar.cs, let the commuter wait for a safe opening, pass and return to its lane without clipping, reversing endlessly or bypassing signals. Check protected crossings, the blocked morning merge and patrol return to route after pursuit. Group subsequent gameplay changes before packaging again.
+
+**Verification**
+
+- 20 distinct PlayMode cases passed on their most recent runs across the city changes. The 185-second traffic test now clears the southbound approach. The pickup made eight turns and travelled 1,481 m. Before the fix it made one turn and stopped after 207 m.
+- The packaged Windows smoke test passed with 36 captures. See `Builds/Archive/v0.13.1/Windows-evidence/index.html`.
+- Synthetic 0.11.0, 0.12.0 and 0.13.0 saves passed two migration passes each. No personal saves were used.
+- Android ARM64 passed signature, identity, permission and archive checks. No device was attached for upgrade, touch or performance testing.
+
+Use `Builds/Archive/v0.13.1/` for the matched players, source, checksums and test evidence. The latest source archive in `Builds/` also includes the expanded migration script and release notes. The last Windows evidence commit was ceec065. Use `git log -1` for the latest handover commit.
+
+## Earlier checkpoints
+
 ## 0.13.1 / Windows traffic patch verified
 
 Windows 0.13.1 from 72bb7f1 passed the packaged route with a clear southern approach and both West Avenue bays. Save migration tests now cover 0.13.0 night and rain settings.

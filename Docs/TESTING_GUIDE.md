@@ -1,5 +1,14 @@
 # Testing Guide — Project Freedom
 
+## 0.13.1 / Traffic patch verified for Windows and Android
+
+- 20 distinct PlayMode cases passed on their most recent runs across the city changes. The 185-second traffic test now clears the southbound approach. The pickup made eight turns and travelled 1,481 m. Before the fix it made one turn and stopped after 207 m.
+- The packaged Windows smoke test passed with 36 captures. See `Builds/Archive/v0.13.1/Windows-evidence/index.html`.
+- Synthetic 0.11.0, 0.12.0 and 0.13.0 saves passed two migration passes each. No personal saves were used.
+- Android ARM64 passed signature, identity, permission and archive checks. No device was attached for upgrade, touch or performance testing.
+
+Use PowerShell 7.2 or newer for `BuildScripts/Test-SaveUpgrade.ps1`. Its input ZIPs are hash-checked. See `Builds/Archive/v0.13.1/TEST-RESULTS.md` for test history including the earlier failures.
+
 ## 0.13.1 / Windows traffic patch verified
 
 Windows 0.13.1 from 72bb7f1 passed packaged scripted checks in TestResults/Smoke-20261215-083035-45070F52 with 36 captures. The southern lane was clear and both parking bays present. After hitting a lit streetlamp the car retained 82.6% condition with its headlights on. Wanted level reached 1 with 11 residents and 8 traffic vehicles. Water drag, weather clearing, four training gates, saved lesson, race and survival entry, 18 garage vehicles, a 180 CR Finch purchase and delivery, 75 CR token, quality changes and saving passed. No matching player log errors. BuildScripts/Test-SaveUpgrade.ps1 passed two migration passes per synthetic 0.11.0, 0.12.0 and 0.13.0 profile using the released Windows domain assemblies. Checked progression, reward claims, vehicle choice and upgrades, controls, muted music and climate defaults or saved night and rain. Real profiles were not used.
