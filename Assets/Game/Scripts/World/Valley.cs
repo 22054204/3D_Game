@@ -15,7 +15,6 @@ namespace ProjectFreedom.World
         private Material _sky;
         private GameObject[] _groves;
         private readonly List<Visitor> _walkers=new List<Visitor>();
-        private readonly List<Rigidbody> _cars=new List<Rigidbody>();
         private Vehicles.VehicleInteraction _link;
 
         public static void Create(string scene)
@@ -246,23 +245,11 @@ namespace ProjectFreedom.World
                 visitor.Begin(Traveller.Fit(walker,Ink(palette[i]),Cream,1+i%2*2),i);
                 _walkers.Add(visitor);
             }
-            for(int i=0;i<2;i++)
-            {
-                var car=new GameObject("Commuter").transform;
-                car.SetParent(transform,false);
-                var body=new Vehicles.Coachwork(car,"veh_sedan");
-                body.PaintBody(Ink(i==0?0x965141:0xe0dfcb));
-                Finish(body.brakes,Ink(0xc4191d));
-                car.position=new Vector3(i==0?3:-3,.065f,110+i*60);
-                car.forward=i==0?Vector3.forward:Vector3.back;
-                var hull=car.gameObject.AddComponent<BoxCollider>();
-                hull.center=Vector3.up*.69f;
-                hull.size=new Vector3(1.92f,1.36f,4.3f);
-                var rb=car.gameObject.AddComponent<Rigidbody>();
-                rb.isKinematic=true;
-                rb.interpolation=RigidbodyInterpolation.Interpolate;
-                _cars.Add(rb);
-            }
+            Vector3 P(float x,float z)=>new Vector3(x,.06f,z);
+            StreetCar.Spawn(transform,"veh_sedan",0x965141,P(3,110),
+                new[]{P(3,209),P(-205,209),P(-205,-3),P(3,-3)},8);
+            StreetCar.Spawn(transform,"veh_mesa",0xe0dfcb,P(-3,170),
+                new[]{P(-3,3),P(-209,3),P(-209,205),P(-3,205)},9);
         }
 
         private void Update()
@@ -291,24 +278,7 @@ namespace ProjectFreedom.World
             foreach (var visitor in _walkers)
                 if (visitor.isActiveAndEnabled) visitor.Walk(rb);
 
-            var cam=UnityEngine.Camera.main;
-            for (int i=0;i<_cars.Count;i++)
-            {
-                var car=_cars[i];
-                float sign=i==0 ? 1 : -1;
-                var next=car.position+Vector3.forward*(sign*Time.fixedDeltaTime*8);
-                bool wrap=next.z>194 || next.z<95;
-                if (wrap)
-                {
-                    next.z=sign==1 ? 95 : 194;
-                    if (cam && ((next-cam.transform.position).sqrMagnitude<75*75 ||
-                        (car.position-cam.transform.position).sqrMagnitude<75*75)) continue;
-                }
-                var probe=next + Vector3.up*.72f + Vector3.forward*sign*(wrap ? 0 : 4.7f);
-                if (Physics.CheckBox(probe,new Vector3(1.35f,.65f,2.43f),Quaternion.identity,~0,QueryTriggerInteraction.Ignore)) continue;
-                if (wrap) car.position=next;
-                else car.MovePosition(next);
-            }
+
         }
     }
 }

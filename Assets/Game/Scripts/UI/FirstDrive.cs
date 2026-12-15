@@ -20,10 +20,18 @@ namespace ProjectFreedom.UI
         float _distance;
         Vector3 _start;
         readonly string[] _keys={"Walk with W A S D","Move the mouse to look around","Press Space to jump","Walk to the nearest car","Press E to get in","Hold W to drive","Slow down with S, then press E to exit"};
-        readonly string[] _phone={"Slide the left stick to walk","Swipe on the right to look around","Tap Jump","Walk to the nearest car","Tap Use to get in","Hold Gas to drive","Brake, then tap Exit"};
+        readonly string[] _phone={"Slide the left stick to walk","Swipe on the right to look around","Tap Jump","Walk to the nearest car","Tap Use to get in","Hold the double up arrow to drive","Hold down to brake, then tap Exit"};
         public FirstDrive(Transform root,Transform pause,VehicleInteraction cars)
         {
             _cars=cars;
+            var prefs=GameManager.Instance.CurrentSave.settings;
+            _keys[5]=$"Hold {InputManager.DriveKey(prefs,0)} to drive";
+            _keys[6]=$"Brake with {InputManager.DriveKey(prefs,1)}, then press E to exit";
+            if (prefs.leftHandedTouch)
+            {
+                _phone[0]="Slide the right stick to walk";
+                _phone[1]="Swipe on the left to look around";
+            }
             _panel=UIBuilderHelper.CreatePanel(root,"DrivingLesson",new Color(.023f,.075f,.116f,.92f),
                 new Vector2(.5f,1),new Vector2(.5f,1),new Vector2(-237,-84),new Vector2(237,-16));
             _panel.GetComponent<Image>().raycastTarget=false;

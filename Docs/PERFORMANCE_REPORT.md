@@ -1,5 +1,9 @@
 # Performance Report — Project Freedom
 
+## 0.13.0 / Traffic contact physics and adaptive lesson
+
+City-contact at simulated 50 Hz. Moving target speed transfer from rear, side and glancing impacts changed from 0/0/0 to 6.78/10.93/1.35 m/s. Parked target 11.31/11.20/1.45 m/s. Peak sampled overlap 0.169 m, camera delta 0.299 m during staged impacts, zero damage on glancing contacts. No FPS estimate from these tests.
+
 ## 0.12.0 / Windows and Android preview verified
 
 No Android runtime measurements. The scripted Windows ZIP run used Intel Iris Xe, D3D11 at 1280 x 720, Low, capped at 30 FPS. All ten sampled windows averaged 30.0 FPS. Frame time p95 ranged from 33.35 to 33.56 ms. The worst sampled frame was 34.42 ms in Industrial. Reported Unity allocated memory ranged from 66.8 to 74.0 MB. First OpenWorld transition wait was 536 ms. Race and combat windows lasted 20.01 and 12.01 s. These short samples exclude load transitions and the staged lamp impact. They do not measure sustained device performance.

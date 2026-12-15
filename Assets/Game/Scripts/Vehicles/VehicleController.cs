@@ -38,18 +38,26 @@ namespace ProjectFreedom.Vehicles
         private int _gear;
         private float _flippedTimer;
         private float _lastCollisionSfxTime=-1, _nextPuff;
-        private MeshRenderer _lights;
+        private GameObject _lights;
+        private readonly Collider[] _contacts=new Collider[8];
+        private readonly float[] _hitTimes=new float[8];
+        private int _contactSlot;
         public float Condition { get; private set; } = 100f;
         public bool Disabled => Condition<=0;
-        public bool LightsOn => _lights && _lights.enabled;
+        public bool LightsOn => _lights && _lights.activeSelf;
         public float RepairProgress { get; private set; }
 
         private void ToggleLights()
         {
-            if (!_lights)
-                _lights=World.RoadEffects.Pool.PoolOfLight(transform,new Vector3(0,.105f,6.5f),7,12,
-                    new Color(.86f,.93f,1,.54f));
-            else _lights.enabled=!_lights.enabled;
+            if (_lights) { _lights.SetActive(!_lights.activeSelf); return; }
+            _lights=new GameObject("Dipped beams");
+            _lights.transform.SetParent(transform,false);
+            for (int s=-1;s<=1;s+=2)
+            {
+                var beam=World.RoadEffects.Pool.PoolOfLight(_lights.transform,new Vector3(s*1.14f,.105f,7.1f),
+                    4.7f,12.9f,new Color(.72f,.86f,1,.165f));
+                beam.transform.localRotation=Quaternion.Euler(90,s*6,0);
+            }
         }
 
         private void Service(InputManager input)
@@ -182,7 +190,7 @@ namespace ProjectFreedom.Vehicles
             if (driven != IsPlayerDriven) GameManager.Instance?.GraphicsAndAudio.PlaySfx(driven ? "car_start" : "car_stop");
             IsPlayerDriven = driven;
             RepairProgress=0;
-            if (!driven && _lights) _lights.enabled=false;
+            if (!driven && _lights) _lights.SetActive(false);
             if (!driven && !IsAiControlled)
             {
                 ThrottleInput = 0f;
@@ -449,10 +457,22 @@ namespace ProjectFreedom.Vehicles
                 prop.Impact(hit.normal,strike,_rb.mass);
             if (strike>9)
                 _impactPenalty=Mathf.Max(_impactPenalty,Mathf.InverseLerp(9,30,strike)*(1f-Spec.Toughness*.009f));
-            if (!IsPlayerDriven || Time.time-_lastCollisionSfxTime<.25f) return;
-            _lastCollisionSfxTime=Time.time;
-            GameManager.Instance?.GraphicsAndAudio.PlaySfx("car_bump",Mathf.Clamp01(strike/12));
+            if (!IsPlayerDriven) return;
+            if (Time.time-_lastCollisionSfxTime>.16f)
+            {
+                _lastCollisionSfxTime=Time.time;
+                GameManager.Instance?.GraphicsAndAudio.PlaySfx("car_bump",Mathf.Clamp01(strike/12));
+            }
+            // Use one damage window per solid. Do not mask a second impact in a pileup.
             if (strike<=8) return;
+            for (int i=0;i<_contacts.Length;i++)
+                if (_contacts[i]==collision.collider && Time.time-_hitTimes[i]<.36f) return;
+            _contacts[_contactSlot]=collision.collider;
+            _hitTimes[_contactSlot]=Time.time;
+            _contactSlot=(_contactSlot+1)%_contacts.Length;
+            // The partner takes some of the impulse in a two-car collision.
+            if (collision.rigidbody && !collision.rigidbody.isKinematic && !prop)
+                strike=Mathf.Min(strike,8+collision.impulse.magnitude/_rb.mass*1.15f);
             float loss=(strike-8)*Mathf.Lerp(2.4f,1.25f,Spec.Toughness*.01f);
             if (prop && prop.Broken) loss*=.56f;
             Condition=Mathf.Max(0,Condition-loss);

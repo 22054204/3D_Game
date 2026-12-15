@@ -1,5 +1,9 @@
 # Known Issues & Blockers
 
+## 0.13.0 / Traffic contact physics and adaptive lesson
+
+Automatic steering and short scripted impacts need longer road tests. Physical device acceptance stays open. 0.12.0 is the latest packaged version.
+
 ## 0.12.0 / Windows and Android preview verified
 
 No device was listed by ADB. Android install-over, controls, immersive mode, safe areas, thermal performance and a full 0.11.0 save upgrade remain unverified. Windows ran in a scripted window. Physical held keys, Alt+Enter, monitor modes and sustained touch driving still need hands-on testing. Unity reported ALLOC_TEMP_MAIN on editor shutdown for both builds, absent in the Windows player log. Headlight spill on pale pavement, context hints for mirrored and remapped controls and multi-car collision handling need another pass. Damage and fallen scenery reset on scene reload. Only four movement keys can be rebound.

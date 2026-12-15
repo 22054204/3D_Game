@@ -84,6 +84,158 @@ namespace ProjectFreedom.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator City_CarContacts()
+        {
+            GameManager.Instance.EnterFreeRoam();
+            yield return Arrive(GameManager.SceneOpenWorld);
+            var link=Object.FindFirstObjectByType<ProjectFreedom.Vehicles.VehicleInteraction>();
+            var car=link.FindNearestVehicle();
+            link.EnterVehicle(car);
+            var rb=car.GetComponent<Rigidbody>();
+            var shell=car.GetComponent<BoxCollider>();
+            var parked=System.Array.Find(Object.FindObjectsByType<ProjectFreedom.Vehicles.VehicleController>(FindObjectsSortMode.None),
+                c=>c!=car && !c.IsAiControlled).GetComponent<Rigidbody>();
+            var moving=System.Array.Find(Object.FindObjectsByType<Rigidbody>(FindObjectsSortMode.None),
+                c=>c.name=="Commuter" && c.transform.forward.z>.9f);
+            Assert.IsNotNull(moving);
+            var camera=UnityEngine.Camera.main.transform;
+            int previous=Time.captureFramerate;
+            try
+            {
+                Time.captureFramerate=50;
+                foreach(var other in new[]{moving,parked})
+                {
+                    var hull=other.GetComponent<BoxCollider>();
+                    for(int type=0;type<3;type++)
+                    {
+                        var start=new Vector3(3,.05f,148);
+                        var dir=type==1 ? Vector3.right : type==2 ? new Vector3(.22f,0,.9755f) : Vector3.forward;
+                        float initial=other==moving ? 8 : 0;
+                        var approach=type==1 ? new Vector3(-6,0,initial*.14f) :
+                            type==2 ? new Vector3(-2.67f,0,-4.1f) : Vector3.back*7;
+                        void Stage()
+                        {
+                            other.position=start;
+                            other.rotation=Quaternion.identity;
+                            if (!other.isKinematic)
+                            {
+                                other.angularVelocity=Vector3.zero;
+                                other.linearVelocity=Vector3.forward*initial;
+                            }
+                            rb.position=start+approach;
+                            rb.rotation=Quaternion.LookRotation(dir);
+                            rb.angularVelocity=Vector3.zero;
+                            rb.linearVelocity=Vector3.zero;
+                        }
+                        Stage();
+                        yield return new WaitForSeconds(.48f);
+                        Stage();
+                        rb.linearVelocity=dir*23;
+                        float depth=0,transfer=0,armDelta=0,arm=0,before=car.Condition;
+                        int losses=0;
+                        Assert.IsFalse(other.isKinematic);
+                        for(int frame=0;frame<30;frame++)
+                        {
+                            float health=car.Condition;
+                            yield return null;
+                            if (health>car.Condition) losses++;
+                            if (Physics.ComputePenetration(shell,rb.position,rb.rotation,hull,other.position,other.rotation,out _,out float overlap))
+                                depth=Mathf.Max(depth,overlap);
+                            transfer=Mathf.Max(transfer,type==0 ? other.linearVelocity.z-initial : other.linearVelocity.x);
+                            float next=Vector3.Distance(camera.position,car.transform.position+Vector3.up*2);
+                            if (arm>0) armDelta=Mathf.Max(armDelta,Mathf.Abs(next-arm));
+                            arm=next;
+                        }
+                        Debug.Log($"[Contacts] moving={other==moving} angle={type} depth={depth:F3} transfer={transfer:F2} loss={before-car.Condition:F1} events={losses} camera={armDelta:F3}");
+                        Assert.Less(depth,.29f);
+                        Assert.Less(armDelta,.52f);
+                        Assert.AreEqual(type==2 ? 0 : 1,losses);
+                        if (type!=2) Assert.Greater(transfer,2.4f);
+                    }
+                    other.position=new Vector3(3,.1f,182);
+                }
+            }
+            finally { Time.captureFramerate=previous; }
+        }
+
+        [UnityTest]
+        public IEnumerator City_PileupKeysAndBeams()
+        {
+            var gm=GameManager.Instance;
+            var prefs=gm.CurrentSave.settings;
+            string keys=prefs.drivingKeys;
+            bool left=prefs.leftHandedTouch,learned=prefs.learnedBasics;
+            try
+            {
+                prefs.learnedBasics=false;
+                prefs.leftHandedTouch=true;
+                prefs.drivingKeys="IKJO";
+                gm.EnterFreeRoam();
+                yield return Arrive(GameManager.SceneOpenWorld);
+                yield return EnableTouch();
+                var text=GameObject.Find("DrivingLesson/Hint").GetComponent<Text>();
+                StringAssert.Contains("right stick",text.text);
+                var link=Object.FindFirstObjectByType<ProjectFreedom.Vehicles.VehicleInteraction>();
+                var car=link.FindNearestVehicle();
+                link.EnterVehicle(car);
+                yield return new WaitForSeconds(.25f);
+                StringAssert.Contains("double up",text.text);
+                yield return Pause();
+                yield return Press("ToggleTouch",true);
+                yield return Press("Resume",true);
+                yield return new WaitForSeconds(.15f);
+                StringAssert.Contains("Hold I",text.text);
+                yield return KeyPress(Key.L);
+                Assert.IsTrue(car.LightsOn);
+                var beams=car.transform.Find("Dipped beams");
+                Assert.AreEqual(2,beams.childCount);
+                var block=new MaterialPropertyBlock();
+                beams.GetChild(0).GetComponent<Renderer>().GetPropertyBlock(block);
+                Assert.Less(block.GetColor("_Tint").a,.2f);
+                var body=car.GetComponent<Rigidbody>();
+                GameObject Wall(int x)
+                {
+                    var obstacle=GameObject.CreatePrimitive(PrimitiveType.Cube);
+                    obstacle.transform.position=new Vector3(x,1,80);
+                    obstacle.transform.localScale=new Vector3(3,2,1);
+                    return obstacle;
+                }
+                var a=Wall(-3);
+                var b=Wall(3);
+                foreach(var wall in new[]{a,a,b})
+                {
+                    float hp=car.Condition;
+                    body.position=new Vector3(wall.transform.position.x,.05f,76.72f);
+                    body.rotation=Quaternion.identity;
+                    body.angularVelocity=Vector3.zero;
+                    body.linearVelocity=Vector3.forward*18;
+                    yield return new WaitForSeconds(.075f);
+                    if (wall==a && hp<100) Assert.AreEqual(hp,car.Condition);
+                    else Assert.Less(car.Condition,hp);
+                    body.position=new Vector3(0,.05f,68);
+                    body.linearVelocity=Vector3.zero;
+                    yield return new WaitForSeconds(.04f);
+                }
+                StringAssert.Contains("Brake with K",text.text);
+                yield return new WaitForSeconds(.45f);
+                float last=car.Condition;
+                body.position=new Vector3(3,.05f,76.72f);
+                body.linearVelocity=Vector3.forward*18;
+                yield return new WaitForSeconds(.15f);
+                Assert.Less(car.Condition,last);
+                link.ExitVehicle();
+                Assert.IsFalse(car.LightsOn);
+            }
+            finally
+            {
+                prefs.drivingKeys=keys;
+                prefs.leftHandedTouch=left;
+                prefs.learnedBasics=learned;
+                gm.SaveNow();
+            }
+        }
+
+        [UnityTest]
         public IEnumerator Valley_HeldAccelerationKeepsChaseDistance()
         {
             GameManager.Instance.EnterFreeRoam();

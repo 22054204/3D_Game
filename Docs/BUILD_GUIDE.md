@@ -1,5 +1,9 @@
 # Build Guide — Project Freedom
 
+## 0.13.0 / Traffic contact physics and adaptive lesson
+
+Group the street and police features before packaging 0.13.0 code 6. Retain the 0.12.0 archives.
+
 ## 0.12.0 / Windows and Android preview verified
 
 Builds/Archive/v0.12.0 contains ProjectFreedom-Windows-x64.zip, ProjectFreedom.apk, the exact ProjectFreedom-Source.zip from 8f95afc, SHA256SUMS.txt, diagnostics and the gallery. Both builds reused scenes. The top-level source ZIP also includes later documentation. Keep the existing installation for device update testing and retain the old package and saves if the upgrade is rejected.
