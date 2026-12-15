@@ -88,6 +88,7 @@ namespace ProjectFreedom.Vehicles
         private bool? _braking;
         private float _steering;
         private float _impactPenalty;
+        private Vector3 _approachVelocity;
         private bool _valley, _dirtTrack;
 
         public bool CanDrive
@@ -243,6 +244,7 @@ namespace ProjectFreedom.Vehicles
         {
             if (GameManager.Instance != null && GameManager.Instance.State == GameState.Paused) return;
 
+            _approachVelocity=_rb.linearVelocity;
             CheckGrounded();
             float dt = Time.fixedDeltaTime;
 
@@ -453,8 +455,13 @@ namespace ProjectFreedom.Vehicles
             if (strike<4.5f) return;
 
             World.LooseProp prop=null;
+            bool breakage=false;
             if (collision.rigidbody && collision.rigidbody.TryGetComponent(out prop))
+            {
+                bool wasBroken=prop.Broken;
                 prop.Impact(hit.normal,strike,_rb.mass);
+                breakage=!wasBroken && prop.Broken;
+            }
             if (strike>9)
                 _impactPenalty=Mathf.Max(_impactPenalty,Mathf.InverseLerp(9,30,strike)*(1f-Spec.Toughness*.009f));
             if (!IsPlayerDriven) return;
@@ -464,12 +471,21 @@ namespace ProjectFreedom.Vehicles
                 GameManager.Instance?.GraphicsAndAudio.PlaySfx("car_bump",Mathf.Clamp01(strike/12));
             }
             // Use one damage window per solid. Do not mask a second impact in a pileup.
-            if (strike<=8) return;
+            bool pedestrian=collision.rigidbody && collision.rigidbody.TryGetComponent<World.Visitor>(out _);
+            if (strike<=8 && !pedestrian && !breakage) return;
             for (int i=0;i<_contacts.Length;i++)
                 if (_contacts[i]==collision.collider && Time.time-_hitTimes[i]<.36f) return;
             _contacts[_contactSlot]=collision.collider;
             _hitTimes[_contactSlot]=Time.time;
             _contactSlot=(_contactSlot+1)%_contacts.Length;
+            if (_valley && World.Valley.Active && World.Valley.Active.Patrol && -Vector3.Dot(_approachVelocity,hit.normal)>4)
+            {
+                bool vehicle=collision.rigidbody && (collision.rigidbody.TryGetComponent<World.StreetCar>(out _) ||
+                    collision.rigidbody.TryGetComponent<VehicleController>(out _));
+                int severity=pedestrian ? 2 : breakage || vehicle && strike>11 ? 1 : 0;
+                if (severity>0) World.Valley.Active.Patrol.Report(severity);
+            }
+            if (strike<=8 || pedestrian) return;
             // The partner takes some of the impulse in a two-car collision.
             if (collision.rigidbody && !collision.rigidbody.isKinematic && !prop)
                 strike=Mathf.Min(strike,8+collision.impulse.magnitude/_rb.mass*1.15f);

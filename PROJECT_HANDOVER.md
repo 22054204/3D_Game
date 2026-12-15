@@ -1,5 +1,15 @@
 # PROJECT HANDOVER — Project Freedom (`3D_Game`)
 
+## 0.13.0 / Valley Patrol and alerts
+
+Current work from 9b12c80. Added the Valley Patrol post, officer, two marked cars, original siren, three alert levels, staged dispatch, search and automatic release with a single wallet-capped fine. Traffic and scenery contacts and civilian hits report incidents. Residents have stable IDs.
+
+TestResults/City-patrol had 4/5 passes. Exact X-coordinate lookup failed before the escape run. City-search passed 3/3 after switching to resident IDs, covering level three, search, pause, clean escape, impact recovery and early avoidance.
+
+Use the next grouped build for city and lighting integration. No separate police package.
+
+Next work. Add time-of-day, weather and automated lights with scalable effects. Capture the integrated city in the packaged player.
+
 ## 0.13.0 / Plaza signals and street routines
 
 Current work from 7a8b0d9. Six commuter cars now circulate across connected roads. Added traffic signals, a protected crossing phase, ten visitors, bench seating, fleeing, impact reactions and recovery.

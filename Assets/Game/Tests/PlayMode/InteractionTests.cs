@@ -284,7 +284,7 @@ namespace ProjectFreedom.Tests.PlayMode
             GameManager.Instance.EnterFreeRoam();
             yield return Arrive(GameManager.SceneOpenWorld);
             var walker=System.Array.Find(Object.FindObjectsByType<ProjectFreedom.World.Visitor>(FindObjectsSortMode.None),
-                v=>v.transform.position.x==10);
+                v=>v.ResidentId==1);
             var link=Object.FindFirstObjectByType<ProjectFreedom.Vehicles.VehicleInteraction>();
             var car=link.FindNearestVehicle();
             link.EnterVehicle(car);
@@ -299,6 +299,121 @@ namespace ProjectFreedom.Tests.PlayMode
             yield return new WaitForSeconds(5.5f);
             Assert.IsFalse(walker.Down);
             Assert.IsFalse(walker.GetComponent<Collider>().isTrigger);
+        }
+
+        [UnityTest]
+        public IEnumerator City_PursuitAndArrest()
+        {
+            var gm=GameManager.Instance;
+            gm.EnterFreeRoam();
+            yield return Arrive(GameManager.SceneOpenWorld);
+            var police=Object.FindFirstObjectByType<ProjectFreedom.World.ValleyPatrol>();
+            var link=Object.FindFirstObjectByType<ProjectFreedom.Vehicles.VehicleInteraction>();
+            var car=link.FindNearestVehicle();
+            link.EnterVehicle(car);
+            var body=car.GetComponent<Rigidbody>();
+            var wallet=gm.CurrentSave.progression;
+            int previous=wallet.credits;
+            var units=System.Array.FindAll(Object.FindObjectsByType<ProjectFreedom.World.StreetCar>(FindObjectsSortMode.None),
+                c=>c.name=="Valley Patrol");
+            Assert.AreEqual(2,units.Length);
+            int capture=Time.captureFramerate;
+            try
+            {
+                wallet.credits=13;
+                body.position=new Vector3(8.6f,.06f,31);
+                body.rotation=Quaternion.identity;
+                body.linearVelocity=Vector3.forward*26;
+                yield return new WaitForSeconds(.46f);
+                Assert.AreEqual(1,police.Level);
+                StringAssert.Contains("WANTED",GameObject.Find("PatrolStatus").GetComponent<Text>().text);
+                Assert.AreEqual(1,System.Array.FindAll(units,c=>c.Dispatched && c.SirenActive).Length);
+                body.position=new Vector3(11,.06f,43);
+                body.rotation=Quaternion.identity;
+                body.angularVelocity=Vector3.zero;
+                body.linearVelocity=Vector3.forward*23;
+                yield return new WaitForSeconds(.5f);
+                Assert.AreEqual(2,police.Level);
+                Assert.IsTrue(System.Array.TrueForAll(units,c=>c.Dispatched));
+                body.position=new Vector3(83,.06f,-3);
+                body.linearVelocity=body.angularVelocity=Vector3.zero;
+                var lead=System.Array.Find(units,c=>c.transform.position.x>0);
+                Assert.IsNotNull(lead);
+                float start=Vector3.Distance(lead.transform.position,body.position);
+                Time.captureFramerate=30;
+                Time.timeScale=2;
+                float deadline=Time.time+13;
+                float nearest=start;
+                while (Time.time<deadline && police.Level>0)
+                {
+                    nearest=Mathf.Min(nearest,Vector3.Distance(lead.transform.position,body.position));
+                    yield return null;
+                }
+                Debug.Log($"[Patrol] start={start:F2} nearest={nearest:F2} result={police.Notice} fine={police.LastFine} unit={lead.transform.position}");
+                Assert.Less(nearest,7);
+                Assert.AreEqual(0,police.Level);
+                Assert.AreEqual(13,police.LastFine);
+                Assert.AreEqual(0,gm.SaveService.LoadOrCreate().progression.credits);
+                Assert.IsTrue(System.Array.TrueForAll(units,c=>!c.Dispatched && !c.SirenActive));
+                yield return new WaitForSeconds(.65f);
+                Assert.AreEqual(0,wallet.credits);
+            }
+            finally
+            {
+                Time.timeScale=1;
+                Time.captureFramerate=capture;
+                wallet.credits=previous;
+                gm.SaveNow();
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator City_SearchAndEscape()
+        {
+            var gm=GameManager.Instance;
+            gm.EnterFreeRoam();
+            yield return Arrive(GameManager.SceneOpenWorld);
+            var police=Object.FindFirstObjectByType<ProjectFreedom.World.ValleyPatrol>();
+            var link=Object.FindFirstObjectByType<ProjectFreedom.Vehicles.VehicleInteraction>();
+            var car=link.FindNearestVehicle();
+            link.EnterVehicle(car);
+            var body=car.GetComponent<Rigidbody>();
+            int credits=gm.CurrentSave.progression.credits;
+            var walker=System.Array.Find(Object.FindObjectsByType<ProjectFreedom.World.Visitor>(FindObjectsSortMode.None),
+                v=>v.ResidentId==1);
+            body.position=walker.transform.position-Vector3.forward*3.1f;
+            body.rotation=Quaternion.identity;
+            body.linearVelocity=Vector3.forward*19;
+            yield return new WaitForSeconds(.42f);
+            Assert.AreEqual(2,police.Level);
+            body.position=new Vector3(8.6f,.06f,31);
+            body.rotation=Quaternion.identity;
+            body.angularVelocity=Vector3.zero;
+            body.linearVelocity=Vector3.forward*27;
+            yield return new WaitForSeconds(.5f);
+            Assert.AreEqual(3,police.Level);
+            body.position=new Vector3(-186,.06f,-132);
+            body.linearVelocity=body.angularVelocity=Vector3.zero;
+            int capture=Time.captureFramerate;
+            try
+            {
+                Time.captureFramerate=30;
+                Time.timeScale=3;
+                yield return new WaitForSeconds(5);
+                Assert.IsTrue(police.Searching);
+                float remaining=police.Remaining;
+                gm.PauseGame();
+                yield return null;
+                Assert.AreEqual(remaining,police.Remaining,.05f);
+                gm.ResumeGame();
+                Time.timeScale=3;
+                yield return new WaitForSeconds(remaining+.4f);
+                Assert.AreEqual(0,police.Level);
+                Assert.IsFalse(police.Searching);
+                StringAssert.Contains("ALL CLEAR",police.Notice);
+                Assert.AreEqual(credits,gm.CurrentSave.progression.credits);
+            }
+            finally { Time.captureFramerate=capture; Time.timeScale=1; }
         }
 
         [UnityTest]
@@ -455,7 +570,7 @@ namespace ProjectFreedom.Tests.PlayMode
             var link = Object.FindFirstObjectByType<ProjectFreedom.Vehicles.VehicleInteraction>();
             var car = link.FindNearestVehicle();
             var walker = System.Array.Find(Object.FindObjectsByType<ProjectFreedom.World.Visitor>(FindObjectsSortMode.None),
-                v => v.transform.position.x == 10);
+                v => v.ResidentId==1);
             link.EnterVehicle(car);
             var body = car.GetComponent<Rigidbody>();
             body.position = new Vector3(10,.04f,walker.transform.position.z-9);

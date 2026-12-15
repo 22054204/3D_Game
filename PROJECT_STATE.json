@@ -5,7 +5,7 @@
   "repositoryVisibility": "PRIVATE",
   "workspacePath": "C:\\Users\\KIIT\\Downloads\\3D_Game",
   "branch": "main",
-  "lastPushedCommit": "7a8b0d9",
+  "lastPushedCommit": "9b12c80",
   "unityVersion": "6000.3.30f1",
   "unityExecutable": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.3.30f1\\Editor\\Unity.exe",
   "renderPipeline": "URP 17.3.0",
@@ -14,7 +14,7 @@
     "android": "IL2CPP (arm64-v8a, minSdk 25, targetSdk 36)"
   },
   "currentVersion": "0.13.0",
-  "releaseClassification": "Plaza signals and street routines",
+  "releaseClassification": "Valley Patrol and alerts",
   "activeBackgroundProcess": null,
   "v02AndroidApk": {
     "path": "Builds/Archive/v0.2/ProjectFreedom.apk",
@@ -456,7 +456,7 @@
   ],
   "nextPendingTask": {
     "step": 1,
-    "action": "Connect patrol units, incident reporting, pursuit and search to street traffic, then test escalation, safe cooldown, recovery and penalties."
+    "action": "Add time-of-day, weather and automated lights with scalable effects. Capture the integrated city in the packaged player."
   },
   "revisionNote": "lastPushedCommit records the base before this checkpoint. Use git log -1 and git rev-parse origin/main for current revisions.",
   "sourceArchive": {
@@ -568,19 +568,21 @@
     "path": "Docs/ROADMAP.md",
     "base": "65fb8a0",
     "phase": 2,
-    "status": "Six commuter cars now circulate across connected roads. Added traffic signals, a protected crossing phase, ten visitors, bench seating, fleeing, impact reactions and recovery.",
+    "status": "Added the Valley Patrol post, officer, two marked cars, original siren, three alert levels, staged dispatch, search and automatic release with a single wallet-capped fine. Traffic and scenery contacts and civilian hits report incidents. Residents have stable IDs.",
     "tests": [
       "TestResults/Night-streets/results.xml",
       "TestResults/Night-controls/results.xml",
       "TestResults/Night-service/results.xml",
       "TestResults/City-baseline/results.xml",
       "TestResults/City-contact/results.xml",
-      "TestResults/City-signals/results.xml"
+      "TestResults/City-signals/results.xml",
+      "TestResults/City-patrol/results.xml",
+      "TestResults/City-search/results.xml"
     ],
     "playerCommit": "8f95afc",
     "windowsRun": "TestResults/Smoke-20261214-233205-45842104",
     "gallery": "Builds/Archive/v0.12.0/Windows-evidence/index.html",
-    "next": "Connect patrol units, incident reporting, pursuit and search to street traffic, then test escalation, safe cooldown, recovery and penalties."
+    "next": "Add time-of-day, weather and automated lights with scalable effects. Capture the integrated city in the packaged player."
   },
   "nightfall": [
     {
@@ -617,6 +619,11 @@
       "base": "7a8b0d9",
       "changes": "Six commuter cars now circulate across connected roads. Added traffic signals, a protected crossing phase, ten visitors, bench seating, fleeing, impact reactions and recovery.",
       "tests": "TestResults/City-signals/results.xml passed 5/5 including stop, green release, protected crossing, fall and recovery, existing avoidance and street contacts."
+    },
+    {
+      "base": "9b12c80",
+      "changes": "Added the Valley Patrol post, officer, two marked cars, original siren, three alert levels, staged dispatch, search and automatic release with a single wallet-capped fine. Traffic and scenery contacts and civilian hits report incidents. Residents have stable IDs.",
+      "tests": "TestResults/City-patrol had 4/5 passes. Exact X-coordinate lookup failed before the escape run. City-search passed 3/3 after switching to resident IDs, covering level three, search, pause, clean escape, impact recovery and early avoidance."
     }
   ]
 }

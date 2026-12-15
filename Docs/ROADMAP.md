@@ -4,9 +4,9 @@ Baseline 9a7c900 on main. Street checkpoint 4b388e9 and player checkpoint 8f95af
 
 ## Handover
 
-Six commuter cars now circulate across connected roads. Added traffic signals, a protected crossing phase, ten visitors, bench seating, fleeing, impact reactions and recovery. TestResults/City-signals/results.xml passed 5/5 including stop, green release, protected crossing, fall and recovery, existing avoidance and street contacts.
+Added the Valley Patrol post, officer, two marked cars, original siren, three alert levels, staged dispatch, search and automatic release with a single wallet-capped fine. Traffic and scenery contacts and civilian hits report incidents. Residents have stable IDs. TestResults/City-patrol had 4/5 passes. Exact X-coordinate lookup failed before the escape run. City-search passed 3/3 after switching to resident IDs, covering level three, search, pause, clean escape, impact recovery and early avoidance.
 
-Connect patrol units, incident reporting, pursuit and search to street traffic, then test escalation, safe cooldown, recovery and penalties.
+Add time-of-day, weather and automated lights with scalable effects. Capture the integrated city in the packaged player.
 
 ## Phase 1 release checklist
 
@@ -133,15 +133,15 @@ Prevent traffic deadlocks, unnecessary spawning and excessive physics calculatio
 
 Introduce an original police system inspired by open-world games.
 
-- [ ] Police patrol cars and officers.
-- [ ] Wanted levels that increase following in-game offences, including hitting pedestrians, dangerous collisions and property destruction.
-- [ ] Visible wanted-level indicators.
-- [ ] Police pursuit AI and sirens.
-- [ ] Escalating pursuit difficulty.
-- [ ] Search behavior when the player escapes immediate pursuit.
-- [ ] Wanted-level cooldown and escape conditions.
-- [ ] Arrest or mission-failure states.
-- [ ] Balanced penalties and recovery options.
+- [x] Police patrol cars and officers.
+- [x] Wanted levels that increase following in-game offences, including hitting pedestrians, dangerous collisions and property destruction.
+- [x] Visible wanted-level indicators.
+- [x] Police pursuit AI and sirens.
+- [x] Escalating pursuit difficulty.
+- [x] Search behavior when the player escapes immediate pursuit.
+- [x] Wanted-level cooldown and escape conditions.
+- [x] Arrest or mission-failure states.
+- [x] Balanced penalties and recovery options.
 
 Keep this entirely within fictional game mechanics and use original police models and branding.
 
@@ -507,7 +507,7 @@ Verify affected systems including:
 - [ ] Multi-touch driving and walking controls.
 - [ ] Fullscreen and saved display settings.
 - [ ] Mission acceptance, timers, success, failure and retries.
-- [ ] Police pursuit and wanted levels.
+- [x] Police pursuit and wanted levels.
 - [~] Pedestrian and traffic behavior.
 - [ ] Vehicle and environmental destruction.
 - [ ] Racing AI and race completion.

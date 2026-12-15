@@ -116,6 +116,112 @@ namespace ProjectFreedom.World
             return end-tangent*Mathf.Max(0,remaining-7);
         }
 
+        private AudioSource _siren;
+        private Renderer _blue,_gold;
+        private bool _pulse,_search;
+        private int _alert;
+        private Vector3 _goal;
+        public bool Dispatched => _alert>0;
+        public bool SirenActive => _siren && _siren.isPlaying;
+
+        internal void MarkPatrol()
+        {
+            name="Valley Patrol";
+            float roof=GameCatalog.GetVehicleById(Model).BodyHeight;
+            var trim=new Forms();
+            trim.Box(0,roof+.06f,0,1.31f,.1f,.26f,0x1a2535);
+            for (int side=-1;side<=1;side+=2)
+            {
+                trim.Box(.976f*side,.73f,0,.03f,.32f,2.77f,0xe5edf1);
+                trim.Box(.997f*side,.61f,0,.024f,.088f,2.75f,0xeab33c);
+                trim.Box(.997f*side,.77f,.04f,.035f,.25f,.37f,0x213753);
+                trim.Box(1.02f*side,.77f,.04f,.025f,.14f,.16f,0xeab33c);
+            }
+            trim.Bake(transform,"Valley livery");
+            Renderer Lamp(float x)
+            {
+                trim.Box(0,0,0,.59f,.16f,.24f,Paint);
+                return trim.Bake(transform,"Emergency light",new Vector3(x,roof+.18f,0)).GetComponent<Renderer>();
+            }
+            _blue=Lamp(-.325f);
+            _gold=Lamp(.325f);
+            _siren=gameObject.AddComponent<AudioSource>();
+            _siren.spatialBlend=1;
+            _siren.rolloffMode=AudioRolloffMode.Linear;
+            _siren.maxDistance=82;
+            _siren.loop=true;
+            _siren.clip=GameManager.Instance.GraphicsAndAudio.GetClip("car_patrol");
+            _siren.volume=0;
+            StandDown();
+        }
+
+        internal bool CanSee(Transform subject)
+        {
+            Vector3 eye=_body.position+Vector3.up*1.35f;
+            Vector3 target=subject.position+Vector3.up*1.05f;
+            return !Physics.Linecast(eye,target,out var hit,~0,QueryTriggerInteraction.Ignore) ||
+                hit.transform.IsChildOf(subject);
+        }
+
+        internal void Dispatch(Vector3 target,int level,bool search)
+        {
+            _goal=target;
+            _alert=level;
+            _search=search;
+            if (search) { if (_siren.isPlaying) _siren.Stop(); }
+            else if (!_siren.isPlaying) _siren.Play();
+        }
+
+        internal void StandDown()
+        {
+            _alert=0;
+            _siren.Stop();
+            Finish(_blue,Ink(0x206ba0));
+            Finish(_gold,Ink(0xd38c24));
+            // Rejoin the nearest road without teleporting the patrol.
+            float best=float.MaxValue;
+            for (int i=0;i<_route.Length;i++)
+            {
+                var a=_route[(i+_route.Length-1)%_route.Length];
+                var leg=_route[i]-a;
+                var along=Mathf.Clamp01(Vector3.Dot(_body.position-a,leg)/leg.sqrMagnitude);
+                float gap=(_body.position-a-leg*along).sqrMagnitude;
+                if (gap<best) { best=gap; _leg=i; }
+            }
+        }
+
+        private Vector3 Follow(Vector3 p,out float pace)
+        {
+            if (_alert==0) return LaneTarget(p,out pace);
+            Vector3 target=_goal;
+            if (_search)
+            {
+                float phase=Time.time*.5f+(_length>2.12f?Mathf.PI:0);
+                target+=new Vector3(Mathf.Sin(phase),0,Mathf.Cos(phase))*9;
+            }
+            target.y=p.y;
+            float distance=(target-p).magnitude;
+            pace=_search ? 5 : Mathf.Min(12+4*_alert,Mathf.Max(0,(distance-4.9f)*1.24f));
+            // Steer around occupied space instead of pushing a stationary obstruction.
+            if (_clearance<7 && distance>10)
+            {
+                Vector3 side=_body.rotation*Vector3.right;
+                if (Clearance(side,7)>5) target=p+side*7+transform.forward*2;
+                else if (Clearance(-side,7)>5) target=p-side*7+transform.forward*2;
+            }
+            return target;
+        }
+
+        private void UpdateSiren()
+        {
+            _siren.volume=Time.timeScale>0 ? GameManager.Instance.GraphicsAndAudio.VehicleGain*.48f : 0;
+            bool next=Mathf.Repeat(Time.time,1.12f)<.56f;
+            if (_pulse==next) return;
+            _pulse=next;
+            Finish(_blue,next?new Color(.14f,.8f,2.6f):Ink(0x185287));
+            Finish(_gold,next?Ink(0xb67820):new Color(2.4f,1.31f,.17f));
+        }
+
         private void FixedUpdate()
         {
             float dt=Time.fixedDeltaTime;
@@ -125,13 +231,13 @@ namespace ProjectFreedom.World
             Vector3 velocity=_body.linearVelocity;
             velocity.y=0;
             float speed=Vector3.Dot(velocity,forward);
-            Vector3 target=LaneTarget(p,out float pace);
+            Vector3 target=Follow(p,out float pace);
             if (Time.time>=_probeAt)
             {
                 _probeAt=Time.time+.1f;
                 _clearance=Clearance(forward,17);
             }
-            float stop=_signal ? _signal.StopDistance(p,forward) : float.PositiveInfinity;
+            float stop=_signal && !Dispatched ? _signal.StopDistance(p,forward) : float.PositiveInfinity;
             AtSignal=stop<18;
             if (AtSignal) pace=Mathf.Min(pace,stop*1.14f);
             if (!AtSignal && _clearance<3 && Mathf.Abs(speed)<.7f)
@@ -142,7 +248,8 @@ namespace ProjectFreedom.World
             }
             else _blocked=0;
             float angle=Vector3.SignedAngle(forward,target-p,Vector3.up);
-            pace=Mathf.Min(pace,Mathf.Max(0,(_clearance-1.6f)*1.21f));
+            if (!Dispatched || _clearance<16)
+                pace=Mathf.Min(pace,Mathf.Max(0,(_clearance-1.6f)*1.21f));
             if (Mathf.Abs(angle)>35) pace=Mathf.Min(4,pace);
             if (_reverse>0)
             {
@@ -165,6 +272,7 @@ namespace ProjectFreedom.World
         private void Update()
         {
             float speed=Vector3.Dot(_body.linearVelocity,transform.forward);
+            if (Dispatched) UpdateSiren();
             _engine.volume=GameManager.Instance.GraphicsAndAudio.VehicleGain*.24f*(Time.timeScale>0 ? 1 : 0);
             if (Time.time>=_visualCheck)
             {

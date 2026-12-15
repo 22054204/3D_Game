@@ -1,5 +1,9 @@
 # Build Guide — Project Freedom
 
+## 0.13.0 / Valley Patrol and alerts
+
+Use the next grouped build for city and lighting integration. No separate police package.
+
 ## 0.13.0 / Plaza signals and street routines
 
 Source checkpoint only. Keep 0.12.0 available until the new integrated build passes.

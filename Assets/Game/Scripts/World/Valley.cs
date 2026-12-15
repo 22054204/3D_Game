@@ -16,6 +16,7 @@ namespace ProjectFreedom.World
         private GameObject[] _groves;
         private readonly List<Visitor> _walkers=new List<Visitor>();
         private Vehicles.VehicleInteraction _link;
+        public ValleyPatrol Patrol { get; private set; }
         internal static Valley Active { get; private set; }
 
         internal void Accident(Vector3 point)
@@ -246,11 +247,12 @@ namespace ProjectFreedom.World
         {
             Active=this;
             var signals=gameObject.AddComponent<PlazaSignals>();
-            int[] palette={0xb85637,0x1a7772,0xc38929,0x785987,0x4476ac,0xaa4350,0x3278a4,0xf5c354,0x689948,0x9c5e38};
+            int[] palette={0xb85637,0x1a7772,0xc38929,0x785987,0x4476ac,0xaa4350,0x3278a4,0xf5c354,0x689948,0x9c5e38,0x20385c};
             for(int i=0;i<palette.Length;i++)
             {
                 var walker=new GameObject("Visitor").transform;
                 walker.SetParent(transform,false);
+                if (i==10) walker.name="Patrol officer";
                 var visitor=walker.gameObject.AddComponent<Visitor>();
                 visitor.Begin(Traveller.Fit(walker,Ink(palette[i]),i%2==0?Cream:0xf9b348,1+i%3),i,signals);
                 _walkers.Add(visitor);
@@ -268,6 +270,8 @@ namespace ProjectFreedom.World
                 new[]{P(-3,-134),P(209,-134),P(209,110.3f),P(-3,110.3f)},11);
             StreetCar.Spawn(transform,"veh_finch",0x73569c,P(3,-104),
                 new[]{P(3,110.3f),P(-205,110.3f),P(-205,-134),P(3,-134)},9);
+            Patrol=gameObject.AddComponent<ValleyPatrol>();
+            Patrol.Begin(_link);
         }
 
         private void Update()

@@ -23,7 +23,8 @@ namespace ProjectFreedom.UI
         private Text _contextCenterText;
         private Text _bottomRightStats;
         private Text _countdownBanner;
-        private Text _fpsText;
+        private Text _fpsText, _wanted;
+        private ProjectFreedom.World.ValleyPatrol _patrol;
         private float _fpsTimer;
         private int _fpsFrames;
         private string _fpsDisplay = "FPS: --";
@@ -96,6 +97,15 @@ namespace ProjectFreedom.UI
             var canvas = UIBuilderHelper.CreateOverlayCanvas("GameplayHUDCanvas", 20);
             var safeRoot = UIBuilderHelper.CreateFullStretchPanel(canvas.transform, "SafeRoot", Color.clear);
             safeRoot.gameObject.AddComponent<SafeAreaFitter>();
+
+            _patrol=FindFirstObjectByType<ProjectFreedom.World.ValleyPatrol>();
+            if (_patrol)
+            {
+                _wanted=UIBuilderHelper.CreateText(safeRoot,"PatrolStatus","",17,TextAnchor.UpperLeft,
+                    new Color(1,.73f,.29f),Vector2.up,Vector2.up,new Vector2(17,-212),new Vector2(358,-149));
+                _wanted.gameObject.AddComponent<Outline>().effectColor=new Color(.01f,.025f,.045f,1);
+                _wanted.raycastTarget=false;
+            }
 
             // Top-left Player & Mission status
             var tl = UIBuilderHelper.CreatePanel(safeRoot, "TopLeft", new Color(0.06f, 0.09f, 0.14f, 0.72f),
@@ -479,6 +489,17 @@ namespace ProjectFreedom.UI
         private void RefreshHudText()
         {
             _lesson?.Tick(_touchEnabled);
+            if (_patrol && _wanted)
+            {
+                string alert=_patrol.Notice ?? "";
+                if (_patrol.Level>0)
+                {
+                    string state=_patrol.Searching ? $"SEARCH   {Mathf.CeilToInt(_patrol.Remaining)}s" :
+                        _patrol.Detain>0 ? $"ARREST   {_patrol.Detain:P0}" : "PURSUIT";
+                    alert=$"WANTED   {_patrol.Level} / 3     {state}";
+                }
+                _wanted.text=alert;
+            }
             var save = GameManager.Instance?.CurrentSave;
             string hpLine = _playerCombat != null
                 ? $"HP: {Mathf.CeilToInt(_playerCombat.Health.CurrentHealth)}  |  Shield: {Mathf.CeilToInt(_playerCombat.Health.CurrentShield)}"

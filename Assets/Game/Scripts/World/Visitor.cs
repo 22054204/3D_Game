@@ -17,6 +17,7 @@ namespace ProjectFreedom.World
         private float _rest, _fall, _fright, _stunned, _returnAt, _scan;
         private bool _crosswalk, _bench;
         private readonly Collider[] _near=new Collider[10];
+        public int ResidentId { get; private set; }
         public bool Crossing { get; private set; }
         public bool Sitting => _bench && !Yielding && !Down;
         public bool Down => _stunned>Time.time;
@@ -24,6 +25,7 @@ namespace ProjectFreedom.World
 
         internal void Begin(Traveller walker, int index,PlazaSignals signal)
         {
+            ResidentId=index;
             _walker = walker;
             _origin = index < 2 ? new Vector3(index==0 ? -10 : 10,.06f,1)
                 : new Vector3(-181,.05f,91+(index-2)*2f);
@@ -51,6 +53,16 @@ namespace ProjectFreedom.World
                 _axis=Vector3.forward;
                 _along=index==8 ? 7 : 19;
                 _length=26;
+            }
+            if (index==10)
+            {
+                _origin=new Vector3(-23,.06f,-15);
+                _axis=Vector3.right;
+                _length=8;
+                _along=3;
+                var badge=new Forms();
+                badge.Box(0,0,0,.079f,.094f,.03f,0xf9bd35);
+                badge.Bake(_walker.transform.Find("Pelvis").GetChild(0),"Badge",new Vector3(-.092f,.345f,.166f));
             }
             transform.position = _origin + _along * _axis;
             var shape = gameObject.AddComponent<CapsuleCollider>();

@@ -1,5 +1,9 @@
 # Known Issues & Blockers
 
+## 0.13.0 / Valley Patrol and alerts
+
+The patrol uses local steering. Complex off-road obstacles can still slow pursuit. The post officer walks a beat. There is no on-foot pursuit. Wanted state lasts only for the open-world scene.
+
 ## 0.13.0 / Plaza signals and street routines
 
 No automatic overtaking or traffic density by time of day yet. Crowded intersections and prolonged traffic jams need further trials.

@@ -1,5 +1,9 @@
 # Testing Guide — Project Freedom
 
+## 0.13.0 / Valley Patrol and alerts
+
+TestResults/City-patrol had 4/5 passes. Exact X-coordinate lookup failed before the escape run. City-search passed 3/3 after switching to resident IDs, covering level three, search, pause, clean escape, impact recovery and early avoidance.
+
 ## 0.13.0 / Plaza signals and street routines
 
 TestResults/City-signals/results.xml passed 5/5 including stop, green release, protected crossing, fall and recovery, existing avoidance and street contacts.

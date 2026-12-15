@@ -1,5 +1,9 @@
 # Performance Report — Project Freedom
 
+## 0.13.0 / Valley Patrol and alerts
+
+Test pursuit started at 23.21 m and reached 5.05 m. The single fine took the available 13 CR at level two, with no negative balance or further deduction.
+
 ## 0.13.0 / Plaza signals and street routines
 
 City-signals used an accelerated 30-second cycle. The test sedan turned at the northern junction and reached (-111.61, 208.95). No runtime FPS inference.

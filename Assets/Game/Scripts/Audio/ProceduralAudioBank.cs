@@ -20,6 +20,7 @@ namespace ProjectFreedom.Audio
             {
                 "city" or "mesa" or "mill" or "grove" or "breeze" => Landscape(id),
                 "step_road" or "step_soft" or "land" or "car_bump" => Footfall(id),
+                "car_patrol" => PatrolLoop(),
                 "car_start" => CreateSweep(id, 48, 132, .38f, .44f),
                 "car_stop" => CreateSweep(id, 121, 35, .32f, .34f),
                 "car_horn" => CreateTone(id, 336, 332, .32f, .33f, false),
@@ -112,6 +113,22 @@ namespace ProjectFreedom.Audio
             }
             var clip = AudioClip.Create(name, samples, 1, sr, false);
             clip.SetData(data, 0);
+            return clip;
+        }
+
+        private static AudioClip PatrolLoop()
+        {
+            const int rate=22050;
+            var data=new float[rate*2];
+            double phase=0;
+            for(int i=0;i<data.Length;i++)
+            {
+                double t=(double)i/rate;
+                phase+=2*Math.PI*(595-168*Math.Cos(Math.PI*t))/rate;
+                data[i]=(float)(.22*Math.Sin(phase)+.055*Math.Sin(phase*2));
+            }
+            var clip=AudioClip.Create("Valley patrol",data.Length,1,rate,false);
+            clip.SetData(data,0);
             return clip;
         }
 
