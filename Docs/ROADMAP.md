@@ -4,16 +4,16 @@ Baseline 9a7c900 on main. Street checkpoint 4b388e9 and player checkpoint 8f95af
 
 ## Handover
 
-Added the Valley Patrol post, officer, two marked cars, original siren, three alert levels, staged dispatch, search and automatic release with a single wallet-capped fine. Traffic and scenery contacts and civilian hits report incidents. Residents have stable IDs. TestResults/City-patrol had 4/5 passes. Exact X-coordinate lookup failed before the escape run. City-search passed 3/3 after switching to resident IDs, covering level three, search, pause, clean escape, impact recovery and early avoidance.
+Added the west canal loop with a market, minimap roads, two driveable bridges, flowing surface, shallows and spray. The valley now cycles through day and night with a local rain effect, wet-road grip, rain ambience, automatic lights and saved time and weather preferences. Extended packaged city captures. 17 distinct PlayMode cases passed on their latest runs. City-climate 6/6 and City-integrated 5/5 include the automated license driver, four physical gates, road tokens, weather settings, rain and light changes, both bridges, water drag, chase stability and pursuit recovery. Earlier City-patrol failed one brittle pedestrian lookup. City-search then passed 3/3 with stable IDs. See TestResults/City-*/results.xml.
 
-Add time-of-day, weather and automated lights with scalable effects. Capture the integrated city in the packaged player.
+Build both targets from this checkpoint after checking Windows gameplay, then archive the matching source and measurements.
 
 ## Phase 1 release checklist
 
 - [x] Preserve 0.11.0 and review the current player, saves, logs and tests.
 - [x] Replace the 14 solid-looking mission markers while keeping their existing triggers.
 - [x] Test speed-dependent street impacts, damage and recovery.
-- [ ] Stress-test the fallen object and particle caps during repeated pileups.
+- [x] Stress-test the fallen object and particle caps during repeated pileups.
 - [x] Test touch layout, simultaneous driving controls and desktop options.
 - [x] Check display preference persistence, driving key remapping and legacy settings defaults.
 - [x] Package the integrated changes and inspect actual player captures.
@@ -148,15 +148,15 @@ Keep this entirely within fictional game mechanics and use original police model
 ## 8. Map expansion and environment
 
 Improve existing districts and gradually expand the world with:
-- [ ] Modern city districts.
+- [~] Modern city districts.
 - [ ] Residential neighborhoods.
 - [ ] Forests and countryside.
 - [ ] Mountains and off-road trails.
 - [ ] Industrial areas.
 - [ ] Dedicated racing circuits.
-- [ ] Parks, shopping areas and garages.
-- [ ] Bridges, tunnels and highways.
-- [ ] Rivers, lakes and waterfront areas.
+- [~] Parks, shopping areas and garages.
+- [~] Bridges, tunnels and highways.
+- [~] Rivers, lakes and waterfront areas.
 
 Ensure roads connect logically and do not end abruptly without a meaningful reason.
 
@@ -168,31 +168,31 @@ Reduce the current empty, repetitive, procedural appearance.
 
 Introduce visually attractive rivers, lakes and other suitable water features.
 
-- [ ] Animated flowing water.
-- [ ] Ripples, waves and shoreline effects.
-- [ ] Affordable reflections appropriate to each graphics preset.
-- [ ] Water interaction effects.
-- [ ] Bridges and routes around water.
+- [~] Animated flowing water.
+- [~] Ripples, waves and shoreline effects.
+- [~] Affordable reflections appropriate to each graphics preset.
+- [x] Water interaction effects.
+- [x] Bridges and routes around water.
 - [ ] Swimming or water-based exploration where feasible.
 
 Improve vegetation:
 - [ ] More realistic trees and forests.
-- [ ] Grass, bushes, flowers and roadside greenery.
+- [~] Grass, bushes, flowers and roadside greenery.
 - [ ] Wind-based vegetation animation.
 - [ ] Different vegetation across districts and seasons.
-- [ ] Efficient distance-based detail and rendering.
+- [~] Efficient distance-based detail and rendering.
 
 ## 10. Dynamic weather, seasons and time
 
 Add:
-- [ ] Day and night cycles.
-- [ ] Sunrise and sunset.
-- [ ] Automatic streetlights and vehicle headlights.
-- [ ] Clear weather, rain, thunderstorms, fog and snowfall.
+- [x] Day and night cycles.
+- [~] Sunrise and sunset.
+- [x] Automatic streetlights and vehicle headlights.
+- [~] Clear weather, rain, thunderstorms, fog and snowfall.
 - [ ] Spring, summer, autumn and winter.
 - [ ] Seasonal vegetation and environmental changes.
-- [ ] Weather-dependent road appearance and vehicle handling.
-- [ ] Ambient sounds appropriate to weather and time.
+- [x] Weather-dependent road appearance and vehicle handling.
+- [~] Ambient sounds appropriate to weather and time.
 
 Make these systems configurable and performance-friendly. Avoid expensive effects on Low graphics.
 
@@ -383,7 +383,7 @@ Create an original, realistically proportioned athletic character rather than co
 Improve:
 - [ ] Face, hair and body proportions.
 - [ ] Clothing materials and details.
-- [x] Walking, running, sprinting and jumping animations.
+- [ ] Walking, running, sprinting and jumping animations.
 - [ ] Vehicle entry and exit animations.
 - [ ] Sitting posture while driving.
 - [ ] Turning, aiming and interaction animations.
@@ -509,12 +509,12 @@ Verify affected systems including:
 - [ ] Mission acceptance, timers, success, failure and retries.
 - [x] Police pursuit and wanted levels.
 - [~] Pedestrian and traffic behavior.
-- [ ] Vehicle and environmental destruction.
+- [~] Vehicle and environmental destruction.
 - [ ] Racing AI and race completion.
 - [ ] Garage purchases and vehicle selection.
 - [ ] Clothing purchases and saved outfits.
 - [ ] Currency persistence.
-- [ ] Weather and time transitions.
+- [x] Weather and time transitions.
 - [ ] Road and map continuity.
 - [ ] Windows and Android performance.
 - [ ] Save compatibility with version 0.11.0.

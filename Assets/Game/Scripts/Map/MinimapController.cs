@@ -64,6 +64,10 @@ namespace ProjectFreedom.Map
                 var zs = World.ValleyRoads.Rows;
                 foreach (int x in xs) Road(new Vector3(x,0,zs[0]), new Vector3(x,0,zs[zs.Length-1]));
                 foreach (int z in zs) Road(new Vector3(xs[0],0,z), new Vector3(xs[xs.Length-1],0,z));
+                Road(new Vector3(-244,0,0),new Vector3(-244,0,108));
+                Road(new Vector3(-244,0,0),new Vector3(-207,0,0));
+                Road(new Vector3(-244,0,108),new Vector3(-207,0,108));
+                Icon("West channel",WorldToMinimapNormalized(new Vector3(-228,0,36)),new Vector2(4,92),new Color(.14f,.62f,.82f));
                 District(-130, 120, new Color(0.22f, 0.43f, 0.64f, 0.6f));
                 District(130, 120, new Color(0.65f, 0.33f, 0.21f, 0.6f));
                 District(-130, -120, new Color(0.24f, 0.55f, 0.39f, 0.6f));

@@ -1,5 +1,9 @@
 # Performance Report — Project Freedom
 
+## 0.13.0 / Waterfront, weather and lighting
+
+PlayMode held-W: 95 simulated frames, 116.8 km/h, peak camera change 0.053 m. 12 fence panels released, peak 8 active and 2 reused particle buffers. Rain cap is 135 on Low and 330 otherwise. Physical performance pending.
+
 ## 0.13.0 / Valley Patrol and alerts
 
 Test pursuit started at 23.21 m and reached 5.05 m. The single fine took the available 13 CR at level two, with no negative balance or further deduction.

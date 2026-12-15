@@ -18,7 +18,7 @@ namespace ProjectFreedom.Audio
 
             AudioClip created = id switch
             {
-                "city" or "mesa" or "mill" or "grove" or "breeze" => Landscape(id),
+                "city" or "mesa" or "mill" or "grove" or "breeze" or "rain" => Landscape(id),
                 "step_road" or "step_soft" or "land" or "car_bump" => Footfall(id),
                 "car_patrol" => PatrolLoop(),
                 "car_start" => CreateSweep(id, 48, 132, .38f, .44f),
@@ -61,6 +61,7 @@ namespace ProjectFreedom.Audio
                 float s = (low*.5f + air*.085f)*gust;
                 if (name == "mill") s += .058f*Mathf.Sin(2*Mathf.PI*83*t)*(1+.3f*Mathf.Sin(2*Mathf.PI*5*t));
                 if (name == "city") s += .065f*gust*Mathf.Sin(2*Mathf.PI*107*t+28*Mathf.Sin(t*2.0944f));
+                if (name=="rain") s=air*.24f+noise*.058f+(random.NextDouble()<.008 ? noise*.32f : 0);
                 if (name == "mesa") s += air*.17f*gust;
                 if (name == "grove")
                 {

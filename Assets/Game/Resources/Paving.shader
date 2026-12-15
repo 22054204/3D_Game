@@ -17,6 +17,7 @@ Shader "Freedom/Paving"
     float _Tile;
     CBUFFER_END
     float4 _Contact;
+    float4 _ValleyTime;
     struct Road {float4 pos:SV_POSITION; float3 p:TEXCOORD0; half fog:TEXCOORD1;};
     Road vert(float4 p:POSITION)
     {
@@ -47,7 +48,10 @@ Shader "Freedom/Paving"
         float2 local=float2(dot(q,_Contact.zw)*.56,dot(q,float2(-_Contact.w,_Contact.z)));
         float dist=dot(_Contact.zw,_Contact.zw)>.5 ? dot(local,local)*.55:dot(q,q)*2.6;
         light*=.49+.51*smoothstep(.19,1,dist);
-        return half4(MixFog(light*_Tone.rgb,i.fog),1);
+        half3 tone=light*_Tone.rgb*lerp(half3(1,1,1),half3(.19,.26,.44),_ValleyTime.x);
+        half sheen=1-saturate(GetWorldSpaceNormalizeViewDir(i.p).y);
+        tone=lerp(tone,tone*.62+half3(.086,.124,.175)*sheen*sheen,_ValleyTime.z);
+        return half4(MixFog(tone,i.fog),1);
     }
     ENDHLSL
   }

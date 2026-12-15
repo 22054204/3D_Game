@@ -417,6 +417,119 @@ namespace ProjectFreedom.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator City_ClimateAndCanal()
+        {
+            var gm=GameManager.Instance;
+            var prefs=gm.CurrentSave.settings;
+            int hour=prefs.cityTime,weather=prefs.cityWeather;
+            try
+            {
+                prefs.cityTime=prefs.cityWeather=0;
+                yield return Press("BtnSettings");
+                yield return Press("Controls");
+                yield return Press("CityTime");
+                yield return Press("CityWeather");
+                var saved=gm.SaveService.LoadOrCreate().settings;
+                Assert.AreEqual(1,saved.cityTime);
+                Assert.AreEqual(1,saved.cityWeather);
+                gm.EnterFreeRoam();
+                yield return Arrive(GameManager.SceneOpenWorld);
+                var sky=ProjectFreedom.World.ValleySky.Current;
+                var link=Object.FindFirstObjectByType<ProjectFreedom.Vehicles.VehicleInteraction>();
+                var car=link.FindNearestVehicle();
+                link.EnterVehicle(car);
+                var body=car.GetComponent<Rigidbody>();
+                yield return new WaitForSeconds(.65f);
+                Assert.IsFalse(sky.Lamps || car.LightsOn);
+                Assert.AreEqual(12,sky.Hour);
+                prefs.cityWeather=2;
+                prefs.cityTime=3;
+                yield return new WaitForSeconds(3.1f);
+                Assert.Greater(sky.Night,.9f);
+                Assert.Greater(sky.Wet,.91f);
+                Assert.IsTrue(sky.Lamps && car.LightsOn);
+                var rain=GameObject.Find("Local rain").GetComponent<ParticleSystem>();
+                Assert.Greater(rain.particleCount,0);
+                Assert.LessOrEqual(rain.particleCount,rain.main.maxParticles);
+                yield return KeyPress(Key.L);
+                Assert.IsFalse(car.LightsOn);
+                prefs.cityWeather=3;
+                yield return new WaitForSeconds(3.1f);
+                Assert.IsFalse(sky.Raining);
+                Assert.Less(RenderSettings.fogEndDistance,90);
+                foreach(int z in new[]{0,108})
+                {
+                    body.position=new Vector3(-215,.07f,z);
+                    body.rotation=Quaternion.LookRotation(Vector3.left);
+                    body.angularVelocity=Vector3.zero;
+                    body.linearVelocity=Vector3.left*16;
+                    yield return new WaitForSeconds(1.82f);
+                    Assert.Less(body.position.x,-237);
+                    Assert.IsFalse(car.Wading);
+                }
+                var sheet=GameObject.Find("West channel").GetComponent<Renderer>();
+                Assert.IsTrue(sheet.sharedMaterial.shader.isSupported);
+                body.position=new Vector3(-228,.07f,51);
+                body.rotation=Quaternion.LookRotation(Vector3.forward);
+                body.angularVelocity=Vector3.zero;
+                body.linearVelocity=Vector3.forward*16;
+                yield return new WaitForSeconds(.65f);
+                Assert.IsTrue(car.Wading);
+                Assert.Less(body.linearVelocity.magnitude,8);
+                gm.EnterMainMenu();
+                yield return Arrive(GameManager.SceneMainMenu);
+                Assert.IsNull(ProjectFreedom.World.ValleySky.Current);
+                Assert.AreEqual(Vector4.zero,Shader.GetGlobalVector("_ValleyTime"));
+            }
+            finally
+            {
+                prefs.cityTime=hour;
+                prefs.cityWeather=weather;
+                gm.SaveNow();
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator City_PileupLimits()
+        {
+            GameManager.Instance.EnterFreeRoam();
+            yield return Arrive(GameManager.SceneOpenWorld);
+            var link=Object.FindFirstObjectByType<ProjectFreedom.Vehicles.VehicleInteraction>();
+            var car=link.FindNearestVehicle();
+            link.EnterVehicle(car);
+            var body=car.GetComponent<Rigidbody>();
+            var panels=System.Array.FindAll(Object.FindObjectsByType<ProjectFreedom.World.LooseProp>(FindObjectsSortMode.None),
+                p=>p.name=="Fence panel");
+            System.Array.Sort(panels,(a,b)=>a.transform.position.x.CompareTo(b.transform.position.x));
+            Assert.AreEqual(12,panels.Length);
+            var particles=Object.FindFirstObjectByType<ProjectFreedom.World.RoadEffects>().GetComponentsInChildren<ParticleSystem>();
+            Assert.AreEqual(2,particles.Length);
+            int capture=Time.captureFramerate;
+            int peak=0;
+            try
+            {
+                Time.captureFramerate=30;
+                foreach(var panel in panels)
+                {
+                    body.position=panel.transform.position+new Vector3(0,.06f,-3.6f);
+                    body.angularVelocity=Vector3.zero;
+                    body.rotation=Quaternion.identity;
+                    body.linearVelocity=Vector3.forward*28;
+                    yield return new WaitForSeconds(.19f);
+                    Assert.IsTrue(panel.Broken);
+                    int fallen=System.Array.FindAll(panels,p=>p && p.Broken).Length;
+                    Assert.LessOrEqual(fallen,8);
+                    peak=Mathf.Max(peak,fallen);
+                    foreach(var ps in particles) Assert.LessOrEqual(ps.particleCount,ps.main.maxParticles);
+                }
+                Assert.AreEqual(8,peak);
+                Assert.IsTrue(car.Disabled);
+                Debug.Log($"[Debris] released={panels.Length} peak={peak} buffers={particles.Length}");
+            }
+            finally { Time.captureFramerate=capture; }
+        }
+
+        [UnityTest]
         public IEnumerator Valley_HeldAccelerationKeepsChaseDistance()
         {
             GameManager.Instance.EnterFreeRoam();

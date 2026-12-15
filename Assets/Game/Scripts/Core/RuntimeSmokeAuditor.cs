@@ -49,7 +49,7 @@ namespace ProjectFreedom.Core
             body.position=new Vector3(8.6f,.08f,25);
             body.rotation=Quaternion.identity;
             yield return new WaitForSeconds(.65f);
-            InputManager.Instance.TriggerLights();
+            if (!car.LightsOn) InputManager.Instance.TriggerLights();
             yield return new WaitForSeconds(.35f);
             Snapshot("TouchDrive");
             yield return new WaitForSeconds(.4f);
@@ -60,6 +60,40 @@ namespace ProjectFreedom.Core
             yield return new WaitForSeconds(.8f);
             Snapshot("AfterImpact");
             yield return new WaitForSeconds(.3f);
+            var police=FindFirstObjectByType<ValleyPatrol>();
+            sb.AppendLine($"PatrolAlert={police.Level} Residents={FindObjectsByType<Visitor>(FindObjectsInactive.Include,FindObjectsSortMode.None).Length} Traffic={FindObjectsByType<StreetCar>(FindObjectsSortMode.None).Length}");
+            var climate=gm.CurrentSave.settings;
+            int hour=climate.cityTime,weather=climate.cityWeather;
+            void Stage(Vector3 p,Vector3 direction)
+            {
+                body.position=p;
+                body.rotation=Quaternion.LookRotation(direction);
+                body.angularVelocity=body.linearVelocity=Vector3.zero;
+                FindFirstObjectByType<CameraSystem.CameraController>().SetTarget(car.transform,true);
+            }
+            climate.cityTime=3;
+            climate.cityWeather=2;
+            Stage(new Vector3(3,.08f,-23),Vector3.forward);
+            yield return new WaitForSeconds(2.85f);
+            yield return MeasureAndCapture(sb,"RainPatrol",90);
+            Stage(new Vector3(-130,.08f,108),Vector3.left);
+            yield return new WaitForSeconds(.85f);
+            yield return MeasureAndCapture(sb,"NightCity",75);
+            climate.cityWeather=1;
+            climate.cityTime=1;
+            Stage(new Vector3(-228,.08f,13),Vector3.forward);
+            yield return new WaitForSeconds(2.75f);
+            body.linearVelocity=Vector3.forward*18;
+            yield return new WaitForSeconds(.36f);
+            Snapshot("Shallows");
+            sb.AppendLine($"Water={car.Wading} WeatherCleared={!ValleySky.Current.Raining}");
+            yield return new WaitForSeconds(.48f);
+            Stage(new Vector3(-244,.08f,108),Vector3.right);
+            yield return new WaitForSeconds(.9f);
+            yield return MeasureAndCapture(sb,"Bridge",60);
+            climate.cityTime=hour;
+            climate.cityWeather=weather;
+
         }
 
         private IEnumerator Travel(StringBuilder sb)

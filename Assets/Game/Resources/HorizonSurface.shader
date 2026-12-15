@@ -14,6 +14,7 @@ Shader "Freedom/Valley"
             CBUFFER_START(UnityPerMaterial)
             half4 _Paint;
             CBUFFER_END
+            float4 _ValleyTime;
             struct Vertex { float4 pos:POSITION; half3 normal:NORMAL; half4 color:COLOR; };
             struct Pixel { float4 pos:SV_POSITION; half3 tint:COLOR; half fog:TEXCOORD0; };
             Pixel vert(Vertex v)
@@ -33,6 +34,12 @@ Shader "Freedom/Valley"
                 #endif
                 o.tint=albedo*(half3(.59,.65,.74)+.12*N.y+half3(.54,.42,.29)*saturate(dot(N,L)));
                 if(v.color.a<.9) o.tint=v.color.a<.1 ? o.tint+gloss : sky*.46+gloss*.69;
+                half3 lit=o.tint;
+                half emission=v.color.a<.1 ? saturate(max(max(_Paint.r,_Paint.g),_Paint.b)-.72)*2.5 :
+                    (v.color.a>.65 && v.color.a<.85 ? 1 : 0);
+                o.tint=lerp(lit,lit*half3(.27,.34,.56),_ValleyTime.x);
+                o.tint=lerp(o.tint,lit*1.14,saturate(emission)*_ValleyTime.x);
+                o.tint*=1-.15*_ValleyTime.z;
                 o.fog=ComputeFogFactor(o.pos.z);
                 return o;
             }

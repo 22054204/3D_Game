@@ -17,7 +17,7 @@ namespace ProjectFreedom.World
             int n=_v.Count;
             _v.Add(a);_v.Add(b);_v.Add(c);_v.Add(d);
             var tone=Ink(rgb);
-            tone.a = rgb==Paint ? (byte)0 : rgb==Glass ? (byte)128 : (byte)255;
+            tone.a = rgb==Paint ? (byte)0 : rgb==Glass ? (byte)128 : rgb==0xffcd7d ? (byte)192 : (byte)255;
             for(int i=0;i<4;i++) _c.Add(tone);
             _tri.Add(n); _tri.Add(n+1); _tri.Add(n+2);
             _tri.Add(n); _tri.Add(n+2); _tri.Add(n+3);

@@ -39,6 +39,9 @@ namespace ProjectFreedom.Vehicles
         private float _flippedTimer;
         private float _lastCollisionSfxTime=-1, _nextPuff;
         private GameObject _lights;
+        private bool _manualLights;
+        private float _nextSpray;
+        public bool Wading { get; private set; }
         private readonly Collider[] _contacts=new Collider[8];
         private readonly float[] _hitTimes=new float[8];
         private int _contactSlot;
@@ -63,7 +66,13 @@ namespace ProjectFreedom.Vehicles
         private void Service(InputManager input)
         {
             if (input.HornPressed) GameManager.Instance.GraphicsAndAudio.PlaySfx("car_horn");
-            if (input.LightsPressed) ToggleLights();
+            if (input.LightsPressed) { _manualLights=true; ToggleLights(); }
+            if (_valley && !_manualLights && World.ValleySky.Current)
+            {
+                var sky=World.ValleySky.Current;
+                bool auto=sky.Night>.48f || sky.Wet>.52f;
+                if (auto!=LightsOn) ToggleLights();
+            }
             if (!input.RepairHeld || !IsGrounded || _rb.linearVelocity.sqrMagnitude>1 || Condition>=100 || !_canDrive)
                 RepairProgress=0;
             else if ((RepairProgress+=Time.deltaTime/2.5f)>=1f)
@@ -191,6 +200,7 @@ namespace ProjectFreedom.Vehicles
             if (driven != IsPlayerDriven) GameManager.Instance?.GraphicsAndAudio.PlaySfx(driven ? "car_start" : "car_stop");
             IsPlayerDriven = driven;
             RepairProgress=0;
+            if (!driven) _manualLights=false;
             if (!driven && _lights) _lights.SetActive(false);
             if (!driven && !IsAiControlled)
             {
@@ -278,7 +288,19 @@ namespace ProjectFreedom.Vehicles
             {
                 bool loose = _dirtTrack || (_valley && !World.ValleyRoads.IsPaved(_rb.position));
                 float surfaceGrip = loose ? Spec.offroadGripMultiplier : 1f;
+                if (_valley && World.ValleySky.Current)
+                    surfaceGrip*=1-World.ValleySky.Current.Wet*(loose?.22f:.145f);
                 _impactPenalty = Mathf.MoveTowards(_impactPenalty, 0, dt * .29f);
+                Wading=_valley && World.Canal.InWater(_rb.position);
+                if (Wading)
+                {
+                    _rb.AddForce(-transform.forward*(forwardSpeed*1.35f),ForceMode.Acceleration);
+                    if (Mathf.Abs(forwardSpeed)>1.2f && Time.time>=_nextSpray)
+                    {
+                        _nextSpray=Time.time+.07f;
+                        World.RoadEffects.Pool.Splash(transform,forwardSpeed);
+                    }
+                }
                 // Optional steering assist trades a little speed for grip in tight turns.
                 if (IsPlayerDriven && GameManager.Instance.CurrentSave.settings.cornerAssist &&
                     !HandbrakeInput && !boosting && forwardSpeed>14 && Mathf.Abs(_steering)>.54f)

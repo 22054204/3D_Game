@@ -84,6 +84,12 @@ At the plaza, green signals alternate by road with a pause between phases. Wait 
 
 Serious crashes, broken public property and hitting pedestrians raise a three-level alert. The amber Wanted line shows pursuit, search time or arrest progress. A second patrol joins at level two. If the search expires the alert ends. Staying stopped next to a pursuing unit for about three seconds ends the pursuit with a fine of 10 credits per level, capped at your current balance. You can continue playing immediately. Alerts stay in the current scene.
 
+### Waterfront and weather
+
+Drive west along the central avenue past the outer road to the canal. Turn north on the embankment, then cross back toward the city on the second bridge. The channel is shallow. Wading slows the car and produces spray. Look for the market on the eastern bank.
+
+Settings > Controls and display lets you select a cycling clock, noon, sunset or night and choose changing weather, clear, rain or fog. A full automatic day takes just over seven minutes. Rain reduces grip. Headlights switch on in darkness or sustained rain. Toggle them manually to override automation until you leave the vehicle.
+
 ## Controls and display
 
 On Windows, open Settings, then Controls and display, then Display and driving keys. Cycle the mode and resolution, then choose Apply display. Alt+Enter switches window modes. To change one driving key, select its action and press an unused letter. Escape cancels. E, F, H, L, M, R and V are reserved. Arrow keys always work. Restore WASD resets the four driving keys.

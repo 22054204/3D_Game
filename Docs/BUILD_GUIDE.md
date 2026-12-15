@@ -1,5 +1,9 @@
 # Build Guide — Project Freedom
 
+## 0.13.0 / Waterfront, weather and lighting
+
+0.13.0 code 6 ready for grouped packaging with existing scenes. Backups of previous source ZIP and unpacked Windows directory at Builds/Archive/before-city-65fb8a0.
+
 ## 0.13.0 / Valley Patrol and alerts
 
 Use the next grouped build for city and lighting integration. No separate police package.

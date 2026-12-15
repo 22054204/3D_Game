@@ -68,7 +68,10 @@ foreach ($entry in @("Circuit=mis_02_city_circuit Status=Active", "Survival=mis_
 }
 $street = @($report -match "^StreetCondition=[0-9]{1,2}[.,][0-9] Lights=True$")
 if ($street.Count -ne 1) { throw "No damaging lamp impact with lights on. See $metrics" }
-foreach ($capture in @("Crests","TouchDrive","StreetImpact","AfterImpact")) {
+if (-not ($report -match "^PatrolAlert=[1-3] Residents=11 Traffic=8$") -or $report -notcontains "Water=True WeatherCleared=True") {
+    throw "City population, property alert or waterfront check failed. See $metrics"
+}
+foreach ($capture in @("Crests","TouchDrive","StreetImpact","AfterImpact","RainPatrol","NightCity","Shallows","Bridge")) {
     $file = Join-Path $out "$capture.png"
     if (!(Test-Path -LiteralPath $file) -or (Get-Item -LiteralPath $file).Length -eq 0) {
         throw "Missing street capture $capture"

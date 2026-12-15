@@ -35,6 +35,7 @@ namespace ProjectFreedom.Domain
         public float vehicleVolume = .5f;
         public float combatVolume = .5f;
         public bool learnedBasics;
+        public int cityTime, cityWeather;
         public bool cornerAssist;
 
         public void ResetAudio()
@@ -71,6 +72,8 @@ namespace ProjectFreedom.Domain
         {
             renderScale = DomainMath.Clamp(renderScale, 0.5f, 1.0f);
             if (targetFps != 30 && targetFps != 60 && targetFps != 120) targetFps = 30;
+            if (cityTime<0 || cityTime>3) cityTime=0;
+            if (cityWeather<0 || cityWeather>3) cityWeather=0;
             if (fullscreenMode<0 || fullscreenMode>2) fullscreenMode=2;
             if (string.IsNullOrEmpty(drivingKeys) || drivingKeys.Length!=4) drivingKeys="WASD";
             for (int i=0;i<4;i++)

@@ -415,6 +415,10 @@ namespace ProjectFreedom.UI
                     button.GetComponentInChildren<Text>().text=label();
                 },40);
             }
+            string[] times={"Cycle","Noon","Sunset","Night"};
+            string[] skies={"Changing","Clear","Rain","Fog"};
+            Option("CityTime",()=>"Valley time   /   "+times[s.cityTime],()=>s.cityTime=(s.cityTime+1)%4);
+            Option("CityWeather",()=>"Weather   /   "+skies[s.cityWeather],()=>s.cityWeather=(s.cityWeather+1)%4);
             Option("Sensitivity",()=>$"Look speed   /   {s.cameraSensitivity:0.##}x",()=>
                 s.cameraSensitivity=s.cameraSensitivity>=2 ? .5f : s.cameraSensitivity+.25f);
             Option("Flip",()=>"Vertical look   /   "+(s.invertY?"Inverted":"Normal"),()=>s.invertY=!s.invertY);

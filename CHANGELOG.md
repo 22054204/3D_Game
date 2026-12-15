@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.0 / Waterfront, weather and lighting
+
+Added the west canal loop with a market, minimap roads, two driveable bridges, flowing surface, shallows and spray. The valley now cycles through day and night with a local rain effect, wet-road grip, rain ambience, automatic lights and saved time and weather preferences. Extended packaged city captures.
+
 ## 0.13.0 / Valley Patrol and alerts
 
 Added the Valley Patrol post, officer, two marked cars, original siren, three alert levels, staged dispatch, search and automatic release with a single wallet-capped fine. Traffic and scenery contacts and civilian hits report incidents. Residents have stable IDs.

@@ -1,5 +1,15 @@
 # PROJECT HANDOVER — Project Freedom (`3D_Game`)
 
+## 0.13.0 / Waterfront, weather and lighting
+
+Current work from 0f312fb. Added the west canal loop with a market, minimap roads, two driveable bridges, flowing surface, shallows and spray. The valley now cycles through day and night with a local rain effect, wet-road grip, rain ambience, automatic lights and saved time and weather preferences. Extended packaged city captures.
+
+17 distinct PlayMode cases passed on their latest runs. City-climate 6/6 and City-integrated 5/5 include the automated license driver, four physical gates, road tokens, weather settings, rain and light changes, both bridges, water drag, chase stability and pursuit recovery. Earlier City-patrol failed one brittle pedestrian lookup. City-search then passed 3/3 with stable IDs. See TestResults/City-*/results.xml.
+
+0.13.0 code 6 ready for grouped packaging with existing scenes. Backups of previous source ZIP and unpacked Windows directory at Builds/Archive/before-city-65fb8a0.
+
+Next work. Build both targets from this checkpoint after checking Windows gameplay, then archive the matching source and measurements.
+
 ## 0.13.0 / Valley Patrol and alerts
 
 Current work from 9b12c80. Added the Valley Patrol post, officer, two marked cars, original siren, three alert levels, staged dispatch, search and automatic release with a single wallet-capped fine. Traffic and scenery contacts and civilian hits report incidents. Residents have stable IDs.

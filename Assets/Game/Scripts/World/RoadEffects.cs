@@ -89,6 +89,19 @@ namespace ProjectFreedom.World
             },1);
         }
 
+        internal void Splash(Transform car,float speed)
+        {
+            for(int i=-1;i<=1;i+=2)
+            {
+                var drop=new ParticleSystem.EmitParams {
+                    position=car.TransformPoint(i*.91f,.18f,Mathf.Sign(speed)*1.12f),
+                    velocity=car.right*i*1.85f+Vector3.up*Mathf.Min(4,Mathf.Abs(speed)*.22f),
+                    startSize=.52f,startLifetime=.36f,startColor=new Color(.65f,.91f,1,.95f)
+                };
+                _dust.Emit(drop,1);
+            }
+        }
+
         internal void Hit(Vector3 p,float speed,bool metal)
         {
             for(int i=0;i<(_low?4:8);i++) Puff(p+Random.insideUnitSphere*.29f,false);

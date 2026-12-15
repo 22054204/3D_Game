@@ -279,7 +279,7 @@ namespace ProjectFreedom.World
                 _visualCheck=Time.time+.27f;
                 var camera=UnityEngine.Camera.main;
                 float dist=camera ? (camera.transform.position-transform.position).sqrMagnitude : 0;
-                foreach(var beam in _beams) beam.enabled=dist<42*42;
+                foreach(var beam in _beams) beam.enabled=dist<42*42 && ValleySky.Current && ValleySky.Current.Lamps;
                 if (_model.shell.gameObject.activeSelf!=(dist<142*142)) _model.shell.gameObject.SetActive(dist<142*142);
             }
             if (!_model.shell.gameObject.activeSelf) return;

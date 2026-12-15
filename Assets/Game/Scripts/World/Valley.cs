@@ -246,6 +246,8 @@ namespace ProjectFreedom.World
         private void Life()
         {
             Active=this;
+            gameObject.AddComponent<ValleySky>();
+            gameObject.AddComponent<Canal>();
             var signals=gameObject.AddComponent<PlazaSignals>();
             int[] palette={0xb85637,0x1a7772,0xc38929,0x785987,0x4476ac,0xaa4350,0x3278a4,0xf5c354,0x689948,0x9c5e38,0x20385c};
             for(int i=0;i<palette.Length;i++)

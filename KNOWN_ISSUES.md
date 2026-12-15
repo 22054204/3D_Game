@@ -1,5 +1,9 @@
 # Known Issues & Blockers
 
+## 0.13.0 / Waterfront, weather and lighting
+
+The canal is shallow and uses a sky tint for reflection. No swimming or dynamic reflection camera. Time and weather are local to the valley. The cycle includes clear and rain, with selectable fog. Snowfall, thunderstorms, seasons, adaptive traffic density, advanced overtaking and multi-district routing remain open. No phone attached via ADB.
+
 ## 0.13.0 / Valley Patrol and alerts
 
 The patrol uses local steering. Complex off-road obstacles can still slow pursuit. The post officer walks a beat. There is no on-foot pursuit. Wanted state lasts only for the open-world scene.

@@ -9,6 +9,7 @@ namespace ProjectFreedom.World
 
         private float _threshold;
         private MeshRenderer _spill, _bulb;
+        private bool _on=true;
         public bool Broken { get; private set; }
         public bool Lit => !Broken && _spill && _spill.enabled;
         internal bool Metal { get; private set; }
@@ -45,7 +46,13 @@ namespace ProjectFreedom.World
         private void CheckDistance()
         {
             var cam=UnityEngine.Camera.main;
-            _spill.enabled=cam && (cam.transform.position-transform.position).sqrMagnitude<75*75;
+            bool glow=!ValleySky.Current || ValleySky.Current.Lamps;
+            if (glow!=_on)
+            {
+                _on=glow;
+                Forms.Finish(_bulb,glow?new Color(1.85f,1.54f,.74f):new Color(.44f,.53f,.62f));
+            }
+            _spill.enabled=glow && cam && (cam.transform.position-transform.position).sqrMagnitude<75*75;
         }
 
         internal void Impact(Vector3 normal,float speed,float mass)

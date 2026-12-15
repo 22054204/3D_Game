@@ -11,6 +11,7 @@ namespace ProjectFreedom.World
 
         internal static bool IsPaved(Vector3 p)
         {
+            if (Canal.OnDeck(p) || Mathf.Abs(p.x+244)<5 && p.z>=-5 && p.z<=113) return true;
             if (Mathf.Abs(p.x) < 27 && Mathf.Abs(p.z) < 27) return true;
             if (p.z > 55 && p.z < 185 && Mathf.Abs(Mathf.Abs(p.x)-130) < 65) return true;
             if (Mathf.Abs(p.x) > 212 || p.z < -208 || p.z > 212) return false;
