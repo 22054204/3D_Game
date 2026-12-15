@@ -1,5 +1,9 @@
 # Testing Guide — Project Freedom
 
+## 0.13.1 / Windows traffic patch verified
+
+Windows 0.13.1 from 72bb7f1 passed packaged scripted checks in TestResults/Smoke-20261215-083035-45070F52 with 36 captures. The southern lane was clear and both parking bays present. After hitting a lit streetlamp the car retained 82.6% condition with its headlights on. Wanted level reached 1 with 11 residents and 8 traffic vehicles. Water drag, weather clearing, four training gates, saved lesson, race and survival entry, 18 garage vehicles, a 180 CR Finch purchase and delivery, 75 CR token, quality changes and saving passed. No matching player log errors. BuildScripts/Test-SaveUpgrade.ps1 passed two migration passes per synthetic 0.11.0, 0.12.0 and 0.13.0 profile using the released Windows domain assemblies. Checked progression, reward claims, vehicle choice and upgrades, controls, muted music and climate defaults or saved night and rain. Real profiles were not used.
+
 ## 0.13.1 / West Avenue evening parking
 
 TestResults/City-parking passed 3/3 including an accelerated 185-second daytime route, protected crossing and evening parking. The hatch and sedan parked near (-126,-9.6) and (-162,-9.6), then returned after the morning lane cleared. All eight vehicle instances were retained.

@@ -1,5 +1,9 @@
 # Performance Report — Project Freedom
 
+## 0.13.1 / Windows traffic patch verified
+
+On Intel Iris Xe, D3D11, 1280x720 Low with a 30 FPS cap, 13 short Windows 0.13.1 scripted samples each averaged 30.0 FPS. Per-sample p95 frame time was 33.39 to 33.55 ms. Worst sampled frame was 34.08 ms. Peak reported Unity allocation was 75.1 MB. RainPatrol recorded 90 frames in 3 seconds with p95 of 33.43 ms. OpenWorld waits were 384.6, 240.7 and 162.1 ms. These are brief samples, not sustained device measurements.
+
 ## 0.13.1 / West Avenue evening parking
 
 At noon all eight units covered 1,209 to 1,700 m in 185 simulated seconds, each completing five to eight turns. Longest sampled near-stop away from a signal approach was about 1.5 s. These simulated seconds are independent of real-time frame pacing.

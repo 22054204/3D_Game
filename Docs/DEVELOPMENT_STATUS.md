@@ -1,5 +1,13 @@
 # Development Status — Project Freedom (`3D_Game`)
 
+## 0.13.1 / Windows traffic patch verified
+
+Windows 0.13.1 from 72bb7f1 passed the packaged route with a clear southern approach and both West Avenue bays. Save migration tests now cover 0.13.0 night and rain settings.
+
+Windows 0.13.1 from 72bb7f1 passed packaged scripted checks in TestResults/Smoke-20261215-083035-45070F52 with 36 captures. The southern lane was clear and both parking bays present. After hitting a lit streetlamp the car retained 82.6% condition with its headlights on. Wanted level reached 1 with 11 residents and 8 traffic vehicles. Water drag, weather clearing, four training gates, saved lesson, race and survival entry, 18 garage vehicles, a 180 CR Finch purchase and delivery, 75 CR token, quality changes and saving passed. No matching player log errors. BuildScripts/Test-SaveUpgrade.ps1 passed two migration passes per synthetic 0.11.0, 0.12.0 and 0.13.0 profile using the released Windows domain assemblies. Checked progression, reward claims, vehicle choice and upgrades, controls, muted music and climate defaults or saved night and rain. Real profiles were not used.
+
+Complete Android code 7 verification and release report. Do not rebuild Windows.
+
 ## 0.13.1 / West Avenue evening parking
 
 Two commuters now pull into marked bays after 20:00 and wait for traffic to clear after 06:00. They use actual steering throughout. Includes the 5f9fe14 southern lane fix and the two-bay packaged audit.

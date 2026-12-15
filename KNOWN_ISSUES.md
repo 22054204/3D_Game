@@ -1,5 +1,9 @@
 # Known Issues & Blockers
 
+## 0.13.1 / Windows traffic patch verified
+
+Phase 2 traffic can queue behind a prolonged obstruction. Test alternate paths and patrol return after off-road pursuits. Two evening parking schedules are active. Pedestrian incident reactions, district variety, greenery, advanced weather, reflections and swimming remain incomplete. Night visibility on dim displays needs review. Sustained physical keyboard driving and on-device Android upgrade, touch, cutouts, heat and frame pacing are unverified. Unity editor shutdown has logged temporary allocator warnings. No matching errors were found in the packaged Windows log.
+
 ## 0.13.1 / West Avenue evening parking
 
 No general overtaking or traffic rerouting yet. Two fixed routes use scheduled parking. See earlier device limitations.

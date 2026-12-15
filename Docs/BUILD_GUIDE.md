@@ -1,5 +1,9 @@
 # Build Guide — Project Freedom
 
+## 0.13.1 / Windows traffic patch verified
+
+Builds/Archive/v0.13.1 contains the verified Windows ZIP, gallery, migration log and matching 72bb7f1 source. The 0.13.0 pair is preserved.
+
 ## 0.13.1 / West Avenue evening parking
 
 Release candidate for 0.13.1 with the two related street changes grouped. 0.13.0 archives remain untouched.
