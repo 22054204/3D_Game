@@ -11,6 +11,11 @@ namespace ProjectFreedom.World
     public sealed class StreetCar : MonoBehaviour
     {
         private Rigidbody _body;
+        private PlazaSignals _signal;
+        private MeshRenderer[] _beams;
+        private float _visualCheck;
+        public bool AtSignal { get; private set; }
+        public string Model => _model.Model;
         private Coachwork _model;
         private Vector3[] _route;
         private int _leg;
@@ -33,6 +38,7 @@ namespace ProjectFreedom.World
 
         private void Init(string id,int paint,Vector3[] route,float cruise)
         {
+            _signal=GetComponentInParent<PlazaSignals>();
             _route=route;
             _cruise=cruise;
             var spec=GameCatalog.GetVehicleById(id);
@@ -61,6 +67,10 @@ namespace ProjectFreedom.World
             _engine.clip=GameManager.Instance.GraphicsAndAudio.GetClip("engine_hum");
             _engine.volume=0;
             _engine.Play();
+            _beams=new MeshRenderer[2];
+            for(int i=0;i<2;i++)
+                _beams[i]=RoadEffects.Pool.PoolOfLight(transform,new Vector3(i==0?-.92f:.92f,.104f,5.5f),
+                    3.8f,9,new Color(.99f,.85f,.64f,.106f));
         }
 
         private void OnCollisionEnter(Collision hit)
@@ -121,7 +131,10 @@ namespace ProjectFreedom.World
                 _probeAt=Time.time+.1f;
                 _clearance=Clearance(forward,17);
             }
-            if (_clearance<3 && Mathf.Abs(speed)<.7f)
+            float stop=_signal ? _signal.StopDistance(p,forward) : float.PositiveInfinity;
+            AtSignal=stop<18;
+            if (AtSignal) pace=Mathf.Min(pace,stop*1.14f);
+            if (!AtSignal && _clearance<3 && Mathf.Abs(speed)<.7f)
             {
                 _blocked+=dt;
                 if (_blocked>3 && _blocked-dt<=3) _engine.PlayOneShot(GameManager.Instance.GraphicsAndAudio.GetClip("car_horn"),.65f);
@@ -153,6 +166,15 @@ namespace ProjectFreedom.World
         {
             float speed=Vector3.Dot(_body.linearVelocity,transform.forward);
             _engine.volume=GameManager.Instance.GraphicsAndAudio.VehicleGain*.24f*(Time.timeScale>0 ? 1 : 0);
+            if (Time.time>=_visualCheck)
+            {
+                _visualCheck=Time.time+.27f;
+                var camera=UnityEngine.Camera.main;
+                float dist=camera ? (camera.transform.position-transform.position).sqrMagnitude : 0;
+                foreach(var beam in _beams) beam.enabled=dist<42*42;
+                if (_model.shell.gameObject.activeSelf!=(dist<142*142)) _model.shell.gameObject.SetActive(dist<142*142);
+            }
+            if (!_model.shell.gameObject.activeSelf) return;
             _engine.pitch=.74f+.039f*Mathf.Abs(speed);
             _roll+=speed*Time.deltaTime*162;
             for(int i=0;i<4;i++) _model.wheels[i].localRotation=Quaternion.Euler(_roll,i<2?_body.angularVelocity.y*18:0,0);

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.0 / Plaza signals and street routines
+
+Six commuter cars now circulate across connected roads. Added traffic signals, a protected crossing phase, ten visitors, bench seating, fleeing, impact reactions and recovery.
+
 ## 0.13.0 / Traffic contact physics and adaptive lesson
 
 Dynamic commuters follow closed road loops, slow for obstacles and coast briefly on impact. Repeated contacts have separate damage windows per collider. Vehicle impulse limits loss. Paired dipped beams replace the bright spot and lesson prompts follow selected keys, joystick side and pedal icons.

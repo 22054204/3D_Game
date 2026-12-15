@@ -16,6 +16,13 @@ namespace ProjectFreedom.World
         private GameObject[] _groves;
         private readonly List<Visitor> _walkers=new List<Visitor>();
         private Vehicles.VehicleInteraction _link;
+        internal static Valley Active { get; private set; }
+
+        internal void Accident(Vector3 point)
+        {
+            foreach(var walker in _walkers)
+                if (walker.isActiveAndEnabled) walker.Alarm(point,12);
+        }
 
         public static void Create(string scene)
         {
@@ -27,6 +34,7 @@ namespace ProjectFreedom.World
 
         private void OnDestroy()
         {
+            if (Active==this) Active=null;
             foreach(var m in surfaces.Values) Destroy(m);
             if(_sky) Destroy(_sky);
         }
@@ -236,13 +244,15 @@ namespace ProjectFreedom.World
 
         private void Life()
         {
-            int[] palette={0xb85637,0x1a7772,0xc38929,0x785987,0x4476ac,0xaa4350};
+            Active=this;
+            var signals=gameObject.AddComponent<PlazaSignals>();
+            int[] palette={0xb85637,0x1a7772,0xc38929,0x785987,0x4476ac,0xaa4350,0x3278a4,0xf5c354,0x689948,0x9c5e38};
             for(int i=0;i<palette.Length;i++)
             {
                 var walker=new GameObject("Visitor").transform;
                 walker.SetParent(transform,false);
                 var visitor=walker.gameObject.AddComponent<Visitor>();
-                visitor.Begin(Traveller.Fit(walker,Ink(palette[i]),Cream,1+i%2*2),i);
+                visitor.Begin(Traveller.Fit(walker,Ink(palette[i]),i%2==0?Cream:0xf9b348,1+i%3),i,signals);
                 _walkers.Add(visitor);
             }
             Vector3 P(float x,float z)=>new Vector3(x,.06f,z);
@@ -250,6 +260,14 @@ namespace ProjectFreedom.World
                 new[]{P(3,209),P(-205,209),P(-205,-3),P(3,-3)},8);
             StreetCar.Spawn(transform,"veh_mesa",0xe0dfcb,P(-3,170),
                 new[]{P(-3,3),P(-209,3),P(-209,205),P(-3,205)},9);
+            StreetCar.Spawn(transform,"veh_ranger",0x497e8a,P(102,3),
+                new[]{P(-3,3),P(-3,-134),P(209,-134),P(209,3)},10);
+            StreetCar.Spawn(transform,"veh_finch",0xe6a13d,P(-74,-3),
+                new[]{P(205,-3),P(205,105.6f),P(-209,105.6f),P(-209,-3)},9);
+            StreetCar.Spawn(transform,"veh_envoy",0x4c6077,P(-3,-62),
+                new[]{P(-3,-134),P(209,-134),P(209,110.3f),P(-3,110.3f)},11);
+            StreetCar.Spawn(transform,"veh_finch",0x73569c,P(3,-104),
+                new[]{P(3,110.3f),P(-205,110.3f),P(-205,-134),P(3,-134)},9);
         }
 
         private void Update()

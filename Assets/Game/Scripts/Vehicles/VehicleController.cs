@@ -477,6 +477,7 @@ namespace ProjectFreedom.Vehicles
             if (prop && prop.Broken) loss*=.56f;
             Condition=Mathf.Max(0,Condition-loss);
             World.RoadEffects.Pool.Hit(hit.point,strike,prop ? prop.Metal : collision.rigidbody!=null);
+            if (_valley && World.Valley.Active) World.Valley.Active.Accident(hit.point);
         }
     }
 }

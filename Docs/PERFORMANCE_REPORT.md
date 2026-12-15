@@ -1,5 +1,9 @@
 # Performance Report — Project Freedom
 
+## 0.13.0 / Plaza signals and street routines
+
+City-signals used an accelerated 30-second cycle. The test sedan turned at the northern junction and reached (-111.61, 208.95). No runtime FPS inference.
+
 ## 0.13.0 / Traffic contact physics and adaptive lesson
 
 City-contact at simulated 50 Hz. Moving target speed transfer from rear, side and glancing impacts changed from 0/0/0 to 6.78/10.93/1.35 m/s. Parked target 11.31/11.20/1.45 m/s. Peak sampled overlap 0.169 m, camera delta 0.299 m during staged impacts, zero damage on glancing contacts. No FPS estimate from these tests.

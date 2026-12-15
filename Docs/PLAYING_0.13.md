@@ -78,6 +78,8 @@ The 12 spinning gold tokens pay once per profile, on foot or in a vehicle. Colle
 
 Watch the rear lights of traffic and ease off when they brighten. Give drivers room to recover after an impact. Headlights now use two softer beams. The driving lesson follows your steering side, pedal symbols and custom keyboard bindings.
 
+At the plaza, green signals alternate by road with a pause between phases. Wait behind the white bar during the pedestrian phase. Watch the walking figure and give people time to finish crossing. Guests also sit by the plaza and move away from approaching traffic.
+
 ## Controls and display
 
 On Windows, open Settings, then Controls and display, then Display and driving keys. Cycle the mode and resolution, then choose Apply display. Alt+Enter switches window modes. To change one driving key, select its action and press an unused letter. Escape cancels. E, F, H, L, M, R and V are reserved. Arrow keys always work. Restore WASD resets the four driving keys.

@@ -172,6 +172,27 @@ namespace ProjectFreedom.Player
             Pose(0,true);
         }
 
+        // Idle passengers bend at the hips and knees. A startled civilian briefly
+        // shields the head, or falls to one side before standing back up.
+        public void Rest(float sit,float fall,float flinch)
+        {
+            Pose(0,true);
+            float lean=Mathf.Max(sit,fall);
+            _hips.localPosition=Vector3.up*Mathf.Lerp(_hips.localPosition.y,.595f,sit);
+            _hips.localPosition=Vector3.Lerp(_hips.localPosition,Vector3.up*.235f,fall);
+            _hips.localRotation=Quaternion.Euler(0,0,fall*80);
+            _torso.localRotation=Quaternion.Euler(9*sit+27*flinch+18*fall,0,0);
+            _head.localRotation=Quaternion.Euler(-5*sit+18*flinch,Mathf.Sin(Time.time*.93f)*19,0);
+            for (int i=0;i<2;i++)
+            {
+                float side=i==0?-1:1;
+                _thigh[i].localRotation=Quaternion.Euler(-91*sit-fall*(24+side*13),0,side*6);
+                _shin[i].localRotation=Quaternion.Euler(93*sit+fall*(50+side*21),0,0);
+                _arm[i].localRotation=Quaternion.Euler(-23*lean-flinch*57,0,side*(9+flinch*21));
+                _forearm[i].localRotation=Quaternion.Euler(-52*lean-flinch*78,0,0);
+            }
+        }
+
         public void Pose(float speed,bool grounded,bool crouch=false,bool aim=false,float land=0,bool reload=false,float turn=0)
         {
             float dt=Time.deltaTime;

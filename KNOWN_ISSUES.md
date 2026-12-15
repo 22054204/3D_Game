@@ -1,5 +1,9 @@
 # Known Issues & Blockers
 
+## 0.13.0 / Plaza signals and street routines
+
+No automatic overtaking or traffic density by time of day yet. Crowded intersections and prolonged traffic jams need further trials.
+
 ## 0.13.0 / Traffic contact physics and adaptive lesson
 
 Automatic steering and short scripted impacts need longer road tests. Physical device acceptance stays open. 0.12.0 is the latest packaged version.

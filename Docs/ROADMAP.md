@@ -4,7 +4,9 @@ Baseline 9a7c900 on main. Street checkpoint 4b388e9 and player checkpoint 8f95af
 
 ## Handover
 
-From 65fb8a0, Phase 1 contact physics and adaptive driving lesson at 8c6dc1f passed 4/4 in City-contact. Physical checks and pileup stress remain open. Next implement crossing phases, city routines and patrols. Group packages after verification.
+Six commuter cars now circulate across connected roads. Added traffic signals, a protected crossing phase, ten visitors, bench seating, fleeing, impact reactions and recovery. TestResults/City-signals/results.xml passed 5/5 including stop, green release, protected crossing, fall and recovery, existing avoidance and street contacts.
+
+Connect patrol units, incident reporting, pursuit and search to street traffic, then test escalation, safe cooldown, recovery and penalties.
 
 ## Phase 1 release checklist
 
@@ -103,25 +105,25 @@ Android:
 ## 5. Pedestrians and citizens
 
 Expand civilian AI with:
-- [ ] Walking, running, sitting and crossing roads.
-- [ ] Different original character appearances, outfits and animations.
-- [ ] Pedestrian crossings and sidewalk navigation.
-- [ ] Reactions to approaching vehicles, accidents, explosions and nearby combat.
-- [ ] Panic, fleeing, falling and non-graphic injury or defeat reactions.
-- [ ] Appropriate responses to vehicle collisions based on impact severity.
-- [ ] Recovery and respawning where appropriate.
+- [x] Walking, running, sitting and crossing roads.
+- [~] Different original character appearances, outfits and animations.
+- [x] Pedestrian crossings and sidewalk navigation.
+- [~] Reactions to approaching vehicles, accidents, explosions and nearby combat.
+- [~] Panic, fleeing, falling and non-graphic injury or defeat reactions.
+- [x] Appropriate responses to vehicle collisions based on impact severity.
+- [x] Recovery and respawning where appropriate.
 
 Avoid pedestrians simply ignoring collisions or walking through vehicles and objects.
 
 ## 6. Traffic system
 
 Introduce more believable city traffic:
-- [~] Moving cars, SUVs, trucks and other suitable vehicles.
-- [ ] Traffic lights, intersections and pedestrian crossings.
+- [x] Moving cars, SUVs, trucks and other suitable vehicles.
+- [x] Traffic lights, intersections and pedestrian crossings.
 - [~] Lane-following, stopping, turning and overtaking.
 - [ ] Parking areas and parked vehicles.
-- [ ] Vehicle headlights and brake lights.
-- [ ] Horns, engine sounds and traffic ambience.
+- [~] Vehicle headlights and brake lights.
+- [~] Horns, engine sounds and traffic ambience.
 - [~] Accident avoidance and reasonable reactions to collisions.
 - [ ] Different traffic densities depending on location and time of day.
 
@@ -381,7 +383,7 @@ Create an original, realistically proportioned athletic character rather than co
 Improve:
 - [ ] Face, hair and body proportions.
 - [ ] Clothing materials and details.
-- [ ] Walking, running, sprinting and jumping animations.
+- [x] Walking, running, sprinting and jumping animations.
 - [ ] Vehicle entry and exit animations.
 - [ ] Sitting posture while driving.
 - [ ] Turning, aiming and interaction animations.
@@ -506,7 +508,7 @@ Verify affected systems including:
 - [ ] Fullscreen and saved display settings.
 - [ ] Mission acceptance, timers, success, failure and retries.
 - [ ] Police pursuit and wanted levels.
-- [ ] Pedestrian and traffic behavior.
+- [~] Pedestrian and traffic behavior.
 - [ ] Vehicle and environmental destruction.
 - [ ] Racing AI and race completion.
 - [ ] Garage purchases and vehicle selection.

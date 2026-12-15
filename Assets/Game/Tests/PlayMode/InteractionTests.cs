@@ -96,7 +96,7 @@ namespace ProjectFreedom.Tests.PlayMode
             var parked=System.Array.Find(Object.FindObjectsByType<ProjectFreedom.Vehicles.VehicleController>(FindObjectsSortMode.None),
                 c=>c!=car && !c.IsAiControlled).GetComponent<Rigidbody>();
             var moving=System.Array.Find(Object.FindObjectsByType<Rigidbody>(FindObjectsSortMode.None),
-                c=>c.name=="Commuter" && c.transform.forward.z>.9f);
+                c=>c.name=="Commuter" && c.transform.forward.z>.9f && c.position.z>90);
             Assert.IsNotNull(moving);
             var camera=UnityEngine.Camera.main.transform;
             int previous=Time.captureFramerate;
@@ -233,6 +233,72 @@ namespace ProjectFreedom.Tests.PlayMode
                 prefs.learnedBasics=learned;
                 gm.SaveNow();
             }
+        }
+
+        [UnityTest]
+        public IEnumerator City_PlazaCycle()
+        {
+            GameManager.Instance.EnterFreeRoam();
+            yield return Arrive(GameManager.SceneOpenWorld);
+            var signals=Object.FindFirstObjectByType<ProjectFreedom.World.PlazaSignals>();
+            var walkers=Object.FindObjectsByType<ProjectFreedom.World.Visitor>(FindObjectsSortMode.None);
+            var crossing=System.Array.Find(walkers,v=>v.Waiting);
+            Assert.IsNotNull(crossing);
+            Assert.IsTrue(System.Array.Exists(walkers,v=>v.Sitting));
+            var traffic=Object.FindObjectsByType<ProjectFreedom.World.StreetCar>(FindObjectsSortMode.None);
+            Assert.GreaterOrEqual(traffic.Length,6);
+            var hatch=System.Array.Find(traffic,c=>c.Model=="veh_finch" && c.transform.position.x<-20);
+            var north=System.Array.Find(traffic,c=>c.Model=="veh_sedan");
+            int capture=Time.captureFramerate;
+            bool stopped=false,passed=false,protectedWalk=false;
+            try
+            {
+                Time.captureFramerate=30;
+                Time.timeScale=3;
+                while (signals.Clock<29)
+                {
+                    if (signals.Clock<9.9f && hatch.AtSignal && hatch.transform.position.x<-14 &&
+                        hatch.GetComponent<Rigidbody>().linearVelocity.magnitude<1.6f) stopped=true;
+                    if (signals.EastWest && hatch.transform.position.x>5) passed=true;
+                    if (crossing.Crossing && Mathf.Abs(crossing.transform.position.x)<3)
+                    {
+                        Assert.IsTrue(signals.Walk);
+                        protectedWalk=true;
+                    }
+                    yield return null;
+                }
+                Debug.Log($"[Plaza] stopped={stopped} passed={passed} crossing={protectedWalk} end={crossing.transform.position} turns={north.Turns} north={north.transform.position}");
+                Assert.IsTrue(stopped && passed && protectedWalk);
+                Assert.IsTrue(crossing.Waiting);
+                Assert.Greater(crossing.transform.position.x,8);
+                Assert.Greater(north.Turns,0);
+                Assert.Less(north.transform.position.x,-42);
+                Assert.AreEqual(209,north.transform.position.z,2f);
+            }
+            finally { Time.captureFramerate=capture; Time.timeScale=1; }
+        }
+
+        [UnityTest]
+        public IEnumerator City_PedestrianContactAndRecovery()
+        {
+            GameManager.Instance.EnterFreeRoam();
+            yield return Arrive(GameManager.SceneOpenWorld);
+            var walker=System.Array.Find(Object.FindObjectsByType<ProjectFreedom.World.Visitor>(FindObjectsSortMode.None),
+                v=>v.transform.position.x==10);
+            var link=Object.FindFirstObjectByType<ProjectFreedom.Vehicles.VehicleInteraction>();
+            var car=link.FindNearestVehicle();
+            link.EnterVehicle(car);
+            var body=car.GetComponent<Rigidbody>();
+            body.position=walker.transform.position-Vector3.forward*3.1f;
+            body.rotation=Quaternion.identity;
+            body.linearVelocity=Vector3.forward*19;
+            yield return new WaitForSeconds(.3f);
+            Assert.IsTrue(walker.Down);
+            body.position=new Vector3(3,.1f,47);
+            body.linearVelocity=Vector3.zero;
+            yield return new WaitForSeconds(5.5f);
+            Assert.IsFalse(walker.Down);
+            Assert.IsFalse(walker.GetComponent<Collider>().isTrigger);
         }
 
         [UnityTest]

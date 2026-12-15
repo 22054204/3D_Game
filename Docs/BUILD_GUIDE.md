@@ -1,5 +1,9 @@
 # Build Guide — Project Freedom
 
+## 0.13.0 / Plaza signals and street routines
+
+Source checkpoint only. Keep 0.12.0 available until the new integrated build passes.
+
 ## 0.13.0 / Traffic contact physics and adaptive lesson
 
 Group the street and police features before packaging 0.13.0 code 6. Retain the 0.12.0 archives.
