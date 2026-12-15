@@ -5,7 +5,7 @@
   "repositoryVisibility": "PRIVATE",
   "workspacePath": "C:\\Users\\KIIT\\Downloads\\3D_Game",
   "branch": "main",
-  "lastPushedCommit": "05e48e7",
+  "lastPushedCommit": "8c6dc1f",
   "unityVersion": "6000.3.30f1",
   "unityExecutable": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.3.30f1\\Editor\\Unity.exe",
   "renderPipeline": "URP 17.3.0",
@@ -13,8 +13,8 @@
     "windowsStandalone": "Mono2x",
     "android": "IL2CPP (arm64-v8a, minSdk 25, targetSdk 36)"
   },
-  "currentVersion": "0.12.0",
-  "releaseClassification": "Windows and Android preview verified",
+  "currentVersion": "0.13.0",
+  "releaseClassification": "Traffic contact physics and adaptive lesson",
   "activeBackgroundProcess": null,
   "v02AndroidApk": {
     "path": "Builds/Archive/v0.2/ProjectFreedom.apk",
@@ -456,7 +456,7 @@
   ],
   "nextPendingTask": {
     "step": 1,
-    "action": "Finish Phase 1 with vehicle contact regressions. Start in World/Valley.cs and Vehicles/VehicleController.cs. Reproduce rear, side and glancing contacts against a moving Commuter and a parked car. Measure penetration, speed transfer, repeated damage and camera displacement before tuning. Then reduce headlight washout and match lesson hints to the selected keys, chevrons and joystick side. Check real devices as available. Phase 2 begins with pedestrian routines and road crossings."
+    "action": "Add plaza intersection signals, protected pedestrian crossing, seated and recovery poses and traffic reactions. Then implement the fictional patrol and wanted loop."
   },
   "revisionNote": "lastPushedCommit records the base before this checkpoint. Use git log -1 and git rev-parse origin/main for current revisions.",
   "sourceArchive": {
@@ -471,7 +471,7 @@
     "builtLocal": "2026-12-14T23:28:29+05:30",
     "commit": "8f95afc72a70665c76fb891db6492b2c5973f59a"
   },
-  "postReleaseChanges": "Documentation and evidence only. See git log 8f95afc..HEAD.",
+  "postReleaseChanges": "City work from 65fb8a0 in progress. Inspect git log 65fb8a0..HEAD.",
   "latestPlayerBuild": {
     "sourceCommit": "8f95afc72a70665c76fb891db6492b2c5973f59a",
     "windows": {
@@ -566,18 +566,20 @@
   ],
   "roadmap": {
     "path": "Docs/ROADMAP.md",
-    "base": "9a7c900",
-    "phase": 1,
-    "status": "Phase 1 partly verified. Packages ready. Physical acceptance pending. See Docs/ROADMAP.md for eight phases.",
+    "base": "65fb8a0",
+    "phase": 2,
+    "status": "Dynamic commuters follow closed road loops, slow for obstacles and coast briefly on impact. Repeated contacts have separate damage windows per collider. Vehicle impulse limits loss. Paired dipped beams replace the bright spot and lesson prompts follow selected keys, joystick side and pedal icons.",
     "tests": [
       "TestResults/Night-streets/results.xml",
       "TestResults/Night-controls/results.xml",
-      "TestResults/Night-service/results.xml"
+      "TestResults/Night-service/results.xml",
+      "TestResults/City-baseline/results.xml",
+      "TestResults/City-contact/results.xml"
     ],
     "playerCommit": "8f95afc",
     "windowsRun": "TestResults/Smoke-20261214-233205-45842104",
     "gallery": "Builds/Archive/v0.12.0/Windows-evidence/index.html",
-    "next": "Finish Phase 1 with vehicle contact regressions. Start in World/Valley.cs and Vehicles/VehicleController.cs. Reproduce rear, side and glancing contacts against a moving Commuter and a parked car. Measure penetration, speed transfer, repeated damage and camera displacement before tuning. Then reduce headlight washout and match lesson hints to the selected keys, chevrons and joystick side. Check real devices as available. Phase 2 begins with pedestrian routines and road crossings."
+    "next": "Add plaza intersection signals, protected pedestrian crossing, seated and recovery poses and traffic reactions. Then implement the fictional patrol and wanted loop."
   },
   "nightfall": [
     {
@@ -602,6 +604,13 @@
       "gallery": "Builds/Archive/v0.12.0/Windows-evidence/index.html",
       "testReport": "Builds/Archive/v0.12.0/TEST-RESULTS.md",
       "performance": "No Android runtime measurements. The scripted Windows ZIP run used Intel Iris Xe, D3D11 at 1280 x 720, Low, capped at 30 FPS. All ten sampled windows averaged 30.0 FPS. Frame time p95 ranged from 33.35 to 33.56 ms. The worst sampled frame was 34.42 ms in Industrial. Reported Unity allocated memory ranged from 66.8 to 74.0 MB. First OpenWorld transition wait was 536 ms. Race and combat windows lasted 20.01 and 12.01 s. These short samples exclude load transitions and the staged lamp impact. They do not measure sustained device performance."
+    }
+  ],
+  "city": [
+    {
+      "base": "65fb8a0",
+      "changes": "Dynamic commuters follow closed road loops, slow for obstacles and coast briefly on impact. Repeated contacts have separate damage windows per collider. Vehicle impulse limits loss. Paired dipped beams replace the bright spot and lesson prompts follow selected keys, joystick side and pedal icons.",
+      "tests": "TestResults/City-baseline recorded the old behavior. TestResults/City-contact/results.xml passed 4/4 including six vehicle contacts, separate and repeated impacts, mirrored lesson, key remapping, lights, stationary repairs and held acceleration. These were scripted PlayMode trials."
     }
   ]
 }

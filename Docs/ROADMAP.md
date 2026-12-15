@@ -1,616 +1,537 @@
-{
-  "projectName": "Project Freedom",
-  "repositoryName": "3D_Game",
-  "repositoryUrl": "https://github.com/22054204/3D_Game.git",
-  "repositoryVisibility": "PRIVATE",
-  "workspacePath": "C:\\Users\\KIIT\\Downloads\\3D_Game",
-  "branch": "main",
-  "lastPushedCommit": "65fb8a0",
-  "unityVersion": "6000.3.30f1",
-  "unityExecutable": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.3.30f1\\Editor\\Unity.exe",
-  "renderPipeline": "URP 17.3.0",
-  "scriptingBackends": {
-    "windowsStandalone": "Mono2x",
-    "android": "IL2CPP (arm64-v8a, minSdk 25, targetSdk 36)"
-  },
-  "currentVersion": "0.13.0",
-  "releaseClassification": "Traffic contact physics and adaptive lesson",
-  "activeBackgroundProcess": null,
-  "v02AndroidApk": {
-    "path": "Builds/Archive/v0.2/ProjectFreedom.apk",
-    "archivePath": "Builds/Archive/v0.2/ProjectFreedom.apk",
-    "sizeLabel": "31.93 MiB",
-    "sizeBytes": 33483828,
-    "sha256": "0C75550A096E65A0D073002AEC5CCB99EFB8357D1FC34B27A485F4B11179F88F",
-    "logPath": "Builds/Archive/before-gameplay-374174f/build-android.log",
-    "exitCode": 0,
-    "aapt2Verified": true,
-    "package": "com.projectfreedom.game",
-    "abi": "arm64-v8a",
-    "minSdk": 25,
-    "targetSdk": 36,
-    "landscape": true,
-    "requestsInternet": false,
-    "apksignerV2": true,
-    "signers": 1,
-    "certificate": "Android Debug",
-    "physicalDeviceTested": false
-  },
-  "v02WindowsPackage": {
-    "path": "Builds/Archive/v0.2/ProjectFreedom-Windows-x64.zip",
-    "sizeLabel": "35.52 MB",
-    "sha256": "3031579C64E378AB632CF9C5236A0A4A8A97D4F1910266A8E93320B7707B3DA1",
-    "previousPreUiFixSha256": "3D5F17A5055CAF4DDB64D2D8850CAD8F4FD875D6A64281EC475E2F2663306FE1",
-    "logPath": "Builds/Archive/before-gameplay-374174f/build-windows.log",
-    "smokeTested": true,
-    "smokeAudit": {
-      "resolution": "1280x720",
-      "preset": "Low",
-      "gpu": "Intel(R) Iris(R) Xe Graphics",
-      "metricsPath": "TestResults/SmokeAudit/smoke_metrics.txt",
-      "playerLogPath": "Logs/player-v0.2-smoke.log",
-      "playerLogErrors": 0,
-      "saveExists": true,
-      "screenshots": [
-        "TestResults/SmokeAudit/MainMenu.png",
-        "TestResults/SmokeAudit/OpenWorld.png",
-        "TestResults/SmokeAudit/RacingArena.png",
-        "TestResults/SmokeAudit/CombatArena.png",
-        "TestResults/SmokeAudit/Garage.png"
-      ],
-      "scenes": {
-        "MainMenu": {
-          "avgFps": 29.9,
-          "avgFrameMs": 33.39,
-          "worstFrameMs": 35.64,
-          "allocatedMemMB": 66.4
-        },
-        "OpenWorld": {
-          "avgFps": 30.0,
-          "avgFrameMs": 33.35,
-          "worstFrameMs": 33.86,
-          "allocatedMemMB": 68.2
-        },
-        "RacingArena": {
-          "avgFps": 27.6,
-          "avgFrameMs": 36.22,
-          "worstFrameMs": 125.09,
-          "allocatedMemMB": 68.2
-        },
-        "CombatArena": {
-          "avgFps": 28.7,
-          "avgFrameMs": 34.88,
-          "worstFrameMs": 123.27,
-          "allocatedMemMB": 68.0
-        },
-        "Garage": {
-          "avgFps": 29.9,
-          "avgFrameMs": 33.4,
-          "worstFrameMs": 34.35,
-          "allocatedMemMB": 68.1
-        }
-      }
-    },
-    "archivePath": "Builds/Archive/v0.2/ProjectFreedom-Windows-x64.zip",
-    "sizeBytes": 37241165,
-    "zipEntries": 182
-  },
-  "verifiedTests": {
-    "roslynDomainTests": {
-      "passed": 7,
-      "failed": 0,
-      "script": "BuildScripts/Run-DomainTests.ps1"
-    },
-    "unityEditMode": {
-      "passed": 7,
-      "failed": 0,
-      "skipped": 0,
-      "durationSec": 0.278,
-      "xml": "TestResults/EditMode-results.xml",
-      "note": "Historical XML. The Domain suite was run via Roslyn after the catalog change."
-    },
-    "unityPlayMode": {
-      "passed": 23,
-      "failed": 0,
-      "skipped": 0,
-      "durationSec": 83.311,
-      "xml": "TestResults/PlayMode-results.xml",
-      "missingScripts": 0
-    },
-    "windowsV01SmokeTest": {
-      "resolution": "1280x720",
-      "workingSetMB": 99.97,
-      "privateMemMB": 169.82,
-      "playerLogErrors": 0,
-      "saveWritten": true
-    },
-    "rivalPlayMode": {
-      "difficulty": "Medium",
-      "test": "RacingArena_GridHoldsAndRivalsFinishEachTrackThroughPhysics",
-      "finishers": 12,
-      "total": 12,
-      "simulationSeconds": {
-        "Circuit": [
-          45.23,
-          39.9,
-          32.97,
-          31.37
-        ],
-        "Sprint": [
-          19.37,
-          18.57,
-          15.1,
-          16.17
-        ],
-        "OffRoad": [
-          22.83,
-          20.7,
-          19.1,
-          17.5
-        ]
-      },
-      "log": "TestResults/gameplay-732d499/test-PlayMode.log"
-    },
-    "gameplay732d499": {
-      "passed": 22,
-      "failed": 0,
-      "xml": "TestResults/gameplay-732d499/PlayMode-results.xml",
-      "log": "TestResults/gameplay-732d499/test-PlayMode.log"
-    },
-    "interaction": {
-      "passed": 9,
-      "failed": 0,
-      "skipped": 0,
-      "durationSec": 42.9618287,
-      "xml": "TestResults/P0-interaction/results.xml"
-    },
-    "inputGameplay": {
-      "passed": 11,
-      "failed": 0,
-      "skipped": 0,
-      "durationSec": 45.6509181,
-      "xml": "TestResults/P0-gameplay/results.xml"
-    },
-    "inputRelease": {
-      "passed": 21,
-      "failed": 0,
-      "skipped": 0,
-      "durationSec": 105.7130617,
-      "xml": "TestResults/P0-final/results.xml"
-    },
-    "horizonScore": {
-      "passed": 14,
-      "xml": "TestResults/Horizon-score/results.xml"
-    },
-    "horizonIntegrated": {
-      "passed": 38,
-      "failed": 0,
-      "skipped": 0,
-      "xml": "TestResults/Horizon-integration2/results.xml"
-    },
-    "horizonFinal": {
-      "passed": 27,
-      "failed": 0,
-      "skipped": 0,
-      "xml": "TestResults/Horizon-final/results.xml"
-    },
-    "horizonPlayers": {
-      "revision": "19cb87f",
-      "windows": "Builds/Archive/v0.10.0/Windows-evidence/smoke_metrics.txt",
-      "android": "Builds/Archive/v0.10.0/package-Android.txt",
-      "checksums": "Builds/Archive/v0.10.0/SHA256SUMS.txt"
-    },
-    "beaconsAndTurns": {
-      "playMode": [
-        "TestResults/Horizon-beacons/results.xml",
-        "TestResults/Horizon-turns/results.xml"
-      ],
-      "domain": "TestResults/Horizon-turns-domain.txt"
-    },
-    "horizonCombatMovement": {
-      "path": "TestResults/Horizon-movement/results.xml",
-      "passed": 6,
-      "failed": 0,
-      "sidestepMetres": 1.4,
-      "facingErrorDegrees": 2.2
-    },
-    "apexSource": {
-      "domain": "TestResults/Apex-domain.txt",
-      "playMode": "TestResults/Apex-group/results.xml",
-      "passed": 24,
-      "failed": 0
-    },
-    "apexPlayers": {
-      "revision": "4d00e17",
-      "windows": "Builds/Archive/v0.11.0/Windows-evidence/smoke_metrics.txt",
-      "android": "Builds/Archive/v0.11.0/package-Android.txt",
-      "checksums": "Builds/Archive/v0.11.0/SHA256SUMS.txt",
-      "screenshots": 27
-    }
-  },
-  "preservedArtifacts": {
-    "windowsAlphaZip": {
-      "path": "Builds/Archive/v0.1-alpha/ProjectFreedom-Windows-x64.zip",
-      "sizeBytes": 37232429,
-      "sha256": "1BD10059E2FD2EB456507AF49D99BFA377842095F8F1CF80F86A1F8DBB1E5281",
-      "commit": "42317b6"
-    },
-    "androidAlphaApk": {
-      "path": "Builds/Archive/v0.1-alpha/ProjectFreedom.apk",
-      "sizeBytes": 33431920,
-      "sha256": "66D4D6A5C784DA9CB5336F9E9B73AA2456CEA1A9BD141699D5F898EB5BDB4060",
-      "commit": "7ad2bcd",
-      "apksignerV2": true,
-      "physicalDeviceTested": false
-    },
-    "sourceArchive": {
-      "path": "Builds/Archive/ProjectFreedom-Source-9e68c7c.zip",
-      "sizeBytes": 107646,
-      "sha256": "B5BDB83C287C870EB9A61878187910C32E122588456991BBC8C1C6B1B2A8FA8A",
-      "commit": "9e68c7c"
-    },
-    "androidPreFix2919947": {
-      "path": "Builds/Archive/v0.2/pre-fix-2919947/ProjectFreedom.apk",
-      "sizeLabel": "31.93 MB",
-      "sha256": "73E5C7C8BC4B36C268A2B5221A8071750F6EBAA0C32AE4E52E0233AD5CECC9F5",
-      "logPath": "Builds/Archive/v0.2/pre-fix-2919947/build-android.log",
-      "exitCode": 0,
-      "duration": "19m21s",
-      "aapt2Verified": true,
-      "physicalDeviceTested": false,
-      "apksignerV2": true,
-      "requestsInternet": true
-    },
-    "beforeUI": "Builds/Archive/before-ui-a3e2ff2/",
-    "gameplay732d499": {
-      "sourceCommit": "732d499",
-      "windows": {
-        "path": "Builds/Archive/gameplay-732d499/ProjectFreedom-Windows-x64.zip",
-        "sizeBytes": 37248856,
-        "sha256": "BD29C06FE3EBD1635B5E9DD0958FADC57F5FA88D7A9DD3E857E333B057678F4B",
-        "smokeDirectory": "TestResults/Smoke-20261212-182209-BD29C06F",
-        "sceneSamples": {
-          "MainMenu": {
-            "avgFps": 30.0,
-            "avgMs": 33.34,
-            "worstMs": 33.4,
-            "allocatedMiB": 66.4
-          },
-          "OpenWorld": {
-            "avgFps": 30.0,
-            "avgMs": 33.34,
-            "worstMs": 33.43,
-            "allocatedMiB": 68.3
-          },
-          "RacingArena": {
-            "avgFps": 30.0,
-            "avgMs": 33.35,
-            "worstMs": 33.63,
-            "allocatedMiB": 68.2
-          },
-          "CombatArena": {
-            "avgFps": 30.0,
-            "avgMs": 33.34,
-            "worstMs": 33.51,
-            "allocatedMiB": 68.0
-          },
-          "Garage": {
-            "avgFps": 30.0,
-            "avgMs": 33.34,
-            "worstMs": 33.47,
-            "allocatedMiB": 68.0
-          }
-        },
-        "smokeMissions": [
-          "mis_02_city_circuit",
-          "mis_11_robot_survival"
-        ],
-        "ownerReport": "Menu ignores mouse clicks. Reproduced via desktop automation."
-      },
-      "android": {
-        "path": "Builds/Archive/gameplay-732d499/ProjectFreedom.apk",
-        "sizeBytes": 33507212,
-        "sha256": "3C8D8784CFF1C9FE7F8D65F0B46B7870180923C7F28EF519E19498DE551BF82B",
-        "package": "com.projectfreedom.game",
-        "abi": "arm64-v8a",
-        "minSdk": 25,
-        "targetSdk": 36,
-        "apksignerV2": true,
-        "requestsInternet": false,
-        "physicalDeviceTested": true,
-        "certificate": "Android Debug",
-        "ownerReport": "Menu ignores taps"
-      },
-      "source": {
-        "path": "Builds/Archive/gameplay-732d499/ProjectFreedom-Source.zip",
-        "sizeBytes": 364634,
-        "sha256": "22DB28E66D722C3B48CFA3C4540F08640EA6AAEC3540C88524DC1543B9619D30"
-      }
-    },
-    "input091": {
-      "sourceCommit": "ac898b3fd265c8917739ccb79fcbc53b2ae88608",
-      "windows": {
-        "path": "Builds/Archive/ui-input-fix/ProjectFreedom-Windows-x64.zip",
-        "sizeBytes": 37252729,
-        "sha256": "1C52DD1978180212C0F9F0B704C9E23E842B503CED0D092A9F4D88131EF895C3",
-        "builtLocal": "2026-12-13T21:56:01+05:30",
-        "evidence": "Builds/Archive/ui-input-fix/Windows-evidence/index.html",
-        "log": "Builds/Archive/ui-input-fix/Windows-evidence/player.log",
-        "mouseNavigationVerified": true,
-        "keyboardDetected": true,
-        "keyboardMovementVerified": false,
-        "physicalKeyboardTestPending": true
-      },
-      "android": {
-        "path": "Builds/Archive/ui-input-fix/ProjectFreedom.apk",
-        "sizeBytes": 33522276,
-        "sha256": "5517BD944B7D1AAD2E0920E12A5017D50F40234260F178B5760C26555D6CBCA6",
-        "builtLocal": "2026-12-13T22:15:38+05:30",
-        "package": "com.projectfreedom.game",
-        "versionName": "0.9.1",
-        "versionCode": 2,
-        "abi": "arm64-v8a",
-        "minSdk": 25,
-        "targetSdk": 36,
-        "landscape": true,
-        "requestsInternet": false,
-        "apksignerV2": true,
-        "certificate": "Android Debug",
-        "matchesPreviousSigner": true,
-        "physicalDeviceTested": false,
-        "verification": "Builds/Archive/ui-input-fix/apk-check.txt"
-      },
-      "source": {
-        "path": "Builds/Archive/ui-input-fix/ProjectFreedom-Source.zip",
-        "sizeBytes": 382567,
-        "sha256": "FBC74669B37E4F86A7EA8294CD2D19889EF2367B150EAE8F401BCAD2540E1A00",
-        "builtLocal": "2026-12-13T21:53:31+05:30"
-      }
-    },
-    "source02": {
-      "path": "Builds/Archive/v0.2/ProjectFreedom-Source.zip",
-      "commit": "7e382a3",
-      "sha256": "5B8910511AE74A91B7D1EA9AC8F3A5C3D8E1BB266136DD86210516E5AE19779F"
-    },
-    "horizon010": {
-      "sourceCommit": "19cb87fc2e0b8f8fa39198a872030520e3f0fe9a",
-      "windows": {
-        "path": "Builds/Archive/v0.10.0/ProjectFreedom-Windows-x64.zip",
-        "sizeBytes": 53499031,
-        "sha256": "DEF4DFEFE810F0A398B3432F03AC22020BE6399A90FC21408588691CFBF4FDAA",
-        "builtLocal": "2026-12-14T07:45:49+05:30",
-        "evidence": "Builds/Archive/v0.10.0/Windows-evidence/index.html",
-        "log": "Builds/Archive/v0.10.0/Windows-evidence/player.log",
-        "mouseNavigationVerified": true,
-        "keyboardMovementVerified": false,
-        "physicalKeyboardTestPending": true
-      },
-      "android": {
-        "path": "Builds/Archive/v0.10.0/ProjectFreedom.apk",
-        "sizeBytes": 49544557,
-        "sha256": "7B5B1648AF01072D1BEF3A32F83BB6759231B196A071E4939F5C21F7A4152539",
-        "builtLocal": "2026-12-14T08:02:54+05:30",
-        "package": "com.projectfreedom.game",
-        "versionName": "0.10.0",
-        "versionCode": 3,
-        "abi": "arm64-v8a",
-        "minSdk": 25,
-        "targetSdk": 36,
-        "landscape": true,
-        "requestsInternet": false,
-        "apksignerV2": true,
-        "certificate": "Android Debug",
-        "matchesPreviousSigner": true,
-        "physicalDeviceTested": false,
-        "verification": "Builds/Archive/v0.10.0/package-Android.txt"
-      },
-      "source": {
-        "path": "Builds/Archive/v0.10.0/ProjectFreedom-Source.zip",
-        "sizeBytes": 26019670,
-        "sha256": "86219AA199D7B1DCD879622DDECE52180132A34811F72D9CD90F1EACAE1A18AF",
-        "builtLocal": "2026-12-14T07:44:51+05:30"
-      }
-    },
-    "apex011": {
-      "sourceCommit": "4d00e176f80c1cc4f0a4ce919a060494d11c8a8e",
-      "windows": {
-        "path": "Builds/Archive/v0.11.0/ProjectFreedom-Windows-x64.zip",
-        "sizeBytes": 53508922,
-        "sha256": "49CA88AF8665CFE358BC0A58220C6E36DBEF3947E1E48361A86F96B1BB6CAAFC",
-        "builtLocal": "2026-12-14T13:03:17+05:30",
-        "evidence": "Builds/Archive/v0.11.0/Windows-evidence/index.html",
-        "log": "Builds/Archive/v0.11.0/Windows-evidence/player.log",
-        "scriptedAuditPassed": true,
-        "physicalKeyboardTestPending": true
-      },
-      "android": {
-        "path": "Builds/Archive/v0.11.0/ProjectFreedom.apk",
-        "sizeBytes": 49571329,
-        "sha256": "9D593F781B046A6ED7549AE7E1421440774F54E2562756FCFDFACDBBC1250747",
-        "builtLocal": "2026-12-14T13:15:31+05:30",
-        "package": "com.projectfreedom.game",
-        "versionName": "0.11.0",
-        "versionCode": 4,
-        "abi": "arm64-v8a",
-        "minSdk": 25,
-        "targetSdk": 36,
-        "landscape": true,
-        "requestsInternet": false,
-        "apksignerV2": true,
-        "certificate": "Android Debug",
-        "matchesPreviousSigner": true,
-        "physicalDeviceTested": false,
-        "verification": "Builds/Archive/v0.11.0/package-Android.txt"
-      },
-      "source": {
-        "path": "Builds/Archive/v0.11.0/ProjectFreedom-Source.zip",
-        "sizeBytes": 26053267,
-        "sha256": "DDC440B56523F1A0938456A46B404DD1ECB016BF561ADE0A442ABADFE667AFF0",
-        "builtLocal": "2026-12-14T13:01:31+05:30"
-      }
-    }
-  },
-  "blockers": [
-    "Unity Hub 4.0.3 MSIX must be running before Unity -batchmode commands (licensing client dependency).",
-    "macOS/iOS builds blocked on Windows host (requires Mac + Xcode + Apple signing)."
-  ],
-  "nextPendingTask": {
-    "step": 1,
-    "action": "Add plaza intersection signals, protected pedestrian crossing, seated and recovery poses and traffic reactions. Then implement the fictional patrol and wanted loop."
-  },
-  "revisionNote": "lastPushedCommit records the base before this checkpoint. Use git log -1 and git rev-parse origin/main for current revisions.",
-  "sourceArchive": {
-    "path": "Builds/ProjectFreedom-Source.zip",
-    "revision": "git archive HEAD (commit in ZIP comment)",
-    "checksumPath": "Builds/ProjectFreedom-Source.zip.sha256"
-  },
-  "releaseSource": {
-    "path": "Builds/Archive/v0.12.0/ProjectFreedom-Source.zip",
-    "sizeBytes": 26087001,
-    "sha256": "B83E49422847607762D7B72F85DD0E0D96172666E282D147D41E549C8AB5FCCF",
-    "builtLocal": "2026-12-14T23:28:29+05:30",
-    "commit": "8f95afc72a70665c76fb891db6492b2c5973f59a"
-  },
-  "postReleaseChanges": "City work from 65fb8a0 in progress. Inspect git log 65fb8a0..HEAD.",
-  "latestPlayerBuild": {
-    "sourceCommit": "8f95afc72a70665c76fb891db6492b2c5973f59a",
-    "windows": {
-      "path": "Builds/Archive/v0.12.0/ProjectFreedom-Windows-x64.zip",
-      "sizeBytes": 53520946,
-      "sha256": "45842104A29AABEBDE46EE254BC06BF2F730AAA34A5EC139CC918497BD87E273",
-      "builtLocal": "2026-12-14T23:32:02+05:30"
-    },
-    "android": {
-      "path": "Builds/Archive/v0.12.0/ProjectFreedom.apk",
-      "sizeBytes": 50210385,
-      "sha256": "C463AA68BA4061E90613C80A4E7C851D3DDAB9C6D65B1FD71AAB42D554CBBDFC",
-      "builtLocal": "2026-12-14T23:50:45+05:30"
-    },
-    "source": {
-      "path": "Builds/Archive/v0.12.0/ProjectFreedom-Source.zip",
-      "sizeBytes": 26087001,
-      "sha256": "B83E49422847607762D7B72F85DD0E0D96172666E282D147D41E549C8AB5FCCF",
-      "builtLocal": "2026-12-14T23:28:29+05:30"
-    }
-  },
-  "inputIncident": {
-    "baseline": "The owner found that both 732d499 players rendered the menu and played audio but ignored every click or tap. Windows desktop automation reproduced this on Settings and Free Roam. The shared project selected legacy input only (activeInputHandler 0) through a3e2ff2. Both player compiler responses defined ENABLE_LEGACY_INPUT_MANAGER without ENABLE_INPUT_SYSTEM. The runtime reads Input System devices and uses InputSystemUIInputModule. The native device feed was missing upstream of uGUI. The baseline Settings raycast reached the intended button and its UI actions were enabled. The old smoke driver navigated directly, and earlier button tests invoked callbacks without a pointer.",
-    "change": "0.9.1 selects Input System Package (New) only (activeInputHandler 1). A pre-build guard rejects the legacy and mixed configurations. The runtime keeps the package defaults for mouse, keyboard and touch. The generator never set the backend and creates no competing UI module. Changes also cover focus in menus and dialogs, cursor capture and release, blocked background controls, scroll selection, wide displays, touch state and input update order.",
-    "baselineXml": "TestResults/P0-baseline/results.xml",
-    "baselineScreenshots": "TestResults/P0-before",
-    "androidAcceptancePending": true,
-    "firstWindowsCandidate": "The 9a81151 ZIP restored Settings, mute, Free Roam and camera rotation under desktop automation. Keyboard injection did not establish movement or pause. Preserved in Builds/Archive/ui-input-fix/windows-candidate-9a81151.",
-    "windowsResults": "Windows desktop automation launched the fresh ZIP extraction in TestResults/P0-Windows/Windows with no debug arguments. Clicks opened Settings, Racing, Combat, Challenges, Garage, Stats and Help. Next Vehicle changed the preview. New Game displayed the prompt and Cancel kept progress. Continue and Free Roam entered the world. A mouse action rotated the camera and changed ammo from 18 to 17. Middle click opened Pause, Resume returned to play, and the on-screen Jump, Pause and Map buttons responded with the touch overlay enabled. A waypoint appeared. Circuit selection, restart, combat deployment, Save & Return and Exit worked. The player log showed native devices and clean shutdown. Original Windows save and backup hashes matched after restoring the pre-test files.",
-    "limitations": "The Windows player detected a keyboard. Injected W, Escape and Down did not produce an observable response. Unity PlayMode keyboard tests passed. Hold WASD, press Space and Esc, and test arrow keys and Enter with a physical keyboard. Middle click opens Pause without a keyboard. The on-screen Jump button worked but ammo text appeared behind it. On the circuit, the idle car advanced with rivals behind it. Check rival contact and vehicle input manually. Neither desktop overlay clicks nor simulated multi-touch establish Android hardware support. No phone or emulator was available. Verify offline launch, multi-touch, sensors, safe areas and saves on the phone before closing KI-011.",
-    "status": "User confirmed 0.9.1. 0.11.0 simulated held keyboard, mouse and touch passed. Physical keyboard and Android device checks pending.",
-    "windows010": "Native Windows overlay buttons and menu mouse navigation passed. Simulated held W and a sustained mouse stick drag passed in PlayMode. Physical tests still needed. The earlier limitations describe 0.9.1."
-  },
-  "horizon": [
-    {
-      "base": "34e517c",
-      "changes": "The owner confirmed the 0.9.1 features they tried now work and resumed development. Earlier P0 holds below are historical. Added Sunset Valley startup, live scene progress, redesigned menu with icons, six mixer sliders, settings migration, district ambience, footsteps and vehicle cues. Electric Dreams and Twilight Echo stream locally with crossfades. See THIRD_PARTY_NOTICES.md for credits. Separated rival launch lanes.",
-      "tests": "TestResults/Horizon-grid-2 passed 2/2 including 12 rival finishes. TestResults/Horizon-score passed 14/14 including simulated touch slider persistence, mute and restore, startup progress, streaming imports and existing interactions. Check actual sound on speakers separately."
-    },
-    {
-      "base": "e21fb41",
-      "changes": "Added procedural articulated characters, three vehicle bodies with alloy wheels and lights, camera framing and steering response. Reused the existing prefab collision geometry.",
-      "tests": "TestResults/Horizon-models/results.xml passed 13/13 including UI, three-track rival finishes and idle car regression."
-    },
-    {
-      "base": "5d175fd",
-      "changes": "Dressed all five districts, tracks, combat arena and garage at runtime. Added procedural skies and paving, quality-scaled foliage, walkers, decorative traffic, race directions, a seven-step skippable lesson, audio and camera controls, cornering assistance and mobile HUD spacing. Expanded the packaged audit and wrote Docs/PLAYING_0.10.md.",
-      "tests": "TestResults/Horizon-integration2/results.xml passed all 38 PlayMode tests in 203.144 s with zero skips. The initial Horizon-integrated compile stopped on a missing import, corrected before this run. TestResults/Horizon-integrated/domain.txt records 7/7 pure C# tests. The lesson test simulates touch, checks skip persistence and verifies the Jump and ammo bounds."
-    },
-    {
-      "base": "064320c",
-      "changes": "Reframed the Garage and on-foot cameras, moved turns off the car, coloured sleeves to match outfits, fitted the menu artwork, detailed shop fronts and rear lights, added ramp markings and solid farm buildings. The smoke check now requires a complete, saved license run from the hub.",
-      "tests": "TestResults/Horizon-final/results.xml passed 27/27 targeted tests in 112.17 s. Horizon-license2 passed the isolated four-gate test in 10.72 s. The earlier license diagnostic used an unavailable contact method, replaced with a nonallocating overlap query. CLI test startup can log absent listeners before the first generated scene loads."
-    },
-    {
-      "base": "19cb87f",
-      "changes": "Archived the revised Windows and Android players and matching source from 19cb87f, plus 40 images, metrics, test logs, instructions and offline credits. Keep the earlier Windows review candidate, 0.9.1 players and player saves intact.",
-      "tests": "Integrated PlayMode 38/38, then 27/27 targeted PlayMode on the revised build including the physical training gates. Pure C# suite 7/7 at integration. These suites overlap. See PlayMode-integrated.xml, PlayMode-final.xml and Domain-results.txt. The packaged audit from TestResults/Smoke-20261214-074554-DEF4DFEF used isolated progress and scripted inputs. It recorded six startup samples, all districts, four training gates, completion saved (250 to 400 CR), a race, survival, Garage and Low / Medium / High / Low preset switching. District visits and car entry were scripted. See Windows-evidence/index.html.\n\nSeparate Windows launch without audit flags loaded the existing level 4 profile. Mouse navigation, slider persistence, camera, quality switch, Jump, Fire, Pause, lesson skip, return to menu and three Garage previews worked. The original save and backup were restored and matched their pre-test hashes. An injected brief W press and short mouse drags did not demonstrate sustained movement in the native player. Held W and simulated multitouch passed in PlayMode. No physical phone or keyboard verification in this run."
-    },
-    {
-      "base": "40e30e2",
-      "changes": "Free Roam now previews the nearest challenge, distance, first or replay reward and entry action before contact, up to 12 m on foot and 28 m in a vehicle. Fixed the two corrupted separators. A shared route rule tells rivals and the HUD when another lap follows. Drivers see upcoming turns and a finish cue. Rivals no longer brake for a fictitious turn back to gate one at the finish.",
-      "tests": "TestResults/Horizon-beacons/results.xml passed 13/13 in 54.59 s. The test held a virtual mouse drag through the actual joystick UI, verified walking, release and no firing and checked five replay previews. Horizon-turns-domain.txt passed 8/8. Horizon-turns/results.xml passed 6/6 in 64.17 s with 12/12 medium rivals finishing, a corner preview between laps, finish prompts on all routes and saved mission credit."
-    },
-    {
-      "base": "05eac41",
-      "changes": "Opponents now keep facing the player while stepping sideways. Patrol restores navigation steering. New opponents receive a difficulty-based reaction window even on the first frame. The fallback animation follows actual travel instead of a stationary pose. The separate source checkpoint 05eac41 added beacon terms, corrected menu separators, turn cues and finish-aware rival driving.",
-      "tests": "TestResults/Horizon-movement/results.xml passed 6/6 in 37.37 s. The new Survival check waits for a nearby opponent to sidestep, measures facing and displacement, checks Easy reaction time, and verifies that moving away restores patrol steering. Also covered combat initialization, standalone mode isolation, both mission entry paths, failure, restart, abandonment and simultaneous touch."
-    }
-  ],
-  "apex": [
-    {
-      "base": "9bbeecc",
-      "changes": "Resumed 9bbeecc from manual feedback. Follow the interpolated vehicle pivot with a damped chase arm. Added physical trunks, lamps, fence, breakaway benches, traffic hulls, yielding pedestrians, continuous vehicle collision detection, perimeter lanes and district connectors shared with the minimap. Removed raised road collision seams.",
-      "tests": "Apex-baseline reproduced camera jitter. Apex-streets passed 4/5 including held W, avoidance, training and upright reset. The east road hit an outcrop. After moving it Apex-props passed 1/1 with clear connectors, 10 m/s tree, post and bench stops and a bench released at 25 m/s."
-    },
-    {
-      "base": "4aeec4a",
-      "changes": "18 original vehicles across nine classes. Preserved the original three ids, prices, upgrades and local credit ledger. The Garage now displays costs, ownership and the equipped car. Buy once and equip for the plaza and starting grid. A dozen gold tokens pay 1,200 CR in total. Loose ground changes grip and acceleration. Toughness affects recovery from impacts. The original Club 17 driver has a race suit, gloves, boots, swept hair, visor, movement-based stride and turn lean. See Docs/PLAYING_0.11.md.",
-      "tests": "TestResults/Apex-domain.txt passed 9/9. Apex-shop passed 3/4. A previous purchase left the shared test profile low on funds at Lime. Start the navigation test at Azure and separately check refusal of unaffordable paint. TestResults/Apex-group/results.xml passed all 24 affected PlayMode tests in 110.17 s, including 18 previews, purchase, save/load, driving and collision checks, all 12 rival finishes, mission payouts, walking, the new suit and both token entry paths."
-    },
-    {
-      "base": "f056369",
-      "changes": "The f056369 Windows audit verified all 18 previews, a 180 CR purchase, plaza delivery, 75 CR token pickup, saved training credit and five race gates. Captured frames showed reversed suit and token inscriptions and a floating pickup bar. Corrected the geometry on both faces and tied the bar to the actual cab roof.",
-      "tests": "The initial Windows package audit passed from TestResults/Smoke-20261214-125814-7954666D. Verify the corrected geometry with a fresh package capture."
-    },
-    {
-      "base": "4d00e17",
-      "changes": "Released the grouped 0.11.0 offline test pair from 4d00e17. The change set covers the acceleration camera, collision responses, visitors, connected roads and minimap, exploration credits, Garage, all 18 cars and the Club 17 driver. The earlier source changes for beacon previews, race turns and bot sidesteps are included. See Docs/PLAYING_0.11.md. Archived the 27-image Windows review, metrics, grouped tests, source and APK inspection under Builds/Archive/v0.11.0.",
-      "tests": "The grouped source (f056369) passed 9/9 domain and 24/24 affected PlayMode checks with no skips. The final changes in 4d00e17 adjusted lettering and cab supports only. The packaged Windows ZIP was extracted and tested in TestResults/Smoke-20261214-130324-49CA88AF with a disposable profile. The audit exercised the real scenes and save service with scripted controls, scene entry, Garage button callbacks and selected starting positions.\n\n* All four training gates credited once. The profile went from 250 to 400 CR. The circuit registered five gates during sampling and survival started with the right mission.\n* All 18 vehicle previews matched. The Finch Club cost 180 CR, appeared in the plaza and collected a 75 CR urban token, leaving 295 CR. The two separate PlayMode pickups stayed claimed after loading. Button tests used simulated touch.\n* Reviewed corrected suit front and back, pickup supports and token orientation in the packaged images. Windows-evidence/index.html browses the 27 original screenshots. The packaged log check found no runtime exceptions.\n* The collision regression targeted actual trunk, post and bench shapes. The high-speed check released the bench. The pedestrian check covered a clear escape path and return. The road checks sampled the main outer and district lane corridors. No exhaustive test of every obstacle, vehicle combination or blocked pedestrian route was performed."
-    }
-  ],
-  "roadmap": {
-    "path": "Docs/ROADMAP.md",
-    "base": "65fb8a0",
-    "phase": 2,
-    "status": "Dynamic commuters follow closed road loops, slow for obstacles and coast briefly on impact. Repeated contacts have separate damage windows per collider. Vehicle impulse limits loss. Paired dipped beams replace the bright spot and lesson prompts follow selected keys, joystick side and pedal icons.",
-    "tests": [
-      "TestResults/Night-streets/results.xml",
-      "TestResults/Night-controls/results.xml",
-      "TestResults/Night-service/results.xml",
-      "TestResults/City-baseline/results.xml",
-      "TestResults/City-contact/results.xml"
-    ],
-    "playerCommit": "8f95afc",
-    "windowsRun": "TestResults/Smoke-20261214-233205-45842104",
-    "gallery": "Builds/Archive/v0.12.0/Windows-evidence/index.html",
-    "next": "Add plaza intersection signals, protected pedestrian crossing, seated and recovery poses and traffic reactions. Then implement the fictional patrol and wanted loop."
-  },
-  "nightfall": [
-    {
-      "base": "9a7c900",
-      "changes": "Replaced the 14 visible start cylinders with floating category signs and landing rings, moving starts clear of the main lanes. Removed duplicate post and fence colliders. Lamps, benches, bins, signs, barriers, selected young trees and fence sections release under different loads. Normal impact speed and vehicle toughness govern damage. Added capped sparks, dust, smoke, lamp spill, headlights and a free 2.5 second stationary repair. See Docs/PLAYING_0.12.md and Docs/ROADMAP.md.",
-      "tests": "Unity PlayMode passed 6/6 in TestResults/Night-streets/results.xml including all five arena routes and rewards, 14 nonblocking starts, low-speed resistance, high-speed releases, breakdown, interrupted and completed repair, camera, walkers and tokens. Inputs were simulated."
-    },
-    {
-      "base": "4b388e9",
-      "changes": "Added independent finger capture, touch cancellation on pause and lost focus, mirrored steering and walking, context-sensitive entry and repair, a vehicle condition readout, headlight and horn buttons, and directional icons. Windows restores a saved display mode at startup unless a command-line override is present. Driving keys can be changed with duplicate and reserved letter checks. Added Windows street captures and legacy settings coverage.",
-      "tests": "TestResults/Night-controls/results.xml passed 7/8. The remaining test checked InteractPressed after vehicle entry cleared it. Night-service verifies actual vehicle entry, HUD and exit instead. TestResults/Night-service/results.xml passed 2/2, including bin, sign, work barrier and fence impacts plus touch repair paused and resumed. Across both runs and Night-streets, 15 distinct tests passed on their latest run. Simulated input only. Preferences and a legacy settings sample round-tripped without touching a personal save."
-    },
-    {
-      "base": "8f95afc",
-      "changes": "Windows build from 8f95afc passed its packaged audit. Browse the 31 screenshots in Builds/Archive/v0.12.0/Windows-evidence/index.html. TouchDrive, Crests, StreetImpact and AfterImpact were reviewed visually.",
-      "tests": "Windows ZIP SHA256 45842104A29AABEBDE46EE254BC06BF2F730AAA34A5EC139CC918497BD87E273 passed BuildScripts/Test-WindowsPlayer.ps1. TestResults/Smoke-20261214-233205-45842104 contains the original metrics and player log. The packaged audit used a disposable profile with scripted driving and a staged 29 m/s collision. The lamp fell, car condition read 82.6%, and Fix appeared. All four training gates and save passed, five race gates were traversed, survival activated, 18 garage choices were present, Finch cost 180 CR and was delivered, and the road token paid 75 CR. No player log exceptions. No human keyboard or touchscreen run."
-    },
-    {
-      "base": "05e48e7",
-      "changes": "Packaged the Phase 1 changes from 8f95afc for Windows and Android. The previous stable build remains in Builds/Archive/v0.11.0. See Docs/ROADMAP.md for the active checklist, Docs/PLAYING_0.12.md for controls and Builds/Archive/v0.12.0/Windows-evidence/index.html for 31 local captures.",
-      "tests": "15 distinct PlayMode tests passed on their latest runs. The Windows ZIP passed scripted gameplay checks. Android 0.12.0 code 5 passed APK v2 verification with one debug signer, ARM64 IL2CPP only, min SDK 25, target 36 and no INTERNET permission. Package com.projectfreedom.game and certificate SHA256 857bd9dec3c9d781f2f7d9cb5479f46c50f1d898c9bbd2daf13a44a2b15a34bf matched the 0.11.0 report. APK, Windows and matching source passed ZIP CRC, bundled music credit and SHA256 checks. The source ZIP comment matches 8f95afc72a70665c76fb891db6492b2c5973f59a. See Builds/Archive/v0.12.0/TEST-RESULTS.md for the per-test ledger and device limitations.",
-      "gallery": "Builds/Archive/v0.12.0/Windows-evidence/index.html",
-      "testReport": "Builds/Archive/v0.12.0/TEST-RESULTS.md",
-      "performance": "No Android runtime measurements. The scripted Windows ZIP run used Intel Iris Xe, D3D11 at 1280 x 720, Low, capped at 30 FPS. All ten sampled windows averaged 30.0 FPS. Frame time p95 ranged from 33.35 to 33.56 ms. The worst sampled frame was 34.42 ms in Industrial. Reported Unity allocated memory ranged from 66.8 to 74.0 MB. First OpenWorld transition wait was 536 ms. Race and combat windows lasted 20.01 and 12.01 s. These short samples exclude load transitions and the staged lamp impact. They do not measure sustained device performance."
-    }
-  ],
-  "city": [
-    {
-      "base": "65fb8a0",
-      "changes": "Dynamic commuters follow closed road loops, slow for obstacles and coast briefly on impact. Repeated contacts have separate damage windows per collider. Vehicle impulse limits loss. Paired dipped beams replace the bright spot and lesson prompts follow selected keys, joystick side and pedal icons.",
-      "tests": "TestResults/City-baseline recorded the old behavior. TestResults/City-contact/results.xml passed 4/4 including six vehicle contacts, separate and repeated impacts, mirrored lesson, key remapping, lights, stationary repairs and held acceleration. These were scripted PlayMode trials."
-    }
-  ]
-}
+# Project Freedom development checklist
+
+Baseline 9a7c900 on main. Street checkpoint 4b388e9 and player checkpoint 8f95afc passed 15 distinct PlayMode tests on their latest runs. Windows ZIP passed its scripted audit. Android package checks passed. Player builds and source match 8f95afc. Windows evidence checkpoint 05e48e7. See PROJECT_STATE.json for test paths, the packaged revision and the current step. The Git log identifies the newest commit. [x] denotes verified work, [~] denotes partial work, [ ] denotes pending work. Original offline content only. Windows and Android are the primary targets. Keep optional LAN play deferred.
+
+## Handover
+
+From 65fb8a0, Phase 1 contact physics and adaptive driving lesson at 8c6dc1f passed 4/4 in City-contact. Physical checks and pileup stress remain open. Next implement crossing phases, city routines and patrols. Group packages after verification.
+
+## Phase 1 release checklist
+
+- [x] Preserve 0.11.0 and review the current player, saves, logs and tests.
+- [x] Replace the 14 solid-looking mission markers while keeping their existing triggers.
+- [x] Test speed-dependent street impacts, damage and recovery.
+- [ ] Stress-test the fallen object and particle caps during repeated pileups.
+- [x] Test touch layout, simultaneous driving controls and desktop options.
+- [x] Check display preference persistence, driving key remapping and legacy settings defaults.
+- [x] Package the integrated changes and inspect actual player captures.
+- [ ] Physical device acceptance, including sustained input and thermal performance.
+
+## Full scope
+
+The following requested features span several releases. Existing features listed here still need review against the upgraded goals.
+
+# PHASE 1 — Fix existing bugs and controls
+
+## 1. Cyan cylinders appearing on roads
+
+During my manual Windows gameplay, I noticed large glowing cyan cylinders appearing in the middle of roads.
+
+- [x] Investigate their actual purpose.
+- [x] Remove the ugly placeholder appearance.
+- [x] If they are mission markers, replace them with attractive floating icons, ground markers or holographic checkpoints.
+- [x] Keep ordinary driving lanes clear.
+- [x] Preserve their underlying functionality.
+- [x] Ensure AI traffic does not collide with nonphysical mission markers.
+
+## 2. Destructible streetlights and environmental physics
+
+Improve interactions between vehicles and the environment.
+
+- [x] Streetlight poles should bend, break or fall when hit with sufficient speed and impact force.
+- [x] Low-speed collisions should produce natural resistance.
+- [x] Broken streetlights should stop emitting light.
+- [x] Trees should resist normal collisions but selected trees should be breakable or uprootable during sufficiently powerful impacts.
+- [x] Benches, fences, signs, barriers, bins and other suitable props should have appropriate collision and destruction behavior.
+- [~] Add collision sounds, debris, sparks and dust where appropriate.
+- [x] Vehicle-to-vehicle collisions should feel natural.
+- [~] Prevent vehicles and characters from clipping through solid objects.
+- [x] Add vehicle damage, smoke, breakdown and repair mechanics.
+- [x] Use pooled effects and limit active debris to maintain performance.
+
+Verify that the previous acceleration camera-shake fix remains effective during sustained physical keyboard and mobile driving.
+
+## 3. Mobile controls inspired by the attached Payback screenshots
+
+Redesign the mobile gameplay controls using a professional, transparent, landscape-friendly HUD.
+
+Driving controls:
+- [x] Left and right steering arrows on the bottom-left.
+- [x] Accelerator and brake/reverse buttons on the bottom-right.
+- [x] Handbrake and boost buttons.
+- [x] Enter/exit vehicle button.
+- [~] Horn and headlight controls.
+- [x] Camera-switch button.
+- [ ] Combat button when supported by the current vehicle or game mode.
+- [~] Speedometer, minimap, navigation, race position and lap information.
+
+Walking controls:
+- [x] Virtual joystick or directional controls on the left.
+- [x] Camera movement by dragging on the right.
+- [~] Sprint, jump, interaction, aim and combat buttons.
+- [x] Context-sensitive vehicle entry button.
+- [~] Health, shield and equipment indicators.
+
+Technical requirements:
+- [x] Support simultaneous multi-touch inputs.
+- [x] Allow steering while accelerating, braking, boosting or performing other supported actions.
+- [~] Prevent stuck inputs when touches are released, interrupted or cancelled.
+- [x] Automatically switch HUD layouts between walking and driving.
+- [~] Make button size, transparency, sensitivity and control layout configurable.
+- [x] Support left-handed control layouts where practical.
+- [~] Respect Android safe areas, notches and different aspect ratios.
+- [x] Hide unnecessary mobile controls when playing with keyboard and mouse.
+- [~] Preserve existing desktop controls and support configurable key bindings.
+
+## 4. Fullscreen by default
+
+Windows:
+- [~] Fresh installations should launch in fullscreen by default.
+- [x] Add Fullscreen, Borderless and Windowed display settings.
+- [~] Support Alt+Enter where appropriate.
+- [x] Persist the player's selected resolution and display mode.
+- [~] Ensure all menus and HUD elements scale correctly.
+
+Android:
+- [~] Default to immersive landscape fullscreen.
+- [~] Hide system navigation and status bars where supported.
+- [~] Handle different resolutions, aspect ratios and display cutouts.
+- [~] Ensure controls do not overlap or extend beyond the usable screen.
+
+# PHASE 2 — Create a living open world
+
+## 5. Pedestrians and citizens
+
+Expand civilian AI with:
+- [ ] Walking, running, sitting and crossing roads.
+- [ ] Different original character appearances, outfits and animations.
+- [ ] Pedestrian crossings and sidewalk navigation.
+- [ ] Reactions to approaching vehicles, accidents, explosions and nearby combat.
+- [ ] Panic, fleeing, falling and non-graphic injury or defeat reactions.
+- [ ] Appropriate responses to vehicle collisions based on impact severity.
+- [ ] Recovery and respawning where appropriate.
+
+Avoid pedestrians simply ignoring collisions or walking through vehicles and objects.
+
+## 6. Traffic system
+
+Introduce more believable city traffic:
+- [~] Moving cars, SUVs, trucks and other suitable vehicles.
+- [ ] Traffic lights, intersections and pedestrian crossings.
+- [~] Lane-following, stopping, turning and overtaking.
+- [ ] Parking areas and parked vehicles.
+- [ ] Vehicle headlights and brake lights.
+- [ ] Horns, engine sounds and traffic ambience.
+- [~] Accident avoidance and reasonable reactions to collisions.
+- [ ] Different traffic densities depending on location and time of day.
+
+Prevent traffic deadlocks, unnecessary spawning and excessive physics calculations.
+
+## 7. Police and wanted-level system
+
+Introduce an original police system inspired by open-world games.
+
+- [ ] Police patrol cars and officers.
+- [ ] Wanted levels that increase following in-game offences, including hitting pedestrians, dangerous collisions and property destruction.
+- [ ] Visible wanted-level indicators.
+- [ ] Police pursuit AI and sirens.
+- [ ] Escalating pursuit difficulty.
+- [ ] Search behavior when the player escapes immediate pursuit.
+- [ ] Wanted-level cooldown and escape conditions.
+- [ ] Arrest or mission-failure states.
+- [ ] Balanced penalties and recovery options.
+
+Keep this entirely within fictional game mechanics and use original police models and branding.
+
+## 8. Map expansion and environment
+
+Improve existing districts and gradually expand the world with:
+- [ ] Modern city districts.
+- [ ] Residential neighborhoods.
+- [ ] Forests and countryside.
+- [ ] Mountains and off-road trails.
+- [ ] Industrial areas.
+- [ ] Dedicated racing circuits.
+- [ ] Parks, shopping areas and garages.
+- [ ] Bridges, tunnels and highways.
+- [ ] Rivers, lakes and waterfront areas.
+
+Ensure roads connect logically and do not end abruptly without a meaningful reason.
+
+Improve buildings with windows, entrances, architectural details, pavement, signs, shops and nighttime lighting.
+
+Reduce the current empty, repetitive, procedural appearance.
+
+## 9. Water and greenery
+
+Introduce visually attractive rivers, lakes and other suitable water features.
+
+- [ ] Animated flowing water.
+- [ ] Ripples, waves and shoreline effects.
+- [ ] Affordable reflections appropriate to each graphics preset.
+- [ ] Water interaction effects.
+- [ ] Bridges and routes around water.
+- [ ] Swimming or water-based exploration where feasible.
+
+Improve vegetation:
+- [ ] More realistic trees and forests.
+- [ ] Grass, bushes, flowers and roadside greenery.
+- [ ] Wind-based vegetation animation.
+- [ ] Different vegetation across districts and seasons.
+- [ ] Efficient distance-based detail and rendering.
+
+## 10. Dynamic weather, seasons and time
+
+Add:
+- [ ] Day and night cycles.
+- [ ] Sunrise and sunset.
+- [ ] Automatic streetlights and vehicle headlights.
+- [ ] Clear weather, rain, thunderstorms, fog and snowfall.
+- [ ] Spring, summer, autumn and winter.
+- [ ] Seasonal vegetation and environmental changes.
+- [ ] Weather-dependent road appearance and vehicle handling.
+- [ ] Ambient sounds appropriate to weather and time.
+
+Make these systems configurable and performance-friendly. Avoid expensive effects on Low graphics.
+
+# PHASE 3 — Story mode and meaningful progression
+
+## 11. Original story campaign
+
+Create an original story campaign for Project Freedom with recurring characters, rivals, dialogue and interconnected missions.
+
+Aim for at least 20 meaningful story missions across multiple chapters over successive development milestones.
+
+Possible mission categories:
+- [ ] Timed deliveries.
+- [ ] Racing against rivals.
+- [ ] Vehicle recovery.
+- [ ] Exploration and collectible hunts.
+- [ ] Escort missions.
+- [ ] Chase and escape missions.
+- [ ] Fictional combat against enemy AI.
+- [ ] Off-road challenges.
+- [ ] Rescue missions.
+- [ ] Championship qualification and final competitions.
+
+Avoid repetitive missions that simply change the destination.
+
+Introduce story characters, short dialogue sequences and lightweight cinematic scenes where feasible.
+
+## 12. Proper mission interface and lifecycle
+
+When the player approaches or selects a mission, display a professional mission briefing popup containing:
+- [ ] Mission title.
+- [ ] Chapter and mission number.
+- [ ] Story introduction.
+- [ ] Objectives.
+- [ ] Time limit where appropriate.
+- [ ] Difficulty.
+- [ ] Credit and XP rewards.
+- [ ] Special unlockable rewards.
+- [ ] Accept and Decline options.
+
+When the player accepts:
+- [ ] Start the mission and countdown where applicable.
+- [ ] Display objectives and real-time progress.
+- [ ] Provide navigation and destination guidance.
+- [ ] Show remaining time clearly.
+- [ ] Support multiple objective stages and mission checkpoints.
+
+On mission failure:
+- [ ] End the current mission.
+- [ ] Display a clear Mission Failed screen and reason.
+- [ ] Provide Retry Mission, Restart Checkpoint and Return to Free Roam options.
+- [ ] Do not unnecessarily terminate the entire application or erase saved progression.
+
+On mission success:
+- [ ] Display Congratulations / Mission Passed.
+- [ ] Show earned credits, XP, stars, trophies and unlocked items.
+- [ ] Save progression automatically.
+- [ ] Introduce the next mission and its objectives when unlocked.
+- [ ] Offer Continue to Next Mission or Return to Free Roam.
+
+Prevent duplicate reward exploits and preserve mission progress across game restarts.
+
+# PHASE 4 — Major racing upgrade
+
+## 13. Racing modes
+
+Expand the current racing section with:
+- [ ] Street racing.
+- [ ] Circuit racing.
+- [ ] Drag racing.
+- [ ] Drift competitions.
+- [ ] Off-road racing.
+- [ ] Time trials.
+- [ ] Elimination racing.
+- [ ] Fictional vehicle combat racing.
+- [ ] Demolition derbies.
+- [ ] Multi-race championships.
+
+Improve racing AI:
+- [ ] Different driving styles and personalities.
+- [ ] Easy, Medium, Hard and Expert difficulty levels.
+- [ ] Overtaking, braking before corners and collision recovery.
+- [ ] Competitive but fair racing.
+- [ ] Proper checkpoint and lap validation.
+- [ ] Reliable race completion.
+
+Support approximately 8–16 racers where device performance permits, with scalable opponent counts for weaker devices.
+
+## 14. Professional racing presentation
+
+Add:
+- [ ] Starting grid and countdown.
+- [ ] Opponent names and position indicators.
+- [ ] Live leaderboard.
+- [ ] Lap counters and lap times.
+- [ ] Upcoming turn and checkpoint guidance.
+- [ ] Finish-line effects.
+- [ ] Results screens and podium celebrations.
+- [ ] Personal best records.
+- [ ] Championship standings.
+- [ ] Credits, XP, trophies and vehicle unlocks.
+
+Make racing visually exciting through controlled motion effects, engine audio, brake lights, tire smoke, skid marks and collision feedback.
+
+Do not reintroduce uncontrolled camera shaking.
+
+# PHASE 5 — Garage, cars, clothing and economy
+
+## 15. Improve the existing 18 vehicles
+
+The current cars remain too simplistic. Improve their actual 3D models using the previously attached sports car, luxury car and off-road vehicle references.
+
+Include original designs inspired by:
+- [ ] Sports cars and supercars.
+- [ ] Hypercars.
+- [ ] Muscle cars.
+- [ ] Luxury sedans.
+- [ ] Luxury SUVs.
+- [ ] Off-road SUVs.
+- [ ] Pickup trucks.
+- [ ] Formula-style racing vehicles.
+- [ ] Rally vehicles.
+
+Improve actual meshes and materials, not just paint colors:
+- [ ] Body curves and recognizable silhouettes.
+- [ ] Wheels, rims and tires.
+- [ ] Windows and interiors.
+- [ ] Headlights and taillights.
+- [ ] Spoilers, exhausts and body kits.
+- [ ] Metallic paint and affordable reflections.
+- [ ] Suspension and wheel animation.
+- [ ] Distinct engine sounds.
+
+Retain at least 18 genuinely different purchasable vehicles and expand the collection over time.
+
+Give each vehicle different performance characteristics, handling, durability, acceleration and off-road abilities.
+
+## 16. Garage and vehicle customization
+
+Improve the existing garage with:
+- [ ] Rotatable 3D vehicle previews.
+- [ ] Vehicle categories and filtering.
+- [ ] Price and performance comparisons.
+- [ ] Owned and locked indicators.
+- [ ] Test drives.
+- [ ] Paint customization.
+- [ ] Wheel customization.
+- [ ] Engine, handling, brakes, boost and durability upgrades.
+- [ ] Repair and restoration.
+- [ ] Rare and legendary vehicles.
+- [ ] Purchase confirmation and insufficient-credit feedback.
+
+Purchased cars must be usable in appropriate gameplay modes, not only displayed in the garage.
+
+## 17. Economy and rewards
+
+Extend the existing persistent credit system.
+
+Players should earn credits through:
+- [ ] Story missions.
+- [ ] Racing and championships.
+- [ ] Exploration.
+- [ ] Achievements.
+- [ ] Optional challenges.
+- [ ] Collectible tokens and hidden treasures.
+
+Players should spend credits on:
+- [ ] Vehicles.
+- [ ] Vehicle upgrades.
+- [ ] Repairs.
+- [ ] Clothing.
+- [ ] Accessories.
+- [ ] Character customization.
+- [ ] Other meaningful gameplay items.
+
+Add a rare collectible currency if useful for special unlocks, but keep everything earnable through offline gameplay.
+
+No real-money purchases, gambling mechanics, paid currencies or online dependencies.
+
+Balance rewards and prices so progression feels satisfying without requiring excessive grinding.
+
+## 18. Main character and clothing shop
+
+Improve the current Club 17 character using the previously attached F1 driver references as inspiration.
+
+Create an original, realistically proportioned athletic character rather than copying an actual person's identity.
+
+Improve:
+- [ ] Face, hair and body proportions.
+- [ ] Clothing materials and details.
+- [ ] Walking, running, sprinting and jumping animations.
+- [ ] Vehicle entry and exit animations.
+- [ ] Sitting posture while driving.
+- [ ] Turning, aiming and interaction animations.
+
+Add a clothing shop containing:
+- [ ] Racing suits.
+- [ ] Casual shirts and trousers.
+- [ ] Jackets.
+- [ ] Shoes.
+- [ ] Gloves.
+- [ ] Helmets.
+- [ ] Sunglasses and accessories.
+
+Allow players to preview, purchase, equip and save outfits using in-game credits.
+
+# PHASE 6 — Visual quality, audio and additional gameplay
+
+## 19. Visual upgrade inspired by my latest screenshots
+
+Use the attached Payback-style screenshots as references for the desired atmosphere.
+
+Improve:
+- [ ] Vehicle model quality.
+- [ ] Third-person camera positioning.
+- [ ] Realistic-looking roads and pavement.
+- [ ] Building details.
+- [ ] Vegetation.
+- [ ] Street lighting.
+- [ ] Headlights and glowing brake lights.
+- [ ] Nighttime atmosphere.
+- [ ] Reflections and shadows.
+- [ ] Rain effects.
+- [ ] Tire marks and dust.
+- [ ] Smoke, sparks, fire and stylized explosions.
+- [ ] Destructible environmental objects.
+- [ ] Original HUD icons and minimap.
+- [ ] Overall visual consistency.
+
+The game should gradually move away from its current simple geometric prototype appearance toward a polished, semi-realistic open-world mobile game.
+
+Do not merely improve menus or produce concept screenshots. Implement improvements within actual playable gameplay.
+
+## 20. Audio
+
+Improve:
+- [ ] Distinct vehicle engines.
+- [ ] Acceleration and gear-change sounds.
+- [ ] Tire skidding.
+- [ ] Collision sounds.
+- [ ] Horns and sirens.
+- [ ] Rain, wind and thunder.
+- [ ] Footsteps and water interactions.
+- [ ] City and countryside ambience.
+- [ ] Mission success and failure sounds.
+- [ ] Background music.
+
+Provide separate volume controls for music, sound effects, vehicles and ambient audio.
+
+Use only original or properly licensed free audio.
+
+## 21. Additional improvements at your discretion
+
+Where technically practical, introduce:
+- [ ] Safe houses and respawn points.
+- [ ] GPS route navigation.
+- [ ] Repair shops and fuel stations.
+- [ ] Optional fuel mechanics.
+- [ ] Interactive shops and selected building interiors.
+- [ ] Hidden treasures and secret locations.
+- [ ] Achievements and player levels.
+- [ ] Unlockable districts.
+- [ ] Optional first-person and cockpit cameras.
+- [ ] Better loading screens and progress indicators.
+- [ ] Automatic saves and mission checkpoints.
+- [ ] Accessibility settings.
+- [ ] Pause menus with clear navigation.
+- [ ] A completed-missions journal and replay system.
+
+Prioritize meaningful, polished features over a large number of incomplete placeholder systems.
+
+# PHASE 7 — Performance and platform optimization
+
+My laptop has 16 GB RAM and Intel Iris Xe integrated graphics. The game must also work efficiently on Android devices.
+
+Retain Low, Medium and High graphics presets.
+
+Implement or improve where appropriate:
+- [ ] Level of detail.
+- [ ] Occlusion and distance culling.
+- [ ] GPU instancing.
+- [ ] Object pooling.
+- [ ] Efficient materials and texture atlases.
+- [ ] Mobile-compatible shaders.
+- [ ] Texture compression.
+- [ ] Adjustable rendering resolution.
+- [ ] Scalable traffic and pedestrian densities.
+- [ ] Efficient physics and collision layers.
+- [ ] Limited active particles, lights and debris.
+- [ ] Memory management.
+- [ ] Asynchronous loading where practical.
+- [ ] World streaming or district-based activation when needed.
+
+Performance targets:
+- [ ] Aim for sustained 30 FPS on lower-end supported hardware.
+- [ ] Offer 60 FPS on capable hardware.
+- [ ] Avoid excessive battery drain and overheating.
+- [ ] Avoid long loading times, memory leaks and gameplay stutters.
+
+Measure actual performance. Do not claim that a performance target has been achieved solely because an FPS cap was configured.
+
+Maintain Windows and Android as primary platforms. Preserve macOS and iOS compatibility where feasible, without claiming those builds are verified if the required hardware or tools are unavailable.
+
+Keep optional local same-Wi-Fi multiplayer as a future roadmap item, not a priority over single-player quality.
+
+# PHASE 8 — Testing and delivery
+
+Test actual gameplay, not just successful compilation or application startup.
+
+Verify affected systems including:
+- [ ] Sustained acceleration and camera stability.
+- [ ] Multi-touch driving and walking controls.
+- [ ] Fullscreen and saved display settings.
+- [ ] Mission acceptance, timers, success, failure and retries.
+- [ ] Police pursuit and wanted levels.
+- [ ] Pedestrian and traffic behavior.
+- [ ] Vehicle and environmental destruction.
+- [ ] Racing AI and race completion.
+- [ ] Garage purchases and vehicle selection.
+- [ ] Clothing purchases and saved outfits.
+- [ ] Currency persistence.
+- [ ] Weather and time transitions.
+- [ ] Road and map continuity.
+- [ ] Windows and Android performance.
+- [ ] Save compatibility with version 0.11.0.
+
+Use automated tests, packaged gameplay tests and physical-device testing where available.
+
+Clearly distinguish simulated input tests from actual physical keyboard or touchscreen verification.
+
+After each substantial verified milestone:
+- [ ] Update PROJECT_HANDOVER.md.
+- [ ] Update PROJECT_STATE.json.
+- [ ] Update DEVELOPMENT_STATUS.md.
+- [ ] Update KNOWN_ISSUES.md.
+- [ ] Update performance and test reports.
+- [ ] Update gameplay instructions.
+- [ ] Commit and push the verified checkpoint.
+
+Produce new Windows ZIP, Android APK and matching source ZIP after a meaningful group of improvements is stable.
+
+Preserve Android signing and package identity to support updating without uninstalling.
+
+Create gameplay screenshot galleries and evidence of actual implemented features.
