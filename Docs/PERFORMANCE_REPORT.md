@@ -1,5 +1,9 @@
 # Performance Report — Project Freedom
 
+## 0.13.1 / West Avenue evening parking
+
+At noon all eight units covered 1,209 to 1,700 m in 185 simulated seconds, each completing five to eight turns. Longest sampled near-stop away from a signal approach was about 1.5 s. These simulated seconds are independent of real-time frame pacing.
+
 ## 0.13.0 / Southbound lane fix after packaging
 
 185 simulated seconds with eight cars. Before moving the board, the pickup logged 207 m and one turn. Afterward it logged 1,481 m and eight turns. Every unit recorded five to eight turns and 1,211 to 1,705 m. Maximum consecutive near-stop outside a signal approach was about 1.5 s across cars.

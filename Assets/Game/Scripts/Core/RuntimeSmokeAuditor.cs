@@ -91,6 +91,19 @@ namespace ProjectFreedom.Core
             Stage(new Vector3(-244,.08f,108),Vector3.right);
             yield return new WaitForSeconds(.9f);
             yield return MeasureAndCapture(sb,"Bridge",60);
+            var range=FindObjectsByType<TargetDummy>(FindObjectsSortMode.None);
+            bool clear=range.Length==4;
+            foreach (var stand in range)
+                foreach (var fixture in stand.GetComponentsInChildren<Collider>())
+                    clear &= fixture.bounds.max.x < -7;
+            int bays=0;
+            foreach (var r in FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
+                if (r.name=="West avenue lay-by") bays++;
+            sb.AppendLine($"SouthboundClear={clear} ParkingBays={bays}");
+            Stage(new Vector3(-143,.08f,-4),Vector3.left);
+            yield return new WaitForSeconds(1.2f);
+            Snapshot("WestAvenue");
+            yield return new WaitForSeconds(.4f);
             climate.cityTime=hour;
             climate.cityWeather=weather;
 

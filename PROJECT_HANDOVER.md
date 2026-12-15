@@ -1,5 +1,15 @@
 # PROJECT HANDOVER — Project Freedom (`3D_Game`)
 
+## 0.13.1 / West Avenue evening parking
+
+Current work from 5f9fe14. Two commuters now pull into marked bays after 20:00 and wait for traffic to clear after 06:00. They use actual steering throughout. Includes the 5f9fe14 southern lane fix and the two-bay packaged audit.
+
+TestResults/City-parking passed 3/3 including an accelerated 185-second daytime route, protected crossing and evening parking. The hatch and sedan parked near (-126,-9.6) and (-162,-9.6), then returned after the morning lane cleared. All eight vehicle instances were retained.
+
+Release candidate for 0.13.1 with the two related street changes grouped. 0.13.0 archives remain untouched.
+
+Next work. Build and verify 0.13.1 code 7 together for Windows and Android. Preserve 0.13.0, then record the matched ZIPs, APK, gallery and backlogged Phase 2 work.
+
 ## 0.13.0 / Southbound lane fix after packaging
 
 Current work from ee90356. A practice board occupied the southbound lane near (-4,-22). Re-spaced the four stands on the adjacent pad for both generated and existing scenes. This source update follows packaged a4af7b8.

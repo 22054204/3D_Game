@@ -1,10 +1,10 @@
-# Project Freedom 0.13.0
+# Project Freedom 0.13.1
 
 ## First launch
 
 On Windows, extract **ProjectFreedom-Windows-x64.zip** to a new folder and open **ProjectFreedom.exe**. Keep the data folder and DLLs beside it. Sound starts with the sunset loading screen. Select **Play** for a short guided drive or **Continue Game** to use your saved profile. **New Game** replaces existing progress after confirmation.
 
-On an ARM64 Android device running Android 7.1 or newer, copy **ProjectFreedom.apk** to the phone, open it and choose **Update** over 0.12.0, 0.11.0, 0.10.0 or 0.9.1. Keep the old installation and save in place if Android rejects the update. These are local test packages signed with the project's debug identity. Play in landscape. No account or network connection is needed.
+On an ARM64 Android device running Android 7.1 or newer, copy **ProjectFreedom.apk** to the phone, open it and choose **Update** over 0.13.0, 0.12.0, 0.11.0, 0.10.0 or 0.9.1. Keep the old installation and save in place if Android rejects the update. These are local test packages signed with the project's debug identity. Play in landscape. No account or network connection is needed.
 
 ## Start at the plaza
 
@@ -80,7 +80,7 @@ Watch the rear lights of traffic and ease off when they brighten. Give drivers r
 
 At the plaza, green signals alternate by road with a pause between phases. Wait behind the white bar during the pedestrian phase. Watch the walking figure and give people time to finish crossing. Guests also sit by the plaza and move away from approaching traffic.
 
-The source update after the packaged preview keeps all four practice boards behind the western kerb. In the 0.13.0 ZIP and APK a pickup may still queue by the southern entrance.
+The southbound lane is now clear of the practice boards. Watch West Avenue for the two marked bays between the canal and plaza. Two commuters park on their next evening pass after 20:00 game time and rejoin after 06:00 when the road clears.
 
 ### Valley Patrol
 

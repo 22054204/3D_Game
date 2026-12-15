@@ -1,5 +1,9 @@
 # Testing Guide — Project Freedom
 
+## 0.13.1 / West Avenue evening parking
+
+TestResults/City-parking passed 3/3 including an accelerated 185-second daytime route, protected crossing and evening parking. The hatch and sedan parked near (-126,-9.6) and (-162,-9.6), then returned after the morning lane cleared. All eight vehicle instances were retained.
+
 ## 0.13.0 / Southbound lane fix after packaging
 
 City-endurance reproduced the queue. City-flow passed 3/3 including the 185-second traffic run, crossing and range/relay mission credit.

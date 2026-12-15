@@ -539,6 +539,9 @@ namespace ProjectFreedom.Tests.PlayMode
             foreach(var fixture in Object.FindObjectsByType<ProjectFreedom.Combat.TargetDummy>(FindObjectsSortMode.None))
                 foreach(var c in fixture.GetComponentsInChildren<Collider>())
                     Assert.Less(c.bounds.max.x,-7f,"Fixture protrudes into southbound road");
+            var prefs=GameManager.Instance.CurrentSave.settings;
+            int originalTime=prefs.cityTime;
+            prefs.cityTime=1;
             var last=new Vector3[fleet.Length];
             var held=new float[fleet.Length];
             var longest=new float[fleet.Length];
@@ -578,7 +581,70 @@ namespace ProjectFreedom.Tests.PlayMode
                     Assert.Less(longest[i],32,fleet[i].Model+" blocked");
                 }
             }
-            finally { Time.captureFramerate=capture; Time.timeScale=1; }
+            finally { prefs.cityTime=originalTime; Time.captureFramerate=capture; Time.timeScale=1; }
+        }
+
+        [UnityTest]
+        public IEnumerator City_NightParkingAndMorningMerge()
+        {
+            var gm=GameManager.Instance;
+            var prefs=gm.CurrentSave.settings;
+            int capture=Time.captureFramerate,originalTime=prefs.cityTime,weather=prefs.cityWeather;
+            try
+            {
+                prefs.cityTime=3;
+                prefs.cityWeather=1;
+                gm.EnterFreeRoam();
+                yield return Arrive(GameManager.SceneOpenWorld);
+                Time.captureFramerate=30;
+                Time.timeScale=5;
+                var fleet=Object.FindObjectsByType<ProjectFreedom.World.StreetCar>(FindObjectsSortMode.None);
+                int parked=0;
+                float deadline=Time.time+193;
+                var last=System.Array.ConvertAll(fleet,c=>c.transform.position);
+                while(Time.time<deadline && parked<2)
+                {
+                    yield return null;
+                    parked=0;
+                    for(int i=0;i<fleet.Length;i++)
+                    {
+                        var car=fleet[i];
+                        if (car.Parked) parked++;
+                        Assert.Less(Vector3.Distance(last[i],car.transform.position),5,car.Model+" jumped");
+                        last[i]=car.transform.position;
+                    }
+                }
+                foreach(var c in fleet) Debug.Log($"[Parking] {c.Model} parked={c.Parked} at={c.transform.position} turns={c.Turns}");
+                Assert.AreEqual(2,parked);
+                var pair=System.Array.FindAll(fleet,c=>c.Parked);
+                yield return new WaitForSeconds(2);
+                foreach(var c in pair)
+                {
+                    Assert.AreEqual(-9.4f,c.transform.position.z,1);
+                    Assert.Less(c.GetComponent<Rigidbody>().linearVelocity.magnitude,.4f);
+                }
+                var queued=pair[0];
+                var wait=GameObject.CreatePrimitive(PrimitiveType.Cube);
+                wait.transform.position=new Vector3(queued.transform.position.x+5,.85f,-3);
+                prefs.cityTime=1;
+                yield return new WaitForSeconds(1.3f);
+                Assert.IsTrue(queued.Parked);
+                Object.Destroy(wait);
+                yield return new WaitForSeconds(12);
+                foreach(var c in pair)
+                {
+                    Assert.IsFalse(c.Parked);
+                    Assert.AreEqual(-3,c.transform.position.z,1.35f);
+                }
+                Assert.AreEqual(8,Object.FindObjectsByType<ProjectFreedom.World.StreetCar>(FindObjectsSortMode.None).Length);
+            }
+            finally
+            {
+                prefs.cityTime=originalTime;
+                prefs.cityWeather=weather;
+                Time.captureFramerate=capture;
+                Time.timeScale=1;
+            }
         }
 
         [UnityTest]

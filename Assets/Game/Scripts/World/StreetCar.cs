@@ -97,6 +97,73 @@ namespace ProjectFreedom.World
             return free;
         }
 
+        private float _bay;
+        private bool _pullingIn, _joining;
+        public bool Parked { get; private set; }
+
+        internal void UseEveningBay(float x)
+        {
+            _bay=x;
+            var b=new Forms();
+            b.Box(x,.098f,-9.25f,29,.018f,4.52f,0x535967);
+            b.Box(x,.115f,-11.4f,29,.012f,.114f,Architecture.Cream);
+            for (int i=-1;i<=1;i+=2)
+            {
+                b.Box(x+i*3.7f,.114f,-9.64f,.12f,.012f,3.38f,Architecture.Mark);
+                b.Box(x+i*3.21f,.114f,-7.95f,1.08f,.012f,.12f,Architecture.Mark);
+                b.Box(x+i*14.5f,.114f,-9.33f,.12f,.012f,4.35f,Architecture.Cream);
+            }
+            b.Bake(transform.parent,"West avenue lay-by");
+        }
+
+        // Two evening commuters take a turn off the western avenue. Never
+        // change transforms to adjust density, including when outside the view.
+        private Vector3 BayTarget(Vector3 p,Vector3 lane,ref float pace)
+        {
+            float hour=ValleySky.Current.Hour;
+            bool quiet=hour>=20 || hour<6;
+            float offset=p.x-_bay;
+            if (!_pullingIn && !_joining && !Parked && quiet && offset>=-18 && offset<-15 &&
+                Mathf.Abs(p.z+3)<1.5f && transform.forward.x>.88f &&
+                !Physics.CheckBox(new Vector3(_bay,.84f,-9.4f),new Vector3(3.9f,.65f,1.72f),
+                    Quaternion.identity,~0,QueryTriggerInteraction.Ignore))
+                _pullingIn=true;
+            if (Parked)
+            {
+                bool leave=!quiet || Mathf.Abs(offset)>3 || Mathf.Abs(p.z+9.4f)>2;
+                if (leave && !Physics.CheckBox(new Vector3(_bay+1,.84f,-3),new Vector3(13,.65f,1.66f),
+                    Quaternion.identity,~0,QueryTriggerInteraction.Ignore))
+                {
+                    _joining=true;
+                    Parked=false;
+                }
+                else
+                {
+                    pace=0;
+                    return p+transform.forward;
+                }
+            }
+            if (_pullingIn)
+            {
+                float remaining=-offset;
+                pace=Mathf.Min(5.5f,Mathf.Max(0,remaining*1.24f));
+                if (remaining<.52f && _body.linearVelocity.sqrMagnitude<1)
+                {
+                    _pullingIn=false;
+                    Parked=true;
+                    pace=0;
+                }
+                return new Vector3(p.x+5,p.y,Mathf.SmoothStep(-3,-9.4f,Mathf.InverseLerp(-18,-7,offset+5)));
+            }
+            if (_joining)
+            {
+                if (offset>12 || Mathf.Abs(p.z+3)<.32f) _joining=false;
+                pace=5.1f;
+                return new Vector3(p.x+5,p.y,Mathf.SmoothStep(-9.4f,-3,Mathf.InverseLerp(0,11,offset+5)));
+            }
+            return lane;
+        }
+
         private Vector3 LaneTarget(Vector3 p,out float pace)
         {
             Vector3 end=_route[_leg];
@@ -113,7 +180,8 @@ namespace ProjectFreedom.World
                 remaining=Vector3.Dot(end-p,tangent);
             }
             pace=remaining<13 ? 5.3f : _cruise;
-            return end-tangent*Mathf.Max(0,remaining-7);
+            var lane=end-tangent*Mathf.Max(0,remaining-7);
+            return _bay!=0 && ValleySky.Current ? BayTarget(p,lane,ref pace) : lane;
         }
 
         private AudioSource _siren;
@@ -240,7 +308,7 @@ namespace ProjectFreedom.World
             float stop=_signal && !Dispatched ? _signal.StopDistance(p,forward) : float.PositiveInfinity;
             AtSignal=stop<18;
             if (AtSignal) pace=Mathf.Min(pace,stop*1.14f);
-            if (!AtSignal && _clearance<3 && Mathf.Abs(speed)<.7f)
+            if (!AtSignal && !Parked && _clearance<3 && Mathf.Abs(speed)<.7f)
             {
                 _blocked+=dt;
                 if (_blocked>3 && _blocked-dt<=3) _engine.PlayOneShot(GameManager.Instance.GraphicsAndAudio.GetClip("car_horn"),.65f);
@@ -256,7 +324,7 @@ namespace ProjectFreedom.World
                 _reverse-=dt;
                 pace=Clearance(-forward,4)>1.5f ? -3 : 0;
             }
-            bool brake=pace<speed-.8f || pace==0 || Time.time<_shock;
+            bool brake=!Parked && (pace<speed-.8f || pace==0 || Time.time<_shock);
             if (brake!=_braking)
             {
                 _braking=brake;
@@ -273,13 +341,13 @@ namespace ProjectFreedom.World
         {
             float speed=Vector3.Dot(_body.linearVelocity,transform.forward);
             if (Dispatched) UpdateSiren();
-            _engine.volume=GameManager.Instance.GraphicsAndAudio.VehicleGain*.24f*(Time.timeScale>0 ? 1 : 0);
+            _engine.volume=GameManager.Instance.GraphicsAndAudio.VehicleGain*.24f*(Time.timeScale>0 && !Parked ? 1 : 0);
             if (Time.time>=_visualCheck)
             {
                 _visualCheck=Time.time+.27f;
                 var camera=UnityEngine.Camera.main;
                 float dist=camera ? (camera.transform.position-transform.position).sqrMagnitude : 0;
-                foreach(var beam in _beams) beam.enabled=dist<42*42 && ValleySky.Current && ValleySky.Current.Lamps;
+                foreach(var beam in _beams) beam.enabled=!Parked && dist<42*42 && ValleySky.Current && ValleySky.Current.Lamps;
                 if (_model.shell.gameObject.activeSelf!=(dist<142*142)) _model.shell.gameObject.SetActive(dist<142*142);
             }
             if (!_model.shell.gameObject.activeSelf) return;

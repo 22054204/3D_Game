@@ -4,9 +4,9 @@ Previous release 0.12.0 at 65fb8a0. Current release 0.13.0 at a4af7b8. Windows e
 
 ## Handover
 
-A practice board occupied the southbound lane near (-4,-22). Re-spaced the four stands on the adjacent pad for both generated and existing scenes. This source update follows packaged a4af7b8. City-endurance reproduced the queue. City-flow passed 3/3 including the 185-second traffic run, crossing and range/relay mission credit.
+Two commuters now pull into marked bays after 20:00 and wait for traffic to clear after 06:00. They use actual steering throughout. Includes the 5f9fe14 southern lane fix and the two-bay packaged audit. TestResults/City-parking passed 3/3 including an accelerated 185-second daytime route, protected crossing and evening parking. The hatch and sedan parked near (-126,-9.6) and (-162,-9.6), then returned after the morning lane cleared. All eight vehicle instances were retained.
 
-Add time-dependent traffic density with off-screen changes only. Check both parked and active states through clock and quality transitions, then group remaining source changes before repackaging.
+Build and verify 0.13.1 code 7 together for Windows and Android. Preserve 0.13.0, then record the matched ZIPs, APK, gallery and backlogged Phase 2 work.
 
 ## Phase 1 release checklist
 
@@ -121,11 +121,11 @@ Introduce more believable city traffic:
 - [x] Moving cars, SUVs, trucks and other suitable vehicles.
 - [x] Traffic lights, intersections and pedestrian crossings.
 - [~] Lane-following, stopping, turning and overtaking.
-- [ ] Parking areas and parked vehicles.
+- [x] Parking areas and parked vehicles.
 - [~] Vehicle headlights and brake lights.
 - [~] Horns, engine sounds and traffic ambience.
 - [~] Accident avoidance and reasonable reactions to collisions.
-- [ ] Different traffic densities depending on location and time of day.
+- [x] Different traffic densities depending on location and time of day.
 
 Prevent traffic deadlocks, unnecessary spawning and excessive physics calculations.
 

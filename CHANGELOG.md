@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.1 / West Avenue evening parking
+
+Two commuters now pull into marked bays after 20:00 and wait for traffic to clear after 06:00. They use actual steering throughout. Includes the 5f9fe14 southern lane fix and the two-bay packaged audit.
+
 ## 0.13.0 / Southbound lane fix after packaging
 
 A practice board occupied the southbound lane near (-4,-22). Re-spaced the four stands on the adjacent pad for both generated and existing scenes. This source update follows packaged a4af7b8.

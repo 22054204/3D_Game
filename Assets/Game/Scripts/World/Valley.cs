@@ -267,13 +267,13 @@ namespace ProjectFreedom.World
             }
             Vector3 P(float x,float z)=>new Vector3(x,.06f,z);
             StreetCar.Spawn(transform,"veh_sedan",0x965141,P(3,110),
-                new[]{P(3,209),P(-205,209),P(-205,-3),P(3,-3)},8);
+                new[]{P(3,209),P(-205,209),P(-205,-3),P(3,-3)},8).UseEveningBay(-162);
             StreetCar.Spawn(transform,"veh_mesa",0xe0dfcb,P(-3,170),
                 new[]{P(-3,3),P(-209,3),P(-209,205),P(-3,205)},9);
             StreetCar.Spawn(transform,"veh_ranger",0x497e8a,P(102,3),
                 new[]{P(-3,3),P(-3,-134),P(209,-134),P(209,3)},10);
             StreetCar.Spawn(transform,"veh_finch",0xe6a13d,P(-74,-3),
-                new[]{P(205,-3),P(205,105.6f),P(-209,105.6f),P(-209,-3)},9);
+                new[]{P(205,-3),P(205,105.6f),P(-209,105.6f),P(-209,-3)},9).UseEveningBay(-126);
             StreetCar.Spawn(transform,"veh_envoy",0x4c6077,P(-3,-62),
                 new[]{P(-3,-134),P(209,-134),P(209,110.3f),P(-3,110.3f)},11);
             StreetCar.Spawn(transform,"veh_finch",0x73569c,P(3,-104),

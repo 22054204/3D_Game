@@ -1,5 +1,9 @@
 # Build Guide — Project Freedom
 
+## 0.13.1 / West Avenue evening parking
+
+Release candidate for 0.13.1 with the two related street changes grouped. 0.13.0 archives remain untouched.
+
 ## 0.13.0 / Southbound lane fix after packaging
 
 Keep the a4af7b8 matched source ZIP with the 0.13.0 players. Use the latest main source for the lane fix.

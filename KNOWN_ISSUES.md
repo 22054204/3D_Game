@@ -1,5 +1,9 @@
 # Known Issues & Blockers
 
+## 0.13.1 / West Avenue evening parking
+
+No general overtaking or traffic rerouting yet. Two fixed routes use scheduled parking. See earlier device limitations.
+
 ## 0.13.0 / Southbound lane fix after packaging
 
 The 0.13.0 ZIP and APK can still exhibit a southbound queue. The lane fix is committed after packaging. The canal is shallow and uses a sky tint for reflection. No swimming or dynamic reflection camera. Time and weather are local to the valley. The cycle includes clear and rain, with selectable fog. Snowfall, thunderstorms, seasons, adaptive traffic density, advanced overtaking and multi-district routing remain open. No phone attached via ADB.
